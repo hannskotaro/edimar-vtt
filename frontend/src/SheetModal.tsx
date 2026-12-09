@@ -31,6 +31,8 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
       ];
 
   const [activeTab, setActiveTab] = useState<string>(tabs[0]?.id ?? "notes");
+  const [jsonText, setJsonText] = useState<string>(() => JSON.stringify(entity.data, null, 2));
+  const [jsonError, setJsonError] = useState<string | null>(null);
 
   const attrs = draft.data.attributes ?? {};
   const resources = draft.data.resources ?? {};
@@ -124,8 +126,19 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
             <button
               className="primary"
               onClick={async () => {
-                await onSave(draft);
-                onClose();
+                if (activeTab === "json") {
+                  try {
+                    const parsed = JSON.parse(jsonText);
+                    await onSave({ ...draft, data: parsed });
+                    onClose();
+                  } catch {
+                    setJsonError("JSON inválido. Corrija a sintaxe antes de salvar.");
+                    return;
+                  }
+                } else {
+                  await onSave(draft);
+                  onClose();
+                }
               }}
             >
               Salvar Ficha
@@ -190,6 +203,16 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
             onClick={() => setActiveTab("notes")}
           >
             Notas
+          </button>
+          <button
+            className={`sheet-tab-btn ${activeTab === "json" ? "active" : ""}`}
+            onClick={() => {
+              setJsonText(JSON.stringify(draft.data, null, 2));
+              setJsonError(null);
+              setActiveTab("json");
+            }}
+          >
+            JSON
           </button>
         </div>
 
@@ -382,6 +405,39 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
               setDraft((d) => ({ ...d, data: { ...d.data, notes: e.target.value } }))
             }
           />
+        )}
+
+        {activeTab === "json" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <textarea
+              rows={14}
+              style={{ width: "100%", fontFamily: "var(--mono)", fontSize: 12 }}
+              value={jsonText}
+              onChange={(e) => {
+                setJsonText(e.target.value);
+                setJsonError(null);
+              }}
+            />
+            {jsonError && <div style={{ color: "#f87171", fontSize: 12 }}>{jsonError}</div>}
+            <div className="row-between">
+              <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+                Edite livremente attributes, resources, powers, fields ou notes em JSON.
+              </span>
+              <button
+                onClick={() => {
+                  try {
+                    const parsed = JSON.parse(jsonText);
+                    setDraft((d) => ({ ...d, data: parsed }));
+                    setJsonError(null);
+                  } catch {
+                    setJsonError("JSON inválido. Verifique vírgulas e aspas.");
+                  }
+                }}
+              >
+                Aplicar JSON
+              </button>
+            </div>
+          </div>
         )}
       </div>
     </div>
