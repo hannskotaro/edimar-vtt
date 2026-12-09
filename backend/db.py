@@ -556,14 +556,14 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 "scene-1",
-                "Blacksad — Rua Nebulosa (Backdrop)",
-                "",
+                "Cena Inicial (Backdrop)",
+                "/default-backdrop.jpg",
                 50,
                 0,
                 1,
                 0,
                 json.dumps([]),
-                "Cena estilo Teatro da Mente. Suba uma ilustração na aba Cenas ou adicione tokens se precisar.",
+                "Cena inicial estilo Teatro da Mente. Suba outro mapa na aba Cenas ou adicione tokens se precisar.",
                 1,
             ),
         )
