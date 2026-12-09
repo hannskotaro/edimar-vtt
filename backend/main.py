@@ -137,8 +137,11 @@ def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: 
         return str(flat.get(key, 0))
 
     resolved = re.sub(r"\{([^}]+)\}", _sub, formula)
-    if extra_mod and not resolved.lower().startswith("coc"):
-        resolved = f"{resolved}{extra_mod:+d}"
+    if extra_mod:
+        if resolved.lower().startswith("coc"):
+            resolved = f"{resolved} {extra_mod:+d}"
+        else:
+            resolved = f"{resolved}{extra_mod:+d}"
     return resolved.replace("+-", "-").replace("--", "+")
 
 

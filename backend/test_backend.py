@@ -14,6 +14,14 @@ coc = roll_expression("coc 60")
 assert coc["mode"] == "coc" and 1 <= coc["total"] <= 100
 assert coc["tag"] in {"Critical", "Extreme", "Hard", "Regular", "Fail", "Fumble"}
 
+coc_bonus = roll_expression("coc 65 +1")
+assert coc_bonus["mode"] == "coc" and coc_bonus["bonus_dice"] == 1
+assert len(coc_bonus["rolls"]) == 2 and coc_bonus["total"] == min(coc_bonus["rolls"])
+
+coc_pen = roll_expression("coc 65 -2")
+assert coc_pen["mode"] == "coc" and coc_pen["bonus_dice"] == -2
+assert len(coc_pen["rolls"]) == 3 and coc_pen["total"] == max(coc_pen["rolls"])
+
 std = roll_expression("1d20+8")
 assert std["mode"] == "standard" and 9 <= std["total"] <= 28
 
@@ -35,6 +43,9 @@ with tempfile.TemporaryDirectory() as tmp:
     masaru = next(e for e in state["entities"] if e["id"] == "pc-masaru")
     assert len(masaru["data"]["powers"]) == 4
     assert "identidade" in masaru["data"]["fields"]
+    moreau = next(e for e in state["entities"] if e["id"] == "pc-moreau")
+    assert moreau["data"]["attributes"]["Encontrar"] == 65
+    assert "conexao" in moreau["data"]["fields"]
     assert len(state["scenes"]) == 1
     assert state["scenes"][0]["backdrop_mode"] is True
 
