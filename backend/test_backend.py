@@ -28,6 +28,9 @@ assert std["mode"] == "standard" and 9 <= std["total"] <= 28
 chained = roll_expression("1d20+8+2")
 assert chained["mode"] == "standard" and chained["modifier"] == 10 and 11 <= chained["total"] <= 30
 
+mm_dc = roll_expression("1d20+8 cd 15")
+assert mm_dc["mode"] == "standard" and "CD 15:" in mm_dc["detail"]
+
 dh_chained = roll_expression("dh+2-1")
 assert dh_chained["mode"] == "daggerheart" and dh_chained["modifier"] == 1
 

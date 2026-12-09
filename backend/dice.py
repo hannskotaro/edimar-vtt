@@ -2,7 +2,7 @@ import random
 import re
 from typing import Any
 
-_STD_RE = re.compile(r"^\s*(\d*)d(\d+)((?:\s*[+-]\s*\d+)*)\s*$", re.IGNORECASE)
+_STD_RE = re.compile(r"^\s*(\d*)d(\d+)((?:\s*[+-]\s*\d+)*)(?:\s+(?:cd|vs)\s*(\d+))?\s*$", re.IGNORECASE)
 _DH_RE = re.compile(r"^\s*(?:2d12)?dh((?:\s*[+-]\s*\d+)*)(?:\s+(adv|dis))?\s*$", re.IGNORECASE)
 _COC_RE = re.compile(r"^\s*(?:coc|1d100\s*<=)\s*(\d+)(?:\s*([+-]\s*\d+|[bp]\s*\d+))?\s*$", re.IGNORECASE)
 
@@ -98,18 +98,37 @@ def roll_expression(expr: str) -> dict[str, Any]:
         count = int(m.group(1)) if m.group(1) else 1
         sides = int(m.group(2))
         mod = _parse_mod(m.group(3))
+        dc = int(m.group(4)) if m.group(4) else None
         if count < 1 or count > 100 or sides < 2 or sides > 1000:
             raise ValueError("Dice count (1-100) or sides (2-1000) out of range")
         rolls = [random.randint(1, sides) for _ in range(count)]
         total = sum(rolls) + mod
+        tag = None
+        if count == 1 and sides == 20 and rolls[0] == 20:
+            tag = "Critical"
+        elif count == 1 and sides == 20 and rolls[0] == 1:
+            tag = "Fumble"
+
+        dc_txt = ""
+        if dc is not None:
+            diff = total - dc
+            if diff >= 0:
+                deg = 1 + diff // 5
+                dc_txt = f" · CD {dc}: {deg}º Grau Sucesso"
+                tag = tag or "Regular"
+            else:
+                deg = 1 + (abs(diff) - 1) // 5
+                dc_txt = f" · CD {dc}: {deg}º Grau Falha"
+                tag = tag or "Fail"
+
         return {
             "mode": "standard",
             "formula": text,
             "rolls": rolls,
             "modifier": mod,
             "total": total,
-            "tag": None,
-            "detail": f"{count}d{sides}: {rolls}" + (f" {mod:+d}" if mod else ""),
+            "tag": tag,
+            "detail": f"{count}d{sides}: {rolls}" + (f" {mod:+d}" if mod else "") + dc_txt,
         }
 
     raise ValueError(f"Unsupported roll expression: {expr!r}")

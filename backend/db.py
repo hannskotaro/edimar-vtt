@@ -120,6 +120,7 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
                 "label": "Informações",
                 "fields": [
                     {"key": "identidade", "label": "Identidade Secreta / Civil"},
+                    {"key": "auditoria_np", "label": "Orçamento PP & Auditoria (2×NP)"},
                     {"key": "afiliacao", "label": "Afiliação / Equipe"},
                     {"key": "base", "label": "Base de Operações"},
                     {"key": "velocidade", "label": "Deslocamento (m/rodada | km/h)"},
@@ -309,6 +310,7 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
                         "toggles": {"Identidade Secreta": True},
                         "fields": {
                             "identidade": "Masaru Takahashi (Estudante / Mecânico)",
+                            "auditoria_np": "NP 8 (Limite 16) · Esquiva+Res 17 | Aparar+Res 17 | Fort+Von 14 · 120 PP",
                             "afiliacao": "Independente",
                             "base": "Oficina Subterrânea",
                             "velocidade": "Grad. 3 · 60m/rodada · 30 km/h",
