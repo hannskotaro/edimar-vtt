@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconChat, IconDice, IconLock, IconMap, IconPause, IconPlay, IconShield, IconUsers } from "./Icons";
 import { MapStage } from "./MapStage";
 import { SheetModal } from "./SheetModal";
@@ -12,24 +12,48 @@ export default function App() {
   const [isGm, setIsGm] = useState(true);
   const [openEntityId, setOpenEntityId] = useState<string | null>(null);
   const [rollText, setRollText] = useState("1d20+8");
+  const [rollError, setRollError] = useState<string | null>(null);
   const [chatVis, setChatVis] = useState<"public" | "gm">("public");
   const [newActorName, setNewActorName] = useState("");
   const [newActorSys, setNewActorSys] = useState("mm3e");
   const [newSceneName, setNewSceneName] = useState("");
+  const chatBodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetch("/api/state")
       .then((r) => r.json())
       .then(setState);
 
-    const proto = window.location.protocol === "https:" ? "wss" : "ws";
-    const ws = new WebSocket(`${proto}://${window.location.host}/ws`);
-    ws.onmessage = (ev) => {
-      const msg = JSON.parse(ev.data);
-      if (msg.state) setState(msg.state);
+    let active = true;
+    let ws: WebSocket | null = null;
+    let timer: number | undefined;
+
+    const connectWs = () => {
+      if (!active) return;
+      const proto = window.location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${proto}://${window.location.host}/ws`);
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.state) setState(msg.state);
+      };
+      ws.onclose = () => {
+        if (active) timer = window.setTimeout(connectWs, 2000);
+      };
     };
-    return () => ws.close();
+    connectWs();
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      ws?.close();
+    };
   }, []);
+
+  useEffect(() => {
+    if (tab === "chat" && chatBodyRef.current) {
+      chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
+    }
+  }, [state?.roll_logs.length, tab]);
 
   if (!state) {
     return <div style={{ padding: 24 }}>Conectando ao Foundry-Lite Python...</div>;
@@ -53,14 +77,23 @@ export default function App() {
     visibility: "public" | "gm" = chatVis,
     entityId?: string
   ) => {
-    await api("/api/roll", "POST", {
-      actor: isGm ? "GM" : "Jogador",
-      label,
-      formula,
-      modifier,
-      visibility,
-      entity_id: entityId ?? null,
+    setRollError(null);
+    const res = await fetch("/api/roll", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        actor: isGm ? "GM" : "Jogador",
+        label,
+        formula,
+        modifier,
+        visibility,
+        entity_id: entityId ?? null,
+      }),
     });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: "Erro na rolagem" }));
+      setRollError(err.detail ?? "Fórmula inválida");
+    }
   };
 
   const handleSaveEntity = async (updated: Entity) => {
@@ -156,7 +189,14 @@ export default function App() {
 
           {tab === "chat" && (
             <>
-              <div className="tab-body">
+              <div ref={chatBodyRef} className="tab-body">
+                {state.roll_logs.length === 0 && (
+                  <div className="card" style={{ color: "var(--text-muted)", fontSize: 12 }}>
+                    Nenhuma rolagem ainda. Experimente <code style={{ fontFamily: "var(--mono)" }}>1d20+8</code>,{" "}
+                    <code style={{ fontFamily: "var(--mono)" }}>dh+2</code> ou{" "}
+                    <code style={{ fontFamily: "var(--mono)" }}>coc 65</code>.
+                  </div>
+                )}
                 {state.roll_logs.map((log) => {
                   const isHidden = log.visibility === "gm" && !isGm;
                   return (
@@ -218,7 +258,10 @@ export default function App() {
                   <input
                     style={{ flex: 1 }}
                     value={rollText}
-                    onChange={(e) => setRollText(e.target.value)}
+                    onChange={(e) => {
+                      setRollText(e.target.value);
+                      setRollError(null);
+                    }}
                     placeholder="ex: 1d20+8, dh+2, coc 65"
                   />
                   <button className="primary" type="submit">
@@ -226,6 +269,7 @@ export default function App() {
                     <span>Rolar</span>
                   </button>
                 </div>
+                {rollError && <div style={{ color: "#f87171", fontSize: 11.5 }}>{rollError}</div>}
               </form>
             </>
           )}

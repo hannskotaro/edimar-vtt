@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IconDice, IconLock } from "./Icons";
+import { IconDice, IconLock, IconUnlock } from "./Icons";
 import { Entity, PowerItem, StatGroup, SystemTab, VttSystem } from "./types";
 
 interface Props {
@@ -68,9 +68,11 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
       data: { ...d.data, fields: { ...(d.data.fields ?? {}), [k]: val } },
     }));
 
-  const triggerRoll = async (formula: string, label: string) => {
-    await onSave(draft);
-    await onRoll(formula, label, modifier, visibility, draft.id);
+  const triggerRoll = async (formula: string, label: string, ignoreModifier = false) => {
+    if (!locked) {
+      await onSave(draft);
+    }
+    await onRoll(formula, label, ignoreModifier ? 0 : modifier, visibility, draft.id);
   };
 
   const renderStatGroup = (grp: StatGroup) => (
@@ -144,7 +146,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
               onClick={() => setLocked((v) => !v)}
               title={locked ? "Desbloquear edição da ficha" : "Travar edição da ficha"}
             >
-              <IconLock />
+              {locked ? <IconLock /> : <IconUnlock />}
               <span>{locked ? "Travada" : "Editável"}</span>
             </button>
             {!locked && (
@@ -177,7 +179,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
         {resDefs.length > 0 && (
           <div className="grid-2">
             {resDefs.map((r) => (
-              <div key={r.key} className="card">
+              <div key={r.key} className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                 <div className="section-label">{r.label}</div>
                 <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
                   <input
@@ -369,7 +371,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                         />
                         <strong>{p.name}</strong>
                         <span className="badge">{p.category}</span>
-                        <span className="badge">Grad. {p.rank} · {p.cost} PP</span>
+                        {p.cost > 0 && <span className="badge">Grad. {p.rank} · {p.cost} PP</span>}
                       </div>
                       <div style={{ display: "flex", gap: 4 }}>
                         {p.formula && (
@@ -381,7 +383,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                         {p.damage_formula && (
                           <button
                             className="primary"
-                            onClick={() => triggerRoll(p.damage_formula!, `${p.name} (Dano)`)}
+                            onClick={() => triggerRoll(p.damage_formula!, `${p.name} (Dano)`, true)}
                           >
                             <IconDice size={12} />
                             <span>Dano</span>
@@ -402,9 +404,9 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                       </div>
                     </div>
                     <div style={{ fontSize: 11.5, color: "var(--text-muted)", display: "flex", gap: 10, flexWrap: "wrap" }}>
-                      <span>Ação: {p.action}</span>
-                      <span>Alcance: {p.range}</span>
-                      <span>Duração: {p.duration}</span>
+                      {p.action !== "-" && <span>Ação: {p.action}</span>}
+                      {p.range !== "-" && <span>Alcance: {p.range}</span>}
+                      {p.duration !== "-" && <span>Duração: {p.duration}</span>}
                       {p.extras && <span style={{ color: "var(--accent)" }}>Extras: {p.extras}</span>}
                       {p.flaws && <span style={{ color: "#f87171" }}>Falhas: {p.flaws}</span>}
                     </div>

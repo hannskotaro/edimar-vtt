@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import FastAPI, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from db import fetch_state, get_conn, init_db
 from dice import roll_expression
@@ -71,8 +71,9 @@ async def broadcast_state(event_type: str = "state_sync", extra: dict[str, Any] 
 class SystemIn(BaseModel):
     id: str
     name: str
-    system_schema: dict[str, Any] | None = None
-    schema: dict[str, Any] | None = None
+    system_schema: dict[str, Any] | None = Field(default=None, alias="schema")
+
+    model_config = {"populate_by_name": True}
 
 
 class EntityIn(BaseModel):
@@ -158,7 +159,7 @@ def get_state() -> dict[str, Any]:
 
 @app.post("/api/systems")
 async def upsert_system(body: SystemIn) -> dict[str, Any]:
-    payload = body.system_schema or body.schema or {}
+    payload = body.system_schema or {}
     conn = get_conn()
     try:
         with conn:
