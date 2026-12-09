@@ -516,6 +516,43 @@ input:disabled, textarea:disabled {
   cursor: not-allowed;
 }
 
+.drop-overlay {
+  position: absolute;
+  inset: 14px;
+  border: 2px dashed var(--accent);
+  border-radius: 10px;
+  background: rgba(11, 19, 43, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 700;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.handout-modal {
+  max-width: min(920px, 92vw);
+  max-height: 90vh;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+}
+
+.handout-img {
+  max-width: 100%;
+  max-height: 76vh;
+  object-fit: contain;
+  border-radius: 4px;
+  background: var(--bg-deep);
+}
+
 .stat-roll-btn {
   background: transparent;
   border: none;

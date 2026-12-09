@@ -9,6 +9,7 @@ interface Props {
   onMoveToken: (sceneId: string, tokenId: string, x: number, y: number) => Promise<void>;
   onToggleHidden: (sceneId: string, tokenId: string, hidden: boolean) => Promise<void>;
   onDeleteToken: (sceneId: string, tokenId: string) => Promise<void>;
+  onDropHandout: (fileOrUrl: File | string) => Promise<void>;
   onOpenEntity: (entityId: string) => void;
 }
 
@@ -19,10 +20,12 @@ export function MapStage({
   onMoveToken,
   onToggleHidden,
   onDeleteToken,
+  onDropHandout,
   onOpenEntity,
 }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverFile, setDragOverFile] = useState(false);
   const [localPos, setLocalPos] = useState<Record<string, { x: number; y: number }>>({});
 
   if (!scene) {
@@ -51,6 +54,26 @@ export function MapStage({
     <div
       ref={stageRef}
       className="stage"
+      onDragOver={(e) => {
+        if (!isGm) return;
+        e.preventDefault();
+        setDragOverFile(true);
+      }}
+      onDragLeave={() => setDragOverFile(false)}
+      onDrop={async (e) => {
+        if (!isGm) return;
+        e.preventDefault();
+        setDragOverFile(false);
+        const file = e.dataTransfer.files?.[0];
+        if (file && (file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(file.name))) {
+          await onDropHandout(file);
+          return;
+        }
+        const uri = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain");
+        if (uri && /^https?:\/\//i.test(uri.trim())) {
+          await onDropHandout(uri.trim());
+        }
+      }}
       onPointerMove={(e) => {
         if (!draggingId) return;
         const pos = getCoords(e);
@@ -95,6 +118,12 @@ export function MapStage({
             <IconPause size={18} />
             <span>JOGO PAUSADO</span>
           </div>
+        </div>
+      )}
+
+      {dragOverFile && (
+        <div className="drop-overlay">
+          Solte a imagem aqui para mostrar aos jogadores
         </div>
       )}
 

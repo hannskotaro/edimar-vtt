@@ -49,6 +49,7 @@ class ConnectionManager:
 
 
 manager = ConnectionManager()
+active_handout: str | None = None
 
 
 @app.on_event("startup")
@@ -56,13 +57,18 @@ def on_startup() -> None:
     init_db()
 
 
-async def broadcast_state(event_type: str = "state_sync", extra: dict[str, Any] | None = None) -> None:
+def _full_state() -> dict[str, Any]:
     conn = get_conn()
     try:
         state = fetch_state(conn)
     finally:
         conn.close()
-    payload: dict[str, Any] = {"type": event_type, "state": state}
+    state["handout_url"] = active_handout
+    return state
+
+
+async def broadcast_state(event_type: str = "state_sync", extra: dict[str, Any] | None = None) -> None:
+    payload: dict[str, Any] = {"type": event_type, "state": _full_state()}
     if extra:
         payload.update(extra)
     await manager.broadcast(payload)
@@ -128,6 +134,10 @@ class RollIn(BaseModel):
     entity_id: str | None = None
 
 
+class HandoutIn(BaseModel):
+    url: str | None = None
+
+
 def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: int = 0) -> str:
     flat: dict[str, Any] = {}
     flat.update(entity_data.get("attributes", {}))
@@ -150,11 +160,15 @@ def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: 
 
 @app.get("/api/state")
 def get_state() -> dict[str, Any]:
-    conn = get_conn()
-    try:
-        return fetch_state(conn)
-    finally:
-        conn.close()
+    return _full_state()
+
+
+@app.post("/api/handout")
+async def set_handout(body: HandoutIn) -> dict[str, Any]:
+    global active_handout
+    active_handout = body.url or None
+    await broadcast_state()
+    return {"ok": True, "handout_url": active_handout}
 
 
 @app.post("/api/systems")
@@ -419,11 +433,7 @@ async def upload_file(file: UploadFile = File(...)) -> dict[str, str]:
 async def websocket_endpoint(ws: WebSocket) -> None:
     await manager.connect(ws)
     try:
-        conn = get_conn()
-        try:
-            await ws.send_json({"type": "state_sync", "state": fetch_state(conn)})
-        finally:
-            conn.close()
+        await ws.send_json({"type": "state_sync", "state": _full_state()})
         while True:
             await ws.receive_text()
     except WebSocketDisconnect:

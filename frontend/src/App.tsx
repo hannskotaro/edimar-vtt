@@ -17,6 +17,7 @@ export default function App() {
   const [newActorName, setNewActorName] = useState("");
   const [newActorSys, setNewActorSys] = useState("mm3e");
   const [newSceneName, setNewSceneName] = useState("");
+  const [dismissedHandout, setDismissedHandout] = useState<string | null>(null);
   const chatBodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -109,6 +110,21 @@ export default function App() {
     await api(`/api/scenes/${activeScene.id}`, "PATCH", { background_url: url });
   };
 
+  const handleDropHandout = async (fileOrUrl: File | string) => {
+    let url: string;
+    if (typeof fileOrUrl === "string") {
+      url = fileOrUrl;
+    } else {
+      const form = new FormData();
+      form.append("file", fileOrUrl);
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      const data = await res.json();
+      url = data.url;
+    }
+    setDismissedHandout(null);
+    await api("/api/handout", "POST", { url });
+  };
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -168,6 +184,7 @@ export default function App() {
           onDeleteToken={(sid, tid) =>
             api(`/api/scenes/${sid}/tokens/${tid}`, "DELETE")
           }
+          onDropHandout={handleDropHandout}
           onOpenEntity={(id) => setOpenEntityId(id)}
         />
 
@@ -362,6 +379,19 @@ export default function App() {
                     if (f) handleUploadMap(f);
                   }}
                 />
+                {isGm && (
+                  <>
+                    <div className="section-label" style={{ marginTop: 6, marginBottom: 2 }}>Mostrar Handout aos Jogadores</div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleDropHandout(f);
+                      }}
+                    />
+                  </>
+                )}
               </div>
 
               <div className="card" style={{ display: "flex", gap: 6 }}>
@@ -423,6 +453,33 @@ export default function App() {
             handleRoll(formula, label, modifier, visibility, eid)
           }
         />
+      )}
+
+      {state.handout_url && state.handout_url !== dismissedHandout && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setDismissedHandout(state.handout_url ?? null)}
+        >
+          <div className="handout-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="row-between">
+              <strong style={{ fontSize: 14 }}>Imagem Compartilhada (Handout)</strong>
+              <div style={{ display: "flex", gap: 6 }}>
+                {isGm && (
+                  <button
+                    className="primary"
+                    onClick={() => api("/api/handout", "POST", { url: null })}
+                  >
+                    Fechar para Todos
+                  </button>
+                )}
+                <button onClick={() => setDismissedHandout(state.handout_url ?? null)}>
+                  Fechar
+                </button>
+              </div>
+            </div>
+            <img src={state.handout_url} alt="Handout" className="handout-img" />
+          </div>
+        </div>
       )}
     </div>
   );

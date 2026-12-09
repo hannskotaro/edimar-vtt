@@ -121,4 +121,5 @@ export interface VttState {
   entities: Entity[];
   scenes: Scene[];
   roll_logs: RollLog[];
+  handout_url?: string | null;
 }
