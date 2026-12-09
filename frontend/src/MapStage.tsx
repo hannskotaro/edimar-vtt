@@ -69,7 +69,9 @@ export function MapStage({
           await onDropHandout(file);
           return;
         }
-        const uri = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain");
+        const html = e.dataTransfer.getData("text/html");
+        const imgMatch = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+        const uri = imgMatch?.[1] || e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain");
         if (uri && /^https?:\/\//i.test(uri.trim())) {
           await onDropHandout(uri.trim());
         }

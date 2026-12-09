@@ -18,6 +18,7 @@ export default function App() {
   const [newActorSys, setNewActorSys] = useState("mm3e");
   const [newSceneName, setNewSceneName] = useState("");
   const [dismissedHandout, setDismissedHandout] = useState<string | null>(null);
+  const [handoutError, setHandoutError] = useState(false);
   const chatBodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -49,6 +50,10 @@ export default function App() {
       ws?.close();
     };
   }, []);
+
+  useEffect(() => {
+    setHandoutError(false);
+  }, [state?.handout_url]);
 
   useEffect(() => {
     if (tab === "chat" && chatBodyRef.current) {
@@ -122,6 +127,7 @@ export default function App() {
       url = data.url;
     }
     setDismissedHandout(null);
+    setHandoutError(false);
     await api("/api/handout", "POST", { url });
   };
 
@@ -477,7 +483,19 @@ export default function App() {
                 </button>
               </div>
             </div>
-            <img src={state.handout_url} alt="Handout" className="handout-img" />
+            {handoutError ? (
+              <div style={{ color: "#f87171", fontSize: 13, padding: 12 }}>
+                Não foi possível carregar essa imagem (o site de origem bloqueou ou o link não é uma imagem direta).
+                Tente arrastar o arquivo salvo no seu PC ou usar o seletor na aba Cenas.
+              </div>
+            ) : (
+              <img
+                src={state.handout_url}
+                alt="Handout"
+                className="handout-img"
+                onError={() => setHandoutError(true)}
+              />
+            )}
           </div>
         </div>
       )}
