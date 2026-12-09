@@ -132,6 +132,9 @@ export default function App() {
           onToggleHidden={(sid, tid, hidden) =>
             api(`/api/scenes/${sid}/tokens/${tid}`, "PATCH", { hidden })
           }
+          onDeleteToken={(sid, tid) =>
+            api(`/api/scenes/${sid}/tokens/${tid}`, "DELETE")
+          }
           onOpenEntity={(id) => setOpenEntityId(id)}
         />
 

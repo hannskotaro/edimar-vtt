@@ -8,6 +8,7 @@ interface Props {
   isGm: boolean;
   onMoveToken: (sceneId: string, tokenId: string, x: number, y: number) => Promise<void>;
   onToggleHidden: (sceneId: string, tokenId: string, hidden: boolean) => Promise<void>;
+  onDeleteToken: (sceneId: string, tokenId: string) => Promise<void>;
   onOpenEntity: (entityId: string) => void;
 }
 
@@ -17,6 +18,7 @@ export function MapStage({
   isGm,
   onMoveToken,
   onToggleHidden,
+  onDeleteToken,
   onOpenEntity,
 }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -108,7 +110,7 @@ export function MapStage({
             key={tok.id}
             className={`token ${tok.hidden ? "hidden-token" : ""}`}
             style={{ left: pos.x, top: pos.y, borderColor: tok.color }}
-            title="Arraste para mover · Duplo-clique abre ficha · Botão direito oculta/revela (GM)"
+            title="Arraste para mover · Duplo-clique abre ficha · Botão direito oculta/revela · × remove (GM)"
             onPointerDown={(e) => {
               if (e.button !== 0) return;
               e.stopPropagation();
@@ -123,6 +125,19 @@ export function MapStage({
               if (isGm) await onToggleHidden(scene.id, tok.id, !tok.hidden);
             }}
           >
+            {isGm && (
+              <button
+                className="token-del-btn"
+                title="Remover token da cena"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={async (e) => {
+                  e.stopPropagation();
+                  await onDeleteToken(scene.id, tok.id);
+                }}
+              >
+                ×
+              </button>
+            )}
             <span>{(ent?.name ?? "?").slice(0, 2).toUpperCase()}</span>
             <div className="token-label">
               <span>{ent?.name ?? "Token"}</span>
