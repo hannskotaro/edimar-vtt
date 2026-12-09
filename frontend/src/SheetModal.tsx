@@ -81,7 +81,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
               <button
                 className="stat-roll-btn"
                 title={`Rolar ${k}`}
-                onClick={() => triggerRoll(grp.rollFormula!.replace("{key}", k), k)}
+                onClick={() => triggerRoll(grp.rollFormula!.replace("{key}", `{${k}}`), k)}
               >
                 <IconDice size={12} />
                 <span>{k}</span>
@@ -342,7 +342,16 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                         {p.formula && (
                           <button onClick={() => triggerRoll(p.formula, p.name)}>
                             <IconDice size={12} />
-                            <span>Rolar</span>
+                            <span>{p.damage_formula ? "Atacar" : "Rolar"}</span>
+                          </button>
+                        )}
+                        {p.damage_formula && (
+                          <button
+                            className="primary"
+                            onClick={() => triggerRoll(p.damage_formula!, `${p.name} (Dano)`)}
+                          >
+                            <IconDice size={12} />
+                            <span>Dano</span>
                           </button>
                         )}
                         <button

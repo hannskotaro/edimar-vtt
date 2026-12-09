@@ -52,6 +52,7 @@ with tempfile.TemporaryDirectory() as tmp:
     moreau = next(e for e in state["entities"] if e["id"] == "pc-moreau")
     assert moreau["data"]["attributes"]["Encontrar"] == 65
     assert "conexao" in moreau["data"]["fields"]
+    assert moreau["data"]["powers"][0]["damage_formula"] == "1d10"
     assert len(state["scenes"]) == 1
     assert state["scenes"][0]["backdrop_mode"] is True
 

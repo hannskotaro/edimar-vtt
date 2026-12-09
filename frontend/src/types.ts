@@ -59,6 +59,7 @@ export interface PowerItem {
   extras: string;
   flaws: string;
   formula: string;
+  damage_formula?: string;
   description: string;
 }
 
