@@ -43,14 +43,18 @@ def create_system_schema(system_id: str, name: str, attributes: list[str], resou
 
 
 @mcp.tool()
-def upsert_entity(system_id: str, name: str, data: dict[str, Any], role: str = "npc", entity_id: str | None = None) -> dict[str, Any]:
-    """Create or update a PC or NPC sheet in the VTT (broadcasts live to all players)."""
+def upsert_entity(system_id: str, name: str, data: dict[str, Any] | str, role: str = "npc", entity_id: str | None = None) -> dict[str, Any]:
+    """Create or update a PC or NPC sheet in the VTT (broadcasts live to all players).
+
+    `data` accepts a dict or a JSON string (prefer a JSON string for large sheets).
+    """
+    parsed = json.loads(data) if isinstance(data, str) else data
     return _api("POST", "/api/entities", {
         "id": entity_id,
         "system_id": system_id,
         "name": name,
         "role": role,
-        "data": data,
+        "data": parsed,
     })
 
 
