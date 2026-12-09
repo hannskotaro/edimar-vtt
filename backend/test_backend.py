@@ -31,6 +31,9 @@ assert chained["mode"] == "standard" and chained["modifier"] == 10 and 11 <= cha
 dh_chained = roll_expression("dh+2-1")
 assert dh_chained["mode"] == "daggerheart" and dh_chained["modifier"] == 1
 
+dh_adv = roll_expression("dh+2 adv")
+assert dh_adv["mode"] == "daggerheart" and dh_adv["total"] >= 4
+
 # 2. SQLite init & seed check (M&M 3E, Daggerheart, CoC 7e)
 with tempfile.TemporaryDirectory() as tmp:
     db_file = Path(tmp) / "test.db"

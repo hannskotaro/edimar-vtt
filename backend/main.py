@@ -140,6 +140,8 @@ def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: 
     if extra_mod:
         if resolved.lower().startswith("coc"):
             resolved = f"{resolved} {extra_mod:+d}"
+        elif resolved.lower().endswith((" adv", " dis")):
+            resolved = f"{resolved[:-4]}{extra_mod:+d}{resolved[-4:]}"
         else:
             resolved = f"{resolved}{extra_mod:+d}"
     return resolved.replace("+-", "-").replace("--", "+")

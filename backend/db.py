@@ -133,21 +133,57 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
         "actions": [],
     }
     dh_schema = {
-        "attributes": ["agility", "strength", "finesse", "instinct", "presence", "knowledge"],
         "resources": [
-            {"key": "hp", "label": "HP", "maxKey": "hp_max"},
-            {"key": "stress", "label": "Stress", "maxKey": "stress_max"},
-            {"key": "hope", "label": "Hope", "maxKey": "hope_max"},
+            {"key": "hp", "label": "Pontos de Vida (PV)", "maxKey": "hp_max"},
+            {"key": "stress", "label": "Fadiga (Stress)", "maxKey": "stress_max"},
+            {"key": "armor", "label": "Armadura", "maxKey": "armor_max"},
+            {"key": "hope", "label": "Esperança (Hope)", "maxKey": "hope_max"},
         ],
-        "actions": [
-            {"label": "Duality Roll (Agility)", "formula": "dh+{agility}"},
-            {"label": "Duality Roll (Strength)", "formula": "dh+{strength}"},
-            {"label": "Duality Roll (Finesse)", "formula": "dh+{finesse}"},
-            {"label": "Duality Roll (Instinct)", "formula": "dh+{instinct}"},
-            {"label": "Duality Roll (Presence)", "formula": "dh+{presence}"},
-            {"label": "Duality Roll (Knowledge)", "formula": "dh+{knowledge}"},
-            {"label": "Attack Damage", "formula": "1d8+{strength}"},
+        "tabs": [
+            {
+                "id": "traits",
+                "label": "Atributos & Combate",
+                "groups": [
+                    {
+                        "title": "Atributos (Dados de Dualidade)",
+                        "keys": ["Agilidade", "Força", "Acuidade", "Instinto", "Presença", "Conhecimento"],
+                        "rollFormula": "dh+{key}",
+                    },
+                    {
+                        "title": "Combate & Nível",
+                        "keys": ["Evasão", "Proficiência", "Nível"],
+                    },
+                ],
+                "toggles": {
+                    "title": "Condições",
+                    "options": ["Vulnerável", "Restringido", "Escondido"],
+                },
+                "actions": [
+                    {"label": "Dualidade (Agilidade + Vantagem)", "formula": "dh+{Agilidade} adv"},
+                    {"label": "Dualidade (Agilidade + Desvantagem)", "formula": "dh+{Agilidade} dis"},
+                    {"label": "Dano Arma Principal", "formula": "1d8+3"},
+                ],
+            },
+            {
+                "id": "cards",
+                "label": "Domínios, Armas & Exp.",
+                "listKey": "powers",
+                "categories": ["Carta (Mão)", "Carta (Reserva)", "Experiência", "Equipamento"],
+            },
+            {
+                "id": "origin",
+                "label": "Origem & Vínculos",
+                "fields": [
+                    {"key": "classe", "label": "Classe / Subclasse"},
+                    {"key": "ancestralidade", "label": "Ancestralidade / Comunidade"},
+                    {"key": "limiares", "label": "Limiares de Dano (Maior / Grave)"},
+                    {"key": "ouro", "label": "Ouro (Punhados / Bolsas / Baús)"},
+                    {"key": "vinculos", "label": "Origem & Vínculos", "multiline": True},
+                ],
+            },
         ],
+        "attributes": [],
+        "actions": [],
     }
     coc_schema = {
         "resources": [
@@ -357,8 +393,72 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
                 "",
                 json.dumps(
                     {
-                        "attributes": {"agility": 2, "strength": 1, "finesse": 1, "instinct": 2, "presence": 0, "knowledge": -1},
-                        "resources": {"hp": 6, "hp_max": 6, "stress": 1, "stress_max": 6, "hope": 2, "hope_max": 6},
+                        "attributes": {
+                            "Agilidade": 2, "Força": 1, "Acuidade": 1,
+                            "Instinto": 2, "Presença": 0, "Conhecimento": -1,
+                            "Evasão": 12, "Proficiência": 1, "Nível": 1,
+                        },
+                        "resources": {
+                            "hp": 6, "hp_max": 6,
+                            "stress": 1, "stress_max": 6,
+                            "armor": 2, "armor_max": 3,
+                            "hope": 2, "hope_max": 6,
+                        },
+                        "toggles": {},
+                        "fields": {
+                            "classe": "Patrulheiro (Ranger) — Companheiro Lobo",
+                            "ancestralidade": "Elfo / Selvagem (Wildborne)",
+                            "limiares": "Maior 7 / Grave 14",
+                            "ouro": "1 punhado",
+                            "vinculos": "Cresceu nas florestas antigas protegendo rotas perdidas.",
+                        },
+                        "powers": [
+                            {
+                                "id": "dh-wpn-1",
+                                "name": "Arco Longo",
+                                "category": "Equipamento",
+                                "active": True,
+                                "rank": 1,
+                                "cost": 0,
+                                "action": "Agilidade",
+                                "range": "Distante",
+                                "duration": "-",
+                                "extras": "Físico 1d8+3",
+                                "flaws": "Duas Mãos",
+                                "formula": "dh+{Agilidade}",
+                                "description": "Ataque à distância com Arco Longo.",
+                            },
+                            {
+                                "id": "dh-exp-1",
+                                "name": "Rastreadora da Floresta (+2)",
+                                "category": "Experiência",
+                                "active": True,
+                                "rank": 2,
+                                "cost": 1,
+                                "action": "1 Esperança",
+                                "range": "-",
+                                "duration": "Cena",
+                                "extras": "+2 no teste",
+                                "flaws": "",
+                                "formula": "dh+{Instinto}+2",
+                                "description": "Gaste 1 Esperança para somar +2.",
+                            },
+                            {
+                                "id": "dh-card-1",
+                                "name": "Chuva de Flechas (Sabedoria)",
+                                "category": "Carta (Mão)",
+                                "active": True,
+                                "rank": 1,
+                                "cost": 1,
+                                "action": "1 Esperança",
+                                "range": "Distante",
+                                "duration": "Instantâneo",
+                                "extras": "Área",
+                                "flaws": "",
+                                "formula": "dh+{Agilidade}",
+                                "description": "Domínio Ossos / Sabedoria Nível 1.",
+                            },
+                        ],
                         "notes": "Arco longo + companheiro lobo.",
                     }
                 ),

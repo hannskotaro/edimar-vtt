@@ -3,7 +3,7 @@ import re
 from typing import Any
 
 _STD_RE = re.compile(r"^\s*(\d*)d(\d+)((?:\s*[+-]\s*\d+)*)\s*$", re.IGNORECASE)
-_DH_RE = re.compile(r"^\s*(?:2d12)?dh((?:\s*[+-]\s*\d+)*)\s*$", re.IGNORECASE)
+_DH_RE = re.compile(r"^\s*(?:2d12)?dh((?:\s*[+-]\s*\d+)*)(?:\s+(adv|dis))?\s*$", re.IGNORECASE)
 _COC_RE = re.compile(r"^\s*(?:coc|1d100\s*<=)\s*(\d+)(?:\s*([+-]\s*\d+|[bp]\s*\d+))?\s*$", re.IGNORECASE)
 
 
@@ -41,15 +41,19 @@ def roll_expression(expr: str) -> dict[str, Any]:
 
     if m := _DH_RE.match(text):
         mod = _parse_mod(m.group(1))
+        adv_mode = (m.group(2) or "").lower()
         hope = random.randint(1, 12)
         fear = random.randint(1, 12)
-        total = hope + fear + mod
+        adv_roll = random.randint(1, 6) if adv_mode in {"adv", "dis"} else 0
+        adv_delta = adv_roll if adv_mode == "adv" else (-adv_roll if adv_mode == "dis" else 0)
+        total = hope + fear + mod + adv_delta
         if hope == fear:
             tag = "Critical"
         elif hope > fear:
             tag = "Hope"
         else:
             tag = "Fear"
+        adv_txt = f" {'+' if adv_mode == 'adv' else '-'}1d6[{adv_roll}]" if adv_mode else ""
         return {
             "mode": "daggerheart",
             "formula": text,
@@ -59,7 +63,7 @@ def roll_expression(expr: str) -> dict[str, Any]:
             "modifier": mod,
             "total": total,
             "tag": tag,
-            "detail": f"Hope [{hope}] · Fear [{fear}]" + (f" {mod:+d}" if mod else ""),
+            "detail": f"Esperança [{hope}] · Medo [{fear}]" + (f" {mod:+d}" if mod else "") + adv_txt,
         }
 
     if m := _COC_RE.match(text):
