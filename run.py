@@ -21,7 +21,7 @@ def main() -> None:
         )
         procs.append(
             subprocess.Popen(
-                ["npm.cmd" if sys.platform == "win32" else "npm", "run", "dev", "--", "--port", "5173"],
+                ["npm.cmd" if sys.platform == "win32" else "npm", "run", "dev", "--", "--host", "--port", "5173"],
                 cwd=FRONTEND,
             )
         )
