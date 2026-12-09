@@ -138,6 +138,19 @@ class HandoutIn(BaseModel):
     url: str | None = None
 
 
+class FearIn(BaseModel):
+    delta: int | None = None
+    value: int | None = None
+
+
+class CountdownIn(BaseModel):
+    id: str | None = None
+    name: str
+    value: int = 4
+    max: int = 4
+    mode: str = "standard"  # standard | manual
+
+
 def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: int = 0) -> str:
     flat: dict[str, Any] = {}
     flat.update(entity_data.get("attributes", {}))
@@ -151,10 +164,12 @@ def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: 
     if extra_mod:
         if resolved.lower().startswith("coc"):
             resolved = f"{resolved} {extra_mod:+d}"
-        elif resolved.lower().endswith((" adv", " dis")):
-            resolved = f"{resolved[:-4]}{extra_mod:+d}{resolved[-4:]}"
         else:
-            resolved = f"{resolved}{extra_mod:+d}"
+            m = re.search(r"\s+(?:adv|dis|hero|imp|cd\s+\d+|vs\s+\d+)", resolved, re.IGNORECASE)
+            if m:
+                resolved = f"{resolved[:m.start()]}{extra_mod:+d}{resolved[m.start():]}"
+            else:
+                resolved = f"{resolved}{extra_mod:+d}"
     return resolved.replace("+-", "-").replace("--", "+")
 
 
@@ -169,6 +184,57 @@ async def set_handout(body: HandoutIn) -> dict[str, Any]:
     active_handout = body.url or None
     await broadcast_state()
     return {"ok": True, "handout_url": active_handout}
+
+
+@app.post("/api/trackers/fear")
+async def update_fear(body: FearIn) -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT value_json FROM trackers WHERE key = 'fear_pool'").fetchone()
+        cur = int(json.loads(row["value_json"])) if row else 3
+        nxt = body.value if body.value is not None else cur + (body.delta or 0)
+        nxt = max(0, min(12, nxt))
+        with conn:
+            conn.execute("INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('fear_pool', ?)", (json.dumps(nxt),))
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True, "fear_pool": nxt}
+
+
+@app.post("/api/trackers/countdowns")
+async def upsert_countdown(body: CountdownIn) -> dict[str, Any]:
+    cid = body.id or f"cd-{uuid.uuid4().hex[:6]}"
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT value_json FROM trackers WHERE key = 'countdowns'").fetchone()
+        items = json.loads(row["value_json"]) if row else []
+        entry = {"id": cid, "name": body.name, "value": max(0, body.value), "max": max(1, body.max), "mode": body.mode}
+        idx = next((i for i, x in enumerate(items) if x["id"] == cid), None)
+        if idx is not None:
+            items[idx] = entry
+        else:
+            items.append(entry)
+        with conn:
+            conn.execute("INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('countdowns', ?)", (json.dumps(items),))
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True, "id": cid}
+
+
+@app.delete("/api/trackers/countdowns/{cid}")
+async def delete_countdown(cid: str) -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT value_json FROM trackers WHERE key = 'countdowns'").fetchone()
+        items = [x for x in (json.loads(row["value_json"]) if row else []) if x["id"] != cid]
+        with conn:
+            conn.execute("INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('countdowns', ?)", (json.dumps(items),))
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True}
 
 
 @app.post("/api/systems")
@@ -399,6 +465,26 @@ async def do_roll(body: RollIn) -> dict[str, Any]:
                 "INSERT INTO roll_logs (id, actor, label, visibility, result_json) VALUES (?, ?, ?, ?, ?)",
                 (log_id, actor, body.label, vis, json.dumps(result)),
             )
+            if result.get("mode") == "daggerheart":
+                if result.get("tag") == "Fear":
+                    f_row = conn.execute("SELECT value_json FROM trackers WHERE key = 'fear_pool'").fetchone()
+                    cur_fear = int(json.loads(f_row["value_json"])) if f_row else 3
+                    conn.execute(
+                        "INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('fear_pool', ?)",
+                        (json.dumps(min(12, cur_fear + 1)),),
+                    )
+                c_row = conn.execute("SELECT value_json FROM trackers WHERE key = 'countdowns'").fetchone()
+                cds = json.loads(c_row["value_json"]) if c_row else []
+                changed = False
+                for c in cds:
+                    if c.get("mode") == "standard" and c.get("value", 0) > 0:
+                        c["value"] -= 1
+                        changed = True
+                if changed:
+                    conn.execute(
+                        "INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('countdowns', ?)",
+                        (json.dumps(cds),),
+                    )
     finally:
         conn.close()
     await broadcast_state(

@@ -219,6 +219,28 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
           </select>
         </div>
 
+        {draft.system_id === "mm3e" && (() => {
+          const cap = 2 * (resources.pl ?? 10);
+          const esqRes = (attrs["Esquiva"] ?? 0) + (attrs["Resistência"] ?? 0);
+          const apaRes = (attrs["Aparar"] ?? 0) + (attrs["Resistência"] ?? 0);
+          const fortVon = (attrs["Fortitude"] ?? 0) + (attrs["Vontade"] ?? 0);
+          const itemStyle = (v: number) => ({ color: v > cap ? "#f87171" : "var(--accent)", fontFamily: "var(--mono)", fontSize: 11.5 });
+          return (
+            <div className="row-between" style={{ background: "var(--bg-deep)", border: "1px solid var(--slate)", padding: "5px 10px", borderRadius: 6, flexWrap: "wrap" }}>
+              <span style={{ fontSize: 11, color: "var(--text-muted)" }}>Auditoria 2×NP (Teto {cap}):</span>
+              <span style={itemStyle(esqRes)}>Esq+Res: {esqRes}/{cap}</span>
+              <span style={itemStyle(apaRes)}>Apa+Res: {apaRes}/{cap}</span>
+              <span style={itemStyle(fortVon)}>Fort+Von: {fortVon}/{cap}</span>
+            </div>
+          );
+        })()}
+
+        {draft.system_id === "daggerheart" && (resources.stress_max ?? 0) > 0 && (resources.stress ?? 0) >= (resources.stress_max ?? 0) && (
+          <div style={{ background: "#7f1d1d", border: "1px solid #f87171", color: "#fee2e2", padding: "5px 10px", borderRadius: 6, fontSize: 12 }}>
+            Fadiga no máximo: personagem está automaticamente <strong>Vulnerável</strong>.
+          </div>
+        )}
+
         <div className="sheet-tabs" style={{ flexWrap: "wrap" }}>
           {tabs.map((t) => (
             <button
@@ -381,13 +403,23 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                           </button>
                         )}
                         {p.damage_formula && (
-                          <button
-                            className="primary"
-                            onClick={() => triggerRoll(p.damage_formula!, `${p.name} (Dano)`, true)}
-                          >
-                            <IconDice size={12} />
-                            <span>Dano</span>
-                          </button>
+                          <>
+                            <button
+                              className="primary"
+                              onClick={() => triggerRoll(p.damage_formula!, `${p.name} (Dano)`, true)}
+                            >
+                              <IconDice size={12} />
+                              <span>Dano</span>
+                            </button>
+                            {draft.system_id === "coc7e" && (
+                              <button
+                                onClick={() => triggerRoll(`${p.damage_formula!} imp`, `${p.name} (Empalar)`, true)}
+                                title="Dano Extremo / Empalamento"
+                              >
+                                Empalar
+                              </button>
+                            )}
+                          </>
                         )}
                         {!locked && (
                           <button

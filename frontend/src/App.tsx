@@ -19,6 +19,9 @@ export default function App() {
   const [newSceneName, setNewSceneName] = useState("");
   const [dismissedHandout, setDismissedHandout] = useState<string | null>(null);
   const [handoutError, setHandoutError] = useState(false);
+  const [showCountdowns, setShowCountdowns] = useState(false);
+  const [newCdName, setNewCdName] = useState("");
+  const [newCdMax, setNewCdMax] = useState(4);
   const chatBodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -169,7 +172,19 @@ export default function App() {
             </>
           )}
         </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <span className="badge" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <span>Medo: {state.fear_pool ?? 0}/12</span>
+            {isGm && (
+              <>
+                <button style={{ padding: "1px 6px" }} onClick={() => api("/api/trackers/fear", "POST", { delta: -1 })}>-</button>
+                <button style={{ padding: "1px 6px" }} onClick={() => api("/api/trackers/fear", "POST", { delta: 1 })}>+</button>
+              </>
+            )}
+          </span>
+          <button onClick={() => setShowCountdowns((v) => !v)}>
+            Contadores ({(state.countdowns ?? []).length})
+          </button>
           <button onClick={() => setIsGm((v) => !v)}>
             Visão: {isGm ? "Mestre (GM)" : "Jogador"}
           </button>
@@ -459,6 +474,77 @@ export default function App() {
             handleRoll(formula, label, modifier, visibility, eid)
           }
         />
+      )}
+
+      {showCountdowns && (
+        <div
+          style={{
+            position: "fixed",
+            top: 52,
+            right: 364,
+            width: 280,
+            zIndex: 40,
+            background: "var(--bg-surface)",
+            border: "1px solid var(--slate)",
+            borderRadius: 8,
+            padding: 12,
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+            boxShadow: "0 12px 30px rgba(0,0,0,0.65)",
+          }}
+        >
+          <div className="row-between">
+            <strong style={{ fontSize: 13 }}>Contadores (Countdowns)</strong>
+            <button onClick={() => setShowCountdowns(false)}>Fechar</button>
+          </div>
+          {(state.countdowns ?? []).length === 0 && (
+            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Nenhum contador ativo.</div>
+          )}
+          {(state.countdowns ?? []).map((cd) => (
+            <div key={cd.id} className="card row-between">
+              <div>
+                <div style={{ fontSize: 12, fontWeight: 600 }}>{cd.name}</div>
+                <div style={{ fontSize: 11, color: "var(--accent)", fontFamily: "var(--mono)" }}>
+                  {cd.value} / {cd.max}
+                </div>
+              </div>
+              {isGm && (
+                <div style={{ display: "flex", gap: 4 }}>
+                  <button onClick={() => api("/api/trackers/countdowns", "POST", { ...cd, value: cd.value - 1 })}>-</button>
+                  <button onClick={() => api("/api/trackers/countdowns", "POST", { ...cd, value: cd.value + 1 })}>+</button>
+                  <button onClick={() => api(`/api/trackers/countdowns/${cd.id}`, "DELETE")}>×</button>
+                </div>
+              )}
+            </div>
+          ))}
+          {isGm && (
+            <div style={{ display: "flex", gap: 4 }}>
+              <input
+                style={{ flex: 1 }}
+                placeholder="Nome..."
+                value={newCdName}
+                onChange={(e) => setNewCdName(e.target.value)}
+              />
+              <input
+                type="number"
+                style={{ width: 52 }}
+                value={newCdMax}
+                onChange={(e) => setNewCdMax(Number(e.target.value))}
+              />
+              <button
+                className="primary"
+                onClick={() => {
+                  if (!newCdName.trim()) return;
+                  api("/api/trackers/countdowns", "POST", { name: newCdName.trim(), value: newCdMax, max: newCdMax, mode: "standard" });
+                  setNewCdName("");
+                }}
+              >
+                +
+              </button>
+            </div>
+          )}
+        </div>
       )}
 
       {state.handout_url && state.handout_url !== dismissedHandout && (

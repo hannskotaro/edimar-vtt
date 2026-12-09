@@ -52,8 +52,16 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 result_json TEXT NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
+            CREATE TABLE IF NOT EXISTS trackers (
+                key TEXT PRIMARY KEY,
+                value_json TEXT NOT NULL
+            );
             """
         )
+
+    with conn:
+        conn.execute("INSERT OR IGNORE INTO trackers (key, value_json) VALUES ('fear_pool', '3')")
+        conn.execute("INSERT OR IGNORE INTO trackers (key, value_json) VALUES ('countdowns', '[]')")
 
     existing = conn.execute("SELECT COUNT(*) FROM systems").fetchone()[0]
     if existing == 0:
@@ -98,13 +106,17 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
                 "toggles": {
                     "title": "Condições & Manobras",
                     "options": [
-                        "Identidade Secreta", "Ataque Poderoso", "Ataque Acurado",
-                        "Ataque Defensivo", "Ataque Imprudente",
-                        "Abalado", "Atordoado", "Caído", "Desprevenido", "Ferido", "Tonto",
+                        "Identidade Secreta", "Capanga (Minion)",
+                        "Ataque Poderoso", "Ataque Acurado", "Ataque Defensivo", "Ataque Imprudente",
+                        "Vulnerável", "Indefeso", "Prejudicado (-2)", "Desabilitado (-5)",
+                        "Impedido", "Imóvel", "Abatido", "Tonto", "Atordoado", "Incapacitado",
+                        "Fatigado", "Exausto", "Caído", "Agarrado",
                     ],
                 },
                 "actions": [
                     {"label": "Iniciativa", "formula": "1d20+{Agilidade}"},
+                    {"label": "Salvamento Dano (CD 23)", "formula": "mmres {Resistência}-{injuries} cd 23"},
+                    {"label": "Reroll Heróico (Luta)", "formula": "1d20+{Luta} hero"},
                     {"label": "Desarmado", "formula": "1d20+{Luta}"},
                     {"label": "Arremesso", "formula": "1d20+{Destreza}"},
                 ],
@@ -160,6 +172,7 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
                     "options": ["Vulnerável", "Restringido", "Escondido"],
                 },
                 "actions": [
+                    {"label": "Reação (Agilidade)", "formula": "dhr+{Agilidade}"},
                     {"label": "Dualidade (Agilidade + Vantagem)", "formula": "dh+{Agilidade} adv"},
                     {"label": "Dualidade (Agilidade + Desvantagem)", "formula": "dh+{Agilidade} dis"},
                     {"label": "Dano Arma Principal", "formula": "1d8+3"},
@@ -200,7 +213,7 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
                 "groups": [
                     {
                         "title": "Atributos Principais",
-                        "keys": ["FOR", "CON", "TAM", "DES", "APA", "INT", "POD", "EDU"],
+                        "keys": ["FOR", "CON", "TAM", "DES", "APA", "INT", "POD", "EDU", "DX", "Corpo"],
                         "rollFormula": "coc {key}",
                     },
                     {
@@ -267,6 +280,43 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
         "actions": [],
     }
 
+    dh_adv_schema = {
+        "resources": [
+            {"key": "hp", "label": "Pontos de Vida (PV)", "maxKey": "hp_max"},
+            {"key": "stress", "label": "Fadiga (Stress)", "maxKey": "stress_max"},
+        ],
+        "tabs": [
+            {
+                "id": "adv",
+                "label": "Adversário (1d20)",
+                "groups": [
+                    {
+                        "title": "Estatísticas de Combate",
+                        "keys": ["Patamar", "Dificuldade", "Limiar Maior", "Limiar Grave", "Ataque"],
+                    },
+                ],
+                "toggles": {
+                    "title": "Condições & Tipo",
+                    "options": ["Lacaio", "Horda", "Solo", "Vulnerável", "Restringido", "Escondido"],
+                },
+                "actions": [
+                    {"label": "Ataque (1d20)", "formula": "1d20+{Ataque}"},
+                    {"label": "Ataque c/ Vantagem", "formula": "1d20+{Ataque} adv"},
+                    {"label": "Ataque c/ Desvantagem", "formula": "1d20+{Ataque} dis"},
+                    {"label": "Reação (1d20)", "formula": "1d20"},
+                ],
+            },
+            {
+                "id": "features",
+                "label": "Ataques, Medo & Passivas",
+                "listKey": "powers",
+                "categories": ["Ação", "Medo", "Passiva", "Reação"],
+            },
+        ],
+        "attributes": [],
+        "actions": [],
+    }
+
     with conn:
         conn.execute(
             "INSERT INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
@@ -275,6 +325,10 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
         conn.execute(
             "INSERT INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
             ("daggerheart", "Daggerheart", json.dumps(dh_schema)),
+        )
+        conn.execute(
+            "INSERT INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
+            ("daggerheart_adv", "Daggerheart (Adversário)", json.dumps(dh_adv_schema)),
         )
         conn.execute(
             "INSERT INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
@@ -294,7 +348,7 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
                         "attributes": {
                             "Força": 4, "Agilidade": 6, "Luta": 8, "Prontidão": 4,
                             "Vigor": 5, "Destreza": 4, "Intelecto": 2, "Presença": 3,
-                            "Esquiva": 8, "Aparar": 8, "Fortitude": 7, "Resistência": 9, "Vontade": 7,
+                            "Esquiva": 7, "Aparar": 7, "Fortitude": 7, "Resistência": 9, "Vontade": 9,
                             "Acrobacia": 8, "Atletismo": 6, "Combate Corpo-a-Corpo": 10,
                             "Combate à Distância": 4, "Enganação": 2, "Especialidade": 4,
                             "Furtividade": 6, "Intimidação": 5, "Intuição": 4,
@@ -479,6 +533,7 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
                     {
                         "attributes": {
                             "FOR": 45, "CON": 55, "TAM": 60, "DES": 60, "APA": 50, "INT": 80, "POD": 70, "EDU": 85,
+                            "DX": 0, "Corpo": 0,
                             "Antropologia": 1, "Armas de Fogo (Pistolas)": 45, "Armas de Fogo (Rifles)": 25,
                             "Arqueologia": 1, "Arremessar": 20, "Arte e Ofício": 5, "Avaliação": 5,
                             "Cavalgar": 5, "Charme": 15, "Chaveiro": 1, "Ciência": 60,
@@ -612,4 +667,12 @@ def fetch_state(conn: sqlite3.Connection) -> dict[str, Any]:
         for r in conn.execute("SELECT * FROM roll_logs ORDER BY created_at DESC LIMIT 50").fetchall()
     ]
     logs.reverse()
-    return {"systems": systems, "entities": entities, "scenes": scenes, "roll_logs": logs}
+    t_rows = {r["key"]: json.loads(r["value_json"]) for r in conn.execute("SELECT * FROM trackers").fetchall()}
+    return {
+        "systems": systems,
+        "entities": entities,
+        "scenes": scenes,
+        "roll_logs": logs,
+        "fear_pool": t_rows.get("fear_pool", 3),
+        "countdowns": t_rows.get("countdowns", []),
+    }

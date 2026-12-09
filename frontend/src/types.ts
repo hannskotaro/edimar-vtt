@@ -116,10 +116,20 @@ export interface RollLog {
   created_at?: string;
 }
 
+export interface CountdownItem {
+  id: string;
+  name: string;
+  value: number;
+  max: number;
+  mode: "standard" | "manual";
+}
+
 export interface VttState {
   systems: VttSystem[];
   entities: Entity[];
   scenes: Scene[];
   roll_logs: RollLog[];
   handout_url?: string | null;
+  fear_pool?: number;
+  countdowns?: CountdownItem[];
 }

@@ -2,15 +2,19 @@ import random
 import re
 from typing import Any
 
-_STD_RE = re.compile(r"^\s*(\d*)d(\d+)((?:\s*[+-]\s*\d+)*)(?:\s+(?:cd|vs)\s*(\d+))?\s*$", re.IGNORECASE)
-_DH_RE = re.compile(r"^\s*(?:2d12)?dh((?:\s*[+-]\s*\d+)*)(?:\s+(adv|dis))?\s*$", re.IGNORECASE)
+_STD_RE = re.compile(
+    r"^\s*(\d*)d(\d+)((?:\s*[+-]\s*\d+)*)(?:\s+(adv|dis|hero|imp))?(?:\s+(?:cd|vs)\s*(\d+))?\s*$",
+    re.IGNORECASE,
+)
+_MMRES_RE = re.compile(r"^\s*mmres((?:\s*[+-]?\s*\d+)?(?:\s*[+-]\s*\d+)*)(?:\s+(?:cd|vs)\s*(\d+))?\s*$", re.IGNORECASE)
+_DH_RE = re.compile(r"^\s*(?:2d12)?(dhr?)" r"((?:\s*[+-]\s*\d+)*)(?:\s+(adv|dis))?\s*$", re.IGNORECASE)
 _COC_RE = re.compile(r"^\s*(?:coc|1d100\s*<=)\s*(\d+)(?:\s*([+-]\s*\d+|[bp]\s*\d+))?\s*$", re.IGNORECASE)
 
 
 def _parse_mod(raw: str | None) -> int:
     if not raw:
         return 0
-    return sum(int(m.group(0).replace(" ", "")) for m in re.finditer(r"[+-]\s*\d+", raw))
+    return sum(int(m.group(0).replace(" ", "")) for m in re.finditer(r"[+-]?\s*\d+", raw))
 
 
 def _parse_coc_bonus(raw: str | None) -> int:
@@ -36,26 +40,30 @@ def _roll_coc_d100(bonus_dice: int) -> tuple[int, list[int]]:
 
 
 def roll_expression(expr: str) -> dict[str, Any]:
-    """Evaluate a TTRPG roll expression (standard NdM+K, Daggerheart dh+K, or CoC target)."""
+    """Evaluate TTRPG roll expressions for standard, M&M 3E, Daggerheart, and CoC 7e."""
     text = expr.strip()
 
     if m := _DH_RE.match(text):
-        mod = _parse_mod(m.group(1))
-        adv_mode = (m.group(2) or "").lower()
+        is_reaction = m.group(1).lower() == "dhr"
+        mod = _parse_mod(m.group(2))
+        adv_mode = (m.group(3) or "").lower()
         hope = random.randint(1, 12)
         fear = random.randint(1, 12)
         adv_roll = random.randint(1, 6) if adv_mode in {"adv", "dis"} else 0
         adv_delta = adv_roll if adv_mode == "adv" else (-adv_roll if adv_mode == "dis" else 0)
         total = hope + fear + mod + adv_delta
-        if hope == fear:
+        if is_reaction:
+            tag = "Critical" if hope == fear else "Regular"
+        elif hope == fear:
             tag = "Critical"
         elif hope > fear:
             tag = "Hope"
         else:
             tag = "Fear"
         adv_txt = f" {'+' if adv_mode == 'adv' else '-'}1d6[{adv_roll}]" if adv_mode else ""
+        prefix = "Reação · " if is_reaction else ""
         return {
-            "mode": "daggerheart",
+            "mode": "daggerheart_react" if is_reaction else "daggerheart",
             "formula": text,
             "rolls": [hope, fear],
             "hope": hope,
@@ -63,7 +71,7 @@ def roll_expression(expr: str) -> dict[str, Any]:
             "modifier": mod,
             "total": total,
             "tag": tag,
-            "detail": f"Esperança [{hope}] · Medo [{fear}]" + (f" {mod:+d}" if mod else "") + adv_txt,
+            "detail": f"{prefix}Esperança [{hope}] · Medo [{fear}]" + (f" {mod:+d}" if mod else "") + adv_txt,
         }
 
     if m := _COC_RE.match(text):
@@ -94,19 +102,69 @@ def roll_expression(expr: str) -> dict[str, Any]:
             "detail": f"1d100{pool_txt} = {val} vs {target} ({tag})",
         }
 
+    if m := _MMRES_RE.match(text):
+        mod = _parse_mod(m.group(1))
+        dc = int(m.group(2)) if m.group(2) else 23
+        die = random.randint(1, 20)
+        total = die + mod
+        diff = total - dc
+        if die == 20 and diff < 0:
+            diff += 5  # 20 natural melhora 1 grau em salvamentos
+        if diff >= 0:
+            tag, outcome = "Regular", "Sem efeito"
+        elif diff >= -5:
+            tag, outcome = "Fail", "+1 Lesão (1º Grau)"
+        elif diff >= -10:
+            tag, outcome = "Fail", "+1 Lesão + Tonto (2º Grau)"
+        elif diff >= -15:
+            tag, outcome = "Fail", "+1 Lesão + Abatido (3º Grau)"
+        else:
+            tag, outcome = "Fumble", "Incapacitado (4º Grau)"
+        return {
+            "mode": "mmres",
+            "formula": text,
+            "rolls": [die],
+            "modifier": mod,
+            "total": total,
+            "tag": tag,
+            "detail": f"1d20: [{die}] {mod:+d} vs CD {dc} → {outcome}",
+        }
+
     if m := _STD_RE.match(text):
         count = int(m.group(1)) if m.group(1) else 1
         sides = int(m.group(2))
         mod = _parse_mod(m.group(3))
-        dc = int(m.group(4)) if m.group(4) else None
+        flag = (m.group(4) or "").lower()
+        dc = int(m.group(5)) if m.group(5) else None
         if count < 1 or count > 100 or sides < 2 or sides > 1000:
             raise ValueError("Dice count (1-100) or sides (2-1000) out of range")
-        rolls = [random.randint(1, sides) for _ in range(count)]
-        total = sum(rolls) + mod
+
+        if flag in {"adv", "dis"} and count == 1:
+            rolls = [random.randint(1, sides), random.randint(1, sides)]
+            chosen = max(rolls) if flag == "adv" else min(rolls)
+            total = chosen + mod
+            roll_txt = f"2d{sides}({flag.upper()}): {rolls} → {chosen}"
+        elif flag == "hero" and count == 1 and sides == 20:
+            raw = random.randint(1, 20)
+            chosen = raw + 10 if raw <= 10 else raw
+            rolls = [raw]
+            total = chosen + mod
+            roll_txt = f"1d20(Heróico): [{raw}→{chosen}]"
+        elif flag == "imp":
+            rolls = [random.randint(1, sides) for _ in range(count)]
+            total = (count * sides) + sum(rolls) + mod
+            chosen = rolls[0]
+            roll_txt = f"Empalamento {count}d{sides}: Máx({count * sides}) + {rolls}"
+        else:
+            rolls = [random.randint(1, sides) for _ in range(count)]
+            chosen = rolls[0]
+            total = sum(rolls) + mod
+            roll_txt = f"{count}d{sides}: {rolls}"
+
         tag = None
-        if count == 1 and sides == 20 and rolls[0] == 20:
+        if count == 1 and sides == 20 and chosen == 20:
             tag = "Critical"
-        elif count == 1 and sides == 20 and rolls[0] == 1:
+        elif count == 1 and sides == 20 and chosen == 1:
             tag = "Fumble"
 
         dc_txt = ""
@@ -128,7 +186,7 @@ def roll_expression(expr: str) -> dict[str, Any]:
             "modifier": mod,
             "total": total,
             "tag": tag,
-            "detail": f"{count}d{sides}: {rolls}" + (f" {mod:+d}" if mod else "") + dc_txt,
+            "detail": roll_txt + (f" {mod:+d}" if mod else "") + dc_txt,
         }
 
     raise ValueError(f"Unsupported roll expression: {expr!r}")

@@ -37,14 +37,30 @@ assert dh_chained["mode"] == "daggerheart" and dh_chained["modifier"] == 1
 dh_adv = roll_expression("dh+2 adv")
 assert dh_adv["mode"] == "daggerheart" and dh_adv["total"] >= 4
 
-# 2. SQLite init & seed check (M&M 3E, Daggerheart, CoC 7e)
+mm_res = roll_expression("mmres 9-1 cd 23")
+assert mm_res["mode"] == "mmres" and "CD 23" in mm_res["detail"]
+
+hero = roll_expression("1d20+6 hero")
+assert hero["mode"] == "standard" and 17 <= hero["total"] <= 26
+
+dhr = roll_expression("dhr+2")
+assert dhr["mode"] == "daggerheart_react" and dhr["tag"] in {"Regular", "Critical"}
+
+adv20 = roll_expression("1d20+4 adv")
+assert adv20["mode"] == "standard" and len(adv20["rolls"]) == 2
+
+imp = roll_expression("1d10 imp")
+assert imp["mode"] == "standard" and 11 <= imp["total"] <= 20
+
+# 2. SQLite init & seed check (M&M 3E, Daggerheart, Daggerheart Adv, CoC 7e)
 with tempfile.TemporaryDirectory() as tmp:
     db_file = Path(tmp) / "test.db"
     init_db(db_file)
     conn = get_conn(db_file)
     state = fetch_state(conn)
     conn.close()
-    assert len(state["systems"]) == 3
+    assert len(state["systems"]) == 4
+    assert state["fear_pool"] == 3
     assert len(state["entities"]) == 3
     masaru = next(e for e in state["entities"] if e["id"] == "pc-masaru")
     assert len(masaru["data"]["powers"]) == 4
