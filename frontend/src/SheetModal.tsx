@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IconDice } from "./Icons";
+import { IconDice, IconLock } from "./Icons";
 import { Entity, PowerItem, StatGroup, SystemTab, VttSystem } from "./types";
 
 interface Props {
@@ -15,6 +15,8 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
   const [draft, setDraft] = useState<Entity>(() => structuredClone(entity));
   const [modifier, setModifier] = useState(0);
   const [visibility, setVisibility] = useState<"public" | "gm">("public");
+  const [locked, setLocked] = useState(true);
+  const [minimized, setMinimized] = useState(false);
   const [powerFilter, setPowerFilter] = useState<string>("Todos");
   const [newPowerName, setNewPowerName] = useState("");
   const [newPowerCat, setNewPowerCat] = useState("Poder");
@@ -92,6 +94,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
             <input
               type="number"
               style={{ width: 54, padding: "4px 6px" }}
+              disabled={locked}
               value={attrs[k] ?? 0}
               onChange={(e) => setAttr(k, Number(e.target.value))}
             />
@@ -114,6 +117,19 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
       },
     }));
 
+  if (minimized) {
+    return (
+      <div className="sheet-minimized-bar">
+        <strong>{draft.name}</strong>
+        <span className="badge">{system?.name ?? draft.system_id}</span>
+        <button className="primary" onClick={() => setMinimized(false)}>
+          Maximizar
+        </button>
+        <button onClick={onClose}>Fechar</button>
+      </div>
+    );
+  }
+
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -122,27 +138,38 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
             <strong style={{ fontSize: 18 }}>{draft.name}</strong>
             <span className="badge">{system?.name ?? draft.system_id}</span>
           </div>
-          <div style={{ display: "flex", gap: 6 }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <button
-              className="primary"
-              onClick={async () => {
-                if (activeTab === "json") {
-                  try {
-                    const parsed = JSON.parse(jsonText);
-                    await onSave({ ...draft, data: parsed });
-                    onClose();
-                  } catch {
-                    setJsonError("JSON inválido. Corrija a sintaxe antes de salvar.");
-                    return;
-                  }
-                } else {
-                  await onSave(draft);
-                  onClose();
-                }
-              }}
+              className={locked ? "" : "primary"}
+              onClick={() => setLocked((v) => !v)}
+              title={locked ? "Desbloquear edição da ficha" : "Travar edição da ficha"}
             >
-              Salvar Ficha
+              <IconLock />
+              <span>{locked ? "Travada" : "Editável"}</span>
             </button>
+            {!locked && (
+              <button
+                className="primary"
+                onClick={async () => {
+                  if (activeTab === "json") {
+                    try {
+                      const parsed = JSON.parse(jsonText);
+                      await onSave({ ...draft, data: parsed });
+                      setLocked(true);
+                    } catch {
+                      setJsonError("JSON inválido. Corrija a sintaxe antes de salvar.");
+                      return;
+                    }
+                  } else {
+                    await onSave(draft);
+                    setLocked(true);
+                  }
+                }}
+              >
+                Salvar
+              </button>
+            )}
+            <button onClick={() => setMinimized(true)}>Minimizar</button>
             <button onClick={onClose}>Fechar</button>
           </div>
         </div>
@@ -156,6 +183,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                   <input
                     type="number"
                     style={{ width: 56 }}
+                    disabled={locked}
                     value={resources[r.key] ?? 0}
                     onChange={(e) => setRes(r.key, Number(e.target.value))}
                   />
@@ -163,6 +191,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                   <input
                     type="number"
                     style={{ width: 56 }}
+                    disabled={locked}
                     value={resources[r.maxKey] ?? 0}
                     onChange={(e) => setRes(r.maxKey, Number(e.target.value))}
                   />
@@ -228,6 +257,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                     <input
                       type="number"
                       style={{ width: 58 }}
+                      disabled={locked}
                       value={attrs[k] ?? 0}
                       onChange={(e) => setAttr(k, Number(e.target.value))}
                     />
@@ -281,47 +311,49 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                       </button>
                     ))}
                   </div>
-                  <div style={{ display: "flex", gap: 4 }}>
-                    <input
-                      placeholder="Novo item..."
-                      value={newPowerName}
-                      onChange={(e) => setNewPowerName(e.target.value)}
-                      style={{ width: 150 }}
-                    />
-                    <select value={newPowerCat} onChange={(e) => setNewPowerCat(e.target.value)}>
-                      {(currentTab.categories ?? ["Poder", "Vantagem", "Equipamento"]).map((c) => (
-                        <option key={c} value={c}>{c}</option>
-                      ))}
-                    </select>
-                    <button
-                      className="primary"
-                      onClick={() => {
-                        if (!newPowerName.trim()) return;
-                        const item: PowerItem = {
-                          id: `item-${Date.now()}`,
-                          name: newPowerName.trim(),
-                          category: newPowerCat,
-                          active: true,
-                          rank: 1,
-                          cost: 1,
-                          action: "Padrão",
-                          range: "Perto",
-                          duration: "Instantâneo",
-                          extras: "",
-                          flaws: "",
-                          formula: "1d20",
-                          description: "",
-                        };
-                        setDraft((d) => ({
-                          ...d,
-                          data: { ...d.data, powers: [...(d.data.powers ?? []), item] },
-                        }));
-                        setNewPowerName("");
-                      }}
-                    >
-                      + Add
-                    </button>
-                  </div>
+                  {!locked && (
+                    <div style={{ display: "flex", gap: 4 }}>
+                      <input
+                        placeholder="Novo item..."
+                        value={newPowerName}
+                        onChange={(e) => setNewPowerName(e.target.value)}
+                        style={{ width: 150 }}
+                      />
+                      <select value={newPowerCat} onChange={(e) => setNewPowerCat(e.target.value)}>
+                        {(currentTab.categories ?? ["Poder", "Vantagem", "Equipamento"]).map((c) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                      <button
+                        className="primary"
+                        onClick={() => {
+                          if (!newPowerName.trim()) return;
+                          const item: PowerItem = {
+                            id: `item-${Date.now()}`,
+                            name: newPowerName.trim(),
+                            category: newPowerCat,
+                            active: true,
+                            rank: 1,
+                            cost: 1,
+                            action: "Padrão",
+                            range: "Perto",
+                            duration: "Instantâneo",
+                            extras: "",
+                            flaws: "",
+                            formula: "1d20",
+                            description: "",
+                          };
+                          setDraft((d) => ({
+                            ...d,
+                            data: { ...d.data, powers: [...(d.data.powers ?? []), item] },
+                          }));
+                          setNewPowerName("");
+                        }}
+                      >
+                        + Add
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {filteredPowers.map((p) => (
@@ -331,6 +363,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                         <input
                           type="checkbox"
                           checked={p.active}
+                          disabled={locked}
                           onChange={(e) => updatePower(p.id, { active: e.target.checked })}
                           title="Ativar / Desativar"
                         />
@@ -354,16 +387,18 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                             <span>Dano</span>
                           </button>
                         )}
-                        <button
-                          onClick={() =>
-                            setDraft((d) => ({
-                              ...d,
-                              data: { ...d.data, powers: (d.data.powers ?? []).filter((x) => x.id !== p.id) },
-                            }))
-                          }
-                        >
-                          Remover
-                        </button>
+                        {!locked && (
+                          <button
+                            onClick={() =>
+                              setDraft((d) => ({
+                                ...d,
+                                data: { ...d.data, powers: (d.data.powers ?? []).filter((x) => x.id !== p.id) },
+                              }))
+                            }
+                          >
+                            Remover
+                          </button>
+                        )}
                       </div>
                     </div>
                     <div style={{ fontSize: 11.5, color: "var(--text-muted)", display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -388,12 +423,14 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                       <textarea
                         rows={3}
                         style={{ width: "100%" }}
+                        disabled={locked}
                         value={fields[f.key] ?? ""}
                         onChange={(e) => setField(f.key, e.target.value)}
                       />
                     ) : (
                       <input
                         style={{ width: "100%" }}
+                        disabled={locked}
                         value={fields[f.key] ?? ""}
                         onChange={(e) => setField(f.key, e.target.value)}
                       />
@@ -409,6 +446,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
           <textarea
             rows={7}
             style={{ width: "100%" }}
+            disabled={locked}
             value={draft.data.notes ?? ""}
             onChange={(e) =>
               setDraft((d) => ({ ...d, data: { ...d.data, notes: e.target.value } }))
@@ -421,6 +459,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
             <textarea
               rows={14}
               style={{ width: "100%", fontFamily: "var(--mono)", fontSize: 12 }}
+              disabled={locked}
               value={jsonText}
               onChange={(e) => {
                 setJsonText(e.target.value);
@@ -430,21 +469,23 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
             {jsonError && <div style={{ color: "#f87171", fontSize: 12 }}>{jsonError}</div>}
             <div className="row-between">
               <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-                Edite livremente attributes, resources, powers, fields ou notes em JSON.
+                {locked ? "Desbloqueie a ficha para editar o JSON." : "Edite livremente attributes, resources, powers, fields ou notes em JSON."}
               </span>
-              <button
-                onClick={() => {
-                  try {
-                    const parsed = JSON.parse(jsonText);
-                    setDraft((d) => ({ ...d, data: parsed }));
-                    setJsonError(null);
-                  } catch {
-                    setJsonError("JSON inválido. Verifique vírgulas e aspas.");
-                  }
-                }}
-              >
-                Aplicar JSON
-              </button>
+              {!locked && (
+                <button
+                  onClick={() => {
+                    try {
+                      const parsed = JSON.parse(jsonText);
+                      setDraft((d) => ({ ...d, data: parsed }));
+                      setJsonError(null);
+                    } catch {
+                      setJsonError("JSON inválido. Verifique vírgulas e aspas.");
+                    }
+                  }}
+                >
+                  Aplicar JSON
+                </button>
+              )}
             </div>
           </div>
         )}

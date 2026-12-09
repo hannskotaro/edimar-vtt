@@ -196,10 +196,24 @@ export default function App() {
                   await handleRoll(rollText, "", 0, chatVis);
                 }}
               >
-                <select value={chatVis} onChange={(e) => setChatVis(e.target.value as "public" | "gm")}>
-                  <option value="public">Rolagem Pública</option>
-                  <option value="gm">Privada / Cega pro Mestre</option>
-                </select>
+                <div className="row-between">
+                  <select style={{ flex: 1 }} value={chatVis} onChange={(e) => setChatVis(e.target.value as "public" | "gm")}>
+                    <option value="public">Rolagem Pública</option>
+                    <option value="gm">Privada / Cega pro Mestre</option>
+                  </select>
+                  {isGm && state.roll_logs.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (window.confirm("Limpar todo o histórico do chat?")) {
+                          api("/api/rolls", "DELETE");
+                        }
+                      }}
+                    >
+                      Limpar
+                    </button>
+                  )}
+                </div>
                 <div className="chat-input-row">
                   <input
                     style={{ flex: 1 }}

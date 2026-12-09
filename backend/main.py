@@ -393,6 +393,18 @@ async def do_roll(body: RollIn) -> dict[str, Any]:
     return {"ok": True, "actor": actor, "label": body.label, "visibility": vis, "result": result}
 
 
+@app.delete("/api/rolls")
+async def clear_rolls() -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute("DELETE FROM roll_logs")
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True}
+
+
 @app.post("/api/upload")
 async def upload_file(file: UploadFile = File(...)) -> dict[str, str]:
     suffix = Path(file.filename or "map.png").suffix or ".png"
