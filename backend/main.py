@@ -1,0 +1,412 @@
+import json
+import re
+import uuid
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from db import fetch_state, get_conn, init_db
+from dice import roll_expression
+
+UPLOADS_DIR = Path(__file__).parent / "uploads"
+UPLOADS_DIR.mkdir(exist_ok=True)
+
+app = FastAPI(title="Edimar VTT — Foundry-Lite Backend")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
+
+
+class ConnectionManager:
+    def __init__(self) -> None:
+        self.clients: list[WebSocket] = []
+
+    async def connect(self, ws: WebSocket) -> None:
+        await ws.accept()
+        self.clients.append(ws)
+
+    def disconnect(self, ws: WebSocket) -> None:
+        if ws in self.clients:
+            self.clients.remove(ws)
+
+    async def broadcast(self, event: dict[str, Any]) -> None:
+        dead: list[WebSocket] = []
+        for ws in self.clients:
+            try:
+                await ws.send_json(event)
+            except Exception:
+                dead.append(ws)
+        for ws in dead:
+            self.disconnect(ws)
+
+
+manager = ConnectionManager()
+
+
+@app.on_event("startup")
+def on_startup() -> None:
+    init_db()
+
+
+async def broadcast_state(event_type: str = "state_sync", extra: dict[str, Any] | None = None) -> None:
+    conn = get_conn()
+    try:
+        state = fetch_state(conn)
+    finally:
+        conn.close()
+    payload: dict[str, Any] = {"type": event_type, "state": state}
+    if extra:
+        payload.update(extra)
+    await manager.broadcast(payload)
+
+
+class SystemIn(BaseModel):
+    id: str
+    name: str
+    system_schema: dict[str, Any] | None = None
+    schema: dict[str, Any] | None = None
+
+
+class EntityIn(BaseModel):
+    id: str | None = None
+    system_id: str
+    name: str
+    role: str = "pc"
+    avatar: str = ""
+    data: dict[str, Any]
+
+
+class SceneIn(BaseModel):
+    id: str | None = None
+    name: str
+    background_url: str = ""
+    grid_size: int = 50
+    show_grid: bool = False
+    backdrop_mode: bool = True
+    paused: bool = False
+    notes: str = ""
+    activate: bool = True
+
+
+class ScenePatch(BaseModel):
+    show_grid: bool | None = None
+    backdrop_mode: bool | None = None
+    paused: bool | None = None
+    background_url: str | None = None
+    notes: str | None = None
+
+
+class TokenIn(BaseModel):
+    entity_id: str
+    x: float = 200
+    y: float = 200
+    color: str = "#38bdf8"
+    hidden: bool = False
+
+
+class TokenPatch(BaseModel):
+    x: float | None = None
+    y: float | None = None
+    hidden: bool | None = None
+
+
+class RollIn(BaseModel):
+    actor: str = "GM"
+    label: str = ""
+    formula: str
+    modifier: int = 0
+    visibility: str = "public"  # public | gm
+    entity_id: str | None = None
+
+
+def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: int = 0) -> str:
+    flat: dict[str, Any] = {}
+    flat.update(entity_data.get("attributes", {}))
+    flat.update(entity_data.get("resources", {}))
+
+    def _sub(match: re.Match[str]) -> str:
+        key = match.group(1)
+        return str(flat.get(key, 0))
+
+    resolved = re.sub(r"\{([^}]+)\}", _sub, formula)
+    if extra_mod and not resolved.lower().startswith("coc"):
+        resolved = f"{resolved}{extra_mod:+d}"
+    return resolved.replace("+-", "-").replace("--", "+")
+
+
+@app.get("/api/state")
+def get_state() -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        return fetch_state(conn)
+    finally:
+        conn.close()
+
+
+@app.post("/api/systems")
+async def upsert_system(body: SystemIn) -> dict[str, Any]:
+    payload = body.system_schema or body.schema or {}
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute(
+                "INSERT INTO systems (id, name, schema_json) VALUES (?, ?, ?) "
+                "ON CONFLICT(id) DO UPDATE SET name=excluded.name, schema_json=excluded.schema_json",
+                (body.id, body.name, json.dumps(payload)),
+            )
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True, "id": body.id}
+
+
+@app.post("/api/entities")
+async def upsert_entity(body: EntityIn) -> dict[str, Any]:
+    eid = body.id or f"ent-{uuid.uuid4().hex[:8]}"
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute(
+                "INSERT INTO entities (id, system_id, name, role, avatar, data_json) VALUES (?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT(id) DO UPDATE SET system_id=excluded.system_id, name=excluded.name, "
+                "role=excluded.role, avatar=excluded.avatar, data_json=excluded.data_json",
+                (eid, body.system_id, body.name, body.role, body.avatar, json.dumps(body.data)),
+            )
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True, "id": eid}
+
+
+@app.delete("/api/entities/{entity_id}")
+async def delete_entity(entity_id: str) -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute("DELETE FROM entities WHERE id = ?", (entity_id,))
+            for row in conn.execute("SELECT id, tokens_json FROM scenes").fetchall():
+                tokens = json.loads(row["tokens_json"])
+                cleaned = [t for t in tokens if t.get("entity_id") != entity_id]
+                if len(cleaned) != len(tokens):
+                    conn.execute("UPDATE scenes SET tokens_json = ? WHERE id = ?", (json.dumps(cleaned), row["id"]))
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True}
+
+
+@app.delete("/api/scenes/{scene_id}")
+async def delete_scene(scene_id: str) -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        rows = conn.execute("SELECT id, active FROM scenes").fetchall()
+        if len(rows) <= 1:
+            raise HTTPException(400, "Cannot delete the last remaining scene")
+        target = next((r for r in rows if r["id"] == scene_id), None)
+        if not target:
+            raise HTTPException(404, "Scene not found")
+        with conn:
+            conn.execute("DELETE FROM scenes WHERE id = ?", (scene_id,))
+            if target["active"]:
+                fallback = next(r["id"] for r in rows if r["id"] != scene_id)
+                conn.execute("UPDATE scenes SET active = 1 WHERE id = ?", (fallback,))
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True}
+
+
+@app.post("/api/scenes")
+async def create_scene(body: SceneIn) -> dict[str, Any]:
+    sid = body.id or f"scene-{uuid.uuid4().hex[:8]}"
+    conn = get_conn()
+    try:
+        with conn:
+            if body.activate:
+                conn.execute("UPDATE scenes SET active = 0")
+            conn.execute(
+                "INSERT INTO scenes (id, name, background_url, grid_size, show_grid, backdrop_mode, paused, tokens_json, notes, active) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, '[]', ?, ?) "
+                "ON CONFLICT(id) DO UPDATE SET name=excluded.name, background_url=excluded.background_url, "
+                "grid_size=excluded.grid_size, show_grid=excluded.show_grid, backdrop_mode=excluded.backdrop_mode, "
+                "paused=excluded.paused, notes=excluded.notes, active=excluded.active",
+                (
+                    sid,
+                    body.name,
+                    body.background_url,
+                    body.grid_size,
+                    1 if body.show_grid else 0,
+                    1 if body.backdrop_mode else 0,
+                    1 if body.paused else 0,
+                    body.notes,
+                    1 if body.activate else 0,
+                ),
+            )
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True, "id": sid}
+
+
+@app.patch("/api/scenes/{scene_id}")
+async def patch_scene(scene_id: str, body: ScenePatch) -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT * FROM scenes WHERE id = ?", (scene_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "Scene not found")
+        with conn:
+            conn.execute(
+                "UPDATE scenes SET show_grid=?, backdrop_mode=?, paused=?, background_url=?, notes=? WHERE id=?",
+                (
+                    int(body.show_grid) if body.show_grid is not None else row["show_grid"],
+                    int(body.backdrop_mode) if body.backdrop_mode is not None else row["backdrop_mode"],
+                    int(body.paused) if body.paused is not None else row["paused"],
+                    body.background_url if body.background_url is not None else row["background_url"],
+                    body.notes if body.notes is not None else row["notes"],
+                    scene_id,
+                ),
+            )
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True}
+
+
+@app.post("/api/scenes/{scene_id}/activate")
+async def activate_scene(scene_id: str) -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute("UPDATE scenes SET active = 0")
+            conn.execute("UPDATE scenes SET active = 1 WHERE id = ?", (scene_id,))
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True}
+
+
+@app.post("/api/scenes/{scene_id}/tokens")
+async def add_token(scene_id: str, body: TokenIn) -> dict[str, Any]:
+    tid = uuid.uuid4().hex[:8]
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT tokens_json FROM scenes WHERE id = ?", (scene_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "Scene not found")
+        tokens = json.loads(row["tokens_json"])
+        tokens.append({"id": tid, **body.model_dump()})
+        with conn:
+            conn.execute("UPDATE scenes SET tokens_json = ? WHERE id = ?", (json.dumps(tokens), scene_id))
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True, "id": tid}
+
+
+@app.patch("/api/scenes/{scene_id}/tokens/{token_id}")
+async def patch_token(scene_id: str, token_id: str, body: TokenPatch) -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT tokens_json FROM scenes WHERE id = ?", (scene_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "Scene not found")
+        tokens = json.loads(row["tokens_json"])
+        for t in tokens:
+            if t["id"] == token_id:
+                if body.x is not None:
+                    t["x"] = body.x
+                if body.y is not None:
+                    t["y"] = body.y
+                if body.hidden is not None:
+                    t["hidden"] = body.hidden
+                break
+        with conn:
+            conn.execute("UPDATE scenes SET tokens_json = ? WHERE id = ?", (json.dumps(tokens), scene_id))
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True}
+
+
+@app.delete("/api/scenes/{scene_id}/tokens/{token_id}")
+async def delete_token(scene_id: str, token_id: str) -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT tokens_json FROM scenes WHERE id = ?", (scene_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "Scene not found")
+        tokens = [t for t in json.loads(row["tokens_json"]) if t["id"] != token_id]
+        with conn:
+            conn.execute("UPDATE scenes SET tokens_json = ? WHERE id = ?", (json.dumps(tokens), scene_id))
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True}
+
+
+@app.post("/api/roll")
+async def do_roll(body: RollIn) -> dict[str, Any]:
+    formula = body.formula
+    actor = body.actor
+    conn = get_conn()
+    try:
+        if body.entity_id:
+            row = conn.execute("SELECT name, data_json FROM entities WHERE id = ?", (body.entity_id,)).fetchone()
+            if row:
+                actor = row["name"]
+                formula = _resolve_placeholders(formula, json.loads(row["data_json"]), body.modifier)
+        elif body.modifier and not formula.lower().startswith("coc"):
+            formula = f"{formula}{body.modifier:+d}"
+
+        try:
+            result = roll_expression(formula)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+        log_id = uuid.uuid4().hex[:8]
+        vis = "gm" if body.visibility == "gm" else "public"
+        with conn:
+            conn.execute(
+                "INSERT INTO roll_logs (id, actor, label, visibility, result_json) VALUES (?, ?, ?, ?, ?)",
+                (log_id, actor, body.label, vis, json.dumps(result)),
+            )
+    finally:
+        conn.close()
+    await broadcast_state(
+        "roll_result",
+        {"log": {"id": log_id, "actor": actor, "label": body.label, "visibility": vis, "result": result}},
+    )
+    return {"ok": True, "actor": actor, "label": body.label, "visibility": vis, "result": result}
+
+
+@app.post("/api/upload")
+async def upload_file(file: UploadFile = File(...)) -> dict[str, str]:
+    suffix = Path(file.filename or "map.png").suffix or ".png"
+    filename = f"{uuid.uuid4().hex[:10]}{suffix}"
+    dest = UPLOADS_DIR / filename
+    dest.write_bytes(await file.read())
+    return {"url": f"/uploads/{filename}"}
+
+
+@app.websocket("/ws")
+async def websocket_endpoint(ws: WebSocket) -> None:
+    await manager.connect(ws)
+    try:
+        conn = get_conn()
+        try:
+            await ws.send_json({"type": "state_sync", "state": fetch_state(conn)})
+        finally:
+            conn.close()
+        while True:
+            await ws.receive_text()
+    except WebSocketDisconnect:
+        manager.disconnect(ws)

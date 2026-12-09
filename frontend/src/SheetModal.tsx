@@ -1,0 +1,389 @@
+import { useState } from "react";
+import { IconDice } from "./Icons";
+import { Entity, PowerItem, StatGroup, SystemTab, VttSystem } from "./types";
+
+interface Props {
+  entity: Entity;
+  system?: VttSystem;
+  isGm: boolean;
+  onClose: () => void;
+  onSave: (updated: Entity) => Promise<void>;
+  onRoll: (formula: string, label: string, modifier: number, visibility: "public" | "gm", entityId: string) => Promise<void>;
+}
+
+export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Props) {
+  const [draft, setDraft] = useState<Entity>(() => structuredClone(entity));
+  const [modifier, setModifier] = useState(0);
+  const [visibility, setVisibility] = useState<"public" | "gm">("public");
+  const [powerFilter, setPowerFilter] = useState<string>("Todos");
+  const [newPowerName, setNewPowerName] = useState("");
+  const [newPowerCat, setNewPowerCat] = useState("Poder");
+
+  const tabs: SystemTab[] = system?.schema.tabs?.length
+    ? system.schema.tabs
+    : [
+        {
+          id: "main",
+          label: "Atributos & Rolagens",
+          attributes: system?.schema.attributes ?? Object.keys(draft.data.attributes ?? {}),
+          actions: system?.schema.actions ?? [],
+        },
+      ];
+
+  const [activeTab, setActiveTab] = useState<string>(tabs[0]?.id ?? "notes");
+
+  const attrs = draft.data.attributes ?? {};
+  const resources = draft.data.resources ?? {};
+  const toggles = draft.data.toggles ?? {};
+  const fields = draft.data.fields ?? {};
+  const powers = draft.data.powers ?? [];
+  const resDefs = system?.schema.resources ?? [];
+  const currentTab = tabs.find((t) => t.id === activeTab);
+
+  const setAttr = (k: string, val: number) =>
+    setDraft((d) => ({
+      ...d,
+      data: { ...d.data, attributes: { ...(d.data.attributes ?? {}), [k]: val } },
+    }));
+
+  const setRes = (k: string, val: number) =>
+    setDraft((d) => ({
+      ...d,
+      data: { ...d.data, resources: { ...(d.data.resources ?? {}), [k]: val } },
+    }));
+
+  const toggleFlag = (opt: string) =>
+    setDraft((d) => ({
+      ...d,
+      data: { ...d.data, toggles: { ...(d.data.toggles ?? {}), [opt]: !toggles[opt] } },
+    }));
+
+  const setField = (k: string, val: string) =>
+    setDraft((d) => ({
+      ...d,
+      data: { ...d.data, fields: { ...(d.data.fields ?? {}), [k]: val } },
+    }));
+
+  const triggerRoll = async (formula: string, label: string) => {
+    await onSave(draft);
+    await onRoll(formula, label, modifier, visibility, draft.id);
+  };
+
+  const renderStatGroup = (grp: StatGroup) => (
+    <div key={grp.title}>
+      <div className="section-label">{grp.title}</div>
+      <div className="grid-2">
+        {grp.keys.map((k) => (
+          <div key={k} className="card row-between" style={{ padding: "6px 8px" }}>
+            {grp.rollFormula ? (
+              <button
+                className="stat-roll-btn"
+                title={`Rolar ${k}`}
+                onClick={() => triggerRoll(grp.rollFormula!.replace("{key}", k), k)}
+              >
+                <IconDice size={12} />
+                <span>{k}</span>
+              </button>
+            ) : (
+              <span style={{ fontSize: 12 }}>{k}</span>
+            )}
+            <input
+              type="number"
+              style={{ width: 54, padding: "4px 6px" }}
+              value={attrs[k] ?? 0}
+              onChange={(e) => setAttr(k, Number(e.target.value))}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const filteredPowers = powers.filter(
+    (p) => powerFilter === "Todos" || p.category === powerFilter
+  );
+
+  const updatePower = (id: string, patch: Partial<PowerItem>) =>
+    setDraft((d) => ({
+      ...d,
+      data: {
+        ...d.data,
+        powers: (d.data.powers ?? []).map((p) => (p.id === id ? { ...p, ...patch } : p)),
+      },
+    }));
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="row-between">
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <strong style={{ fontSize: 18 }}>{draft.name}</strong>
+            <span className="badge">{system?.name ?? draft.system_id}</span>
+          </div>
+          <div style={{ display: "flex", gap: 6 }}>
+            <button
+              className="primary"
+              onClick={async () => {
+                await onSave(draft);
+                onClose();
+              }}
+            >
+              Salvar Ficha
+            </button>
+            <button onClick={onClose}>Fechar</button>
+          </div>
+        </div>
+
+        {resDefs.length > 0 && (
+          <div className="grid-2">
+            {resDefs.map((r) => (
+              <div key={r.key} className="card">
+                <div className="section-label">{r.label}</div>
+                <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                  <input
+                    type="number"
+                    style={{ width: 56 }}
+                    value={resources[r.key] ?? 0}
+                    onChange={(e) => setRes(r.key, Number(e.target.value))}
+                  />
+                  <span style={{ color: "var(--text-muted)" }}>/</span>
+                  <input
+                    type="number"
+                    style={{ width: 56 }}
+                    value={resources[r.maxKey] ?? 0}
+                    onChange={(e) => setRes(r.maxKey, Number(e.target.value))}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="row-between" style={{ background: "var(--bg-deep)", border: "1px solid var(--slate)", padding: "6px 10px", borderRadius: 6 }}>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12 }}>
+            <span>Modificador rápido:</span>
+            <input
+              type="number"
+              style={{ width: 64 }}
+              value={modifier}
+              onChange={(e) => setModifier(Number(e.target.value))}
+            />
+          </div>
+          <select value={visibility} onChange={(e) => setVisibility(e.target.value as "public" | "gm")}>
+            <option value="public">Rolagem Pública</option>
+            <option value="gm">{isGm ? "Privada (GM)" : "Cega pro Mestre"}</option>
+          </select>
+        </div>
+
+        <div className="sheet-tabs" style={{ flexWrap: "wrap" }}>
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              className={`sheet-tab-btn ${activeTab === t.id ? "active" : ""}`}
+              onClick={() => setActiveTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+          <button
+            className={`sheet-tab-btn ${activeTab === "notes" ? "active" : ""}`}
+            onClick={() => setActiveTab("notes")}
+          >
+            Notas
+          </button>
+        </div>
+
+        {currentTab && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {currentTab.groups?.map(renderStatGroup)}
+
+            {currentTab.attributes && currentTab.attributes.length > 0 && (
+              <div className="grid-2">
+                {currentTab.attributes.map((k) => (
+                  <div key={k} className="card row-between">
+                    <span style={{ fontSize: 12 }}>{k}</span>
+                    <input
+                      type="number"
+                      style={{ width: 58 }}
+                      value={attrs[k] ?? 0}
+                      onChange={(e) => setAttr(k, Number(e.target.value))}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {currentTab.toggles && (
+              <div>
+                <div className="section-label">{currentTab.toggles.title}</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {currentTab.toggles.options.map((opt) => (
+                    <button
+                      key={opt}
+                      className={`chip-toggle ${toggles[opt] ? "active" : ""}`}
+                      onClick={() => toggleFlag(opt)}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {currentTab.actions && currentTab.actions.length > 0 && (
+              <div>
+                <div className="section-label">Rolagens Rápidas</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {currentTab.actions.map((act) => (
+                    <button key={act.label} onClick={() => triggerRoll(act.formula, act.label)}>
+                      <IconDice />
+                      <span>{act.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {currentTab.listKey === "powers" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div className="row-between" style={{ flexWrap: "wrap" }}>
+                  <div style={{ display: "flex", gap: 4 }}>
+                    {["Todos", ...(currentTab.categories ?? ["Poder", "Vantagem", "Equipamento"])].map((cat) => (
+                      <button
+                        key={cat}
+                        className={powerFilter === cat ? "primary" : ""}
+                        onClick={() => setPowerFilter(cat)}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                  <div style={{ display: "flex", gap: 4 }}>
+                    <input
+                      placeholder="Novo item..."
+                      value={newPowerName}
+                      onChange={(e) => setNewPowerName(e.target.value)}
+                      style={{ width: 150 }}
+                    />
+                    <select value={newPowerCat} onChange={(e) => setNewPowerCat(e.target.value)}>
+                      {(currentTab.categories ?? ["Poder", "Vantagem", "Equipamento"]).map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        if (!newPowerName.trim()) return;
+                        const item: PowerItem = {
+                          id: `item-${Date.now()}`,
+                          name: newPowerName.trim(),
+                          category: newPowerCat,
+                          active: true,
+                          rank: 1,
+                          cost: 1,
+                          action: "Padrão",
+                          range: "Perto",
+                          duration: "Instantâneo",
+                          extras: "",
+                          flaws: "",
+                          formula: "1d20",
+                          description: "",
+                        };
+                        setDraft((d) => ({
+                          ...d,
+                          data: { ...d.data, powers: [...(d.data.powers ?? []), item] },
+                        }));
+                        setNewPowerName("");
+                      }}
+                    >
+                      + Add
+                    </button>
+                  </div>
+                </div>
+
+                {filteredPowers.map((p) => (
+                  <div key={p.id} className="card" style={{ opacity: p.active ? 1 : 0.55 }}>
+                    <div className="row-between" style={{ marginBottom: 6 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <input
+                          type="checkbox"
+                          checked={p.active}
+                          onChange={(e) => updatePower(p.id, { active: e.target.checked })}
+                          title="Ativar / Desativar"
+                        />
+                        <strong>{p.name}</strong>
+                        <span className="badge">{p.category}</span>
+                        <span className="badge">Grad. {p.rank} · {p.cost} PP</span>
+                      </div>
+                      <div style={{ display: "flex", gap: 4 }}>
+                        {p.formula && (
+                          <button onClick={() => triggerRoll(p.formula, p.name)}>
+                            <IconDice size={12} />
+                            <span>Rolar</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() =>
+                            setDraft((d) => ({
+                              ...d,
+                              data: { ...d.data, powers: (d.data.powers ?? []).filter((x) => x.id !== p.id) },
+                            }))
+                          }
+                        >
+                          Remover
+                        </button>
+                      </div>
+                    </div>
+                    <div style={{ fontSize: 11.5, color: "var(--text-muted)", display: "flex", gap: 10, flexWrap: "wrap" }}>
+                      <span>Ação: {p.action}</span>
+                      <span>Alcance: {p.range}</span>
+                      <span>Duração: {p.duration}</span>
+                      {p.extras && <span style={{ color: "var(--accent)" }}>Extras: {p.extras}</span>}
+                      {p.flaws && <span style={{ color: "#f87171" }}>Falhas: {p.flaws}</span>}
+                    </div>
+                    {p.description && <div style={{ fontSize: 12, marginTop: 4 }}>{p.description}</div>}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {currentTab.fields && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {currentTab.fields.map((f) => (
+                  <div key={f.key} className="card">
+                    <div className="section-label">{f.label}</div>
+                    {f.multiline ? (
+                      <textarea
+                        rows={3}
+                        style={{ width: "100%" }}
+                        value={fields[f.key] ?? ""}
+                        onChange={(e) => setField(f.key, e.target.value)}
+                      />
+                    ) : (
+                      <input
+                        style={{ width: "100%" }}
+                        value={fields[f.key] ?? ""}
+                        onChange={(e) => setField(f.key, e.target.value)}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "notes" && (
+          <textarea
+            rows={7}
+            style={{ width: "100%" }}
+            value={draft.data.notes ?? ""}
+            onChange={(e) =>
+              setDraft((d) => ({ ...d, data: { ...d.data, notes: e.target.value } }))
+            }
+          />
+        )}
+      </div>
+    </div>
+  );
+}

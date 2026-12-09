@@ -1,0 +1,368 @@
+import { useEffect, useState } from "react";
+import { IconChat, IconDice, IconLock, IconMap, IconPause, IconPlay, IconShield, IconUsers } from "./Icons";
+import { MapStage } from "./MapStage";
+import { SheetModal } from "./SheetModal";
+import { Entity, VttState } from "./types";
+
+type Tab = "chat" | "actors" | "scenes";
+
+export default function App() {
+  const [state, setState] = useState<VttState | null>(null);
+  const [tab, setTab] = useState<Tab>("chat");
+  const [isGm, setIsGm] = useState(true);
+  const [openEntityId, setOpenEntityId] = useState<string | null>(null);
+  const [rollText, setRollText] = useState("1d20+8");
+  const [chatVis, setChatVis] = useState<"public" | "gm">("public");
+  const [newActorName, setNewActorName] = useState("");
+  const [newActorSys, setNewActorSys] = useState("mm3e");
+  const [newSceneName, setNewSceneName] = useState("");
+
+  useEffect(() => {
+    fetch("/api/state")
+      .then((r) => r.json())
+      .then(setState);
+
+    const proto = window.location.protocol === "https:" ? "wss" : "ws";
+    const ws = new WebSocket(`${proto}://${window.location.host}/ws`);
+    ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.state) setState(msg.state);
+    };
+    return () => ws.close();
+  }, []);
+
+  if (!state) {
+    return <div style={{ padding: 24 }}>Conectando ao Foundry-Lite Python...</div>;
+  }
+
+  const activeScene = state.scenes.find((s) => s.active) ?? state.scenes[0];
+  const openEntity = state.entities.find((e) => e.id === openEntityId);
+
+  const api = async (url: string, method = "POST", body?: unknown) => {
+    await fetch(url, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  };
+
+  const handleRoll = async (
+    formula: string,
+    label = "",
+    modifier = 0,
+    visibility: "public" | "gm" = chatVis,
+    entityId?: string
+  ) => {
+    await api("/api/roll", "POST", {
+      actor: isGm ? "GM" : "Jogador",
+      label,
+      formula,
+      modifier,
+      visibility,
+      entity_id: entityId ?? null,
+    });
+  };
+
+  const handleSaveEntity = async (updated: Entity) => {
+    await api("/api/entities", "POST", updated);
+  };
+
+  const handleUploadMap = async (file: File) => {
+    if (!activeScene) return;
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch("/api/upload", { method: "POST", body: form });
+    const { url } = await res.json();
+    await api(`/api/scenes/${activeScene.id}`, "PATCH", { background_url: url });
+  };
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <div className="topbar-left">
+          <span className="brand">
+            <IconShield />
+            <span>EDIMAR VTT</span>
+          </span>
+          <span className="badge">Foundry-Lite · Python + MCP</span>
+          {activeScene && isGm && (
+            <>
+              <button
+                onClick={() =>
+                  api(`/api/scenes/${activeScene.id}`, "PATCH", { paused: !activeScene.paused })
+                }
+              >
+                {activeScene.paused ? <IconPlay /> : <IconPause />}
+                <span>{activeScene.paused ? "Retomar" : "Pausar"}</span>
+              </button>
+              <button
+                onClick={() =>
+                  api(`/api/scenes/${activeScene.id}`, "PATCH", { show_grid: !activeScene.show_grid })
+                }
+              >
+                Grid: {activeScene.show_grid ? "ON" : "OFF"}
+              </button>
+              <button
+                onClick={() =>
+                  api(`/api/scenes/${activeScene.id}`, "PATCH", {
+                    backdrop_mode: !activeScene.backdrop_mode,
+                  })
+                }
+              >
+                Modo: {activeScene.backdrop_mode ? "Backdrop" : "Mapa"}
+              </button>
+            </>
+          )}
+        </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <button onClick={() => setIsGm((v) => !v)}>
+            Visão: {isGm ? "Mestre (GM)" : "Jogador"}
+          </button>
+        </div>
+      </header>
+
+      <div className="workspace">
+        <MapStage
+          scene={activeScene}
+          entities={state.entities}
+          isGm={isGm}
+          onMoveToken={(sid, tid, x, y) =>
+            api(`/api/scenes/${sid}/tokens/${tid}`, "PATCH", { x, y })
+          }
+          onToggleHidden={(sid, tid, hidden) =>
+            api(`/api/scenes/${sid}/tokens/${tid}`, "PATCH", { hidden })
+          }
+          onOpenEntity={(id) => setOpenEntityId(id)}
+        />
+
+        <aside className="sidebar">
+          <div className="tabs">
+            <button className={`tab-btn ${tab === "chat" ? "active" : ""}`} onClick={() => setTab("chat")}>
+              <IconChat />
+              <span>Chat</span>
+            </button>
+            <button className={`tab-btn ${tab === "actors" ? "active" : ""}`} onClick={() => setTab("actors")}>
+              <IconUsers />
+              <span>Atores ({state.entities.length})</span>
+            </button>
+            <button className={`tab-btn ${tab === "scenes" ? "active" : ""}`} onClick={() => setTab("scenes")}>
+              <IconMap />
+              <span>Cenas ({state.scenes.length})</span>
+            </button>
+          </div>
+
+          {tab === "chat" && (
+            <>
+              <div className="tab-body">
+                {state.roll_logs.map((log) => {
+                  const isHidden = log.visibility === "gm" && !isGm;
+                  return (
+                    <div key={log.id} className={`card ${log.visibility === "gm" ? "gm-roll" : ""}`}>
+                      <div className="roll-card-header">
+                        <strong>{log.actor}</strong>
+                        <div style={{ display: "flex", gap: 4 }}>
+                          {log.visibility === "gm" && <span className="tag tag-GM">GM</span>}
+                          {!isHidden && log.result.tag && (
+                            <span className={`tag tag-${log.result.tag}`}>{log.result.tag}</span>
+                          )}
+                        </div>
+                      </div>
+                      {isHidden ? (
+                        <div className="secret-note">
+                          <IconLock />
+                          <span>Rolagem secreta pro Mestre</span>
+                        </div>
+                      ) : (
+                        <>
+                          {log.label && <div className="roll-action-title">{log.label}</div>}
+                          <div className="row-between">
+                            <span className="roll-detail">{log.result.detail}</span>
+                            <span className="roll-total">{log.result.total}</span>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <form
+                className="chat-controls"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!rollText.trim()) return;
+                  await handleRoll(rollText, "", 0, chatVis);
+                }}
+              >
+                <select value={chatVis} onChange={(e) => setChatVis(e.target.value as "public" | "gm")}>
+                  <option value="public">Rolagem Pública</option>
+                  <option value="gm">Privada / Cega pro Mestre</option>
+                </select>
+                <div className="chat-input-row">
+                  <input
+                    style={{ flex: 1 }}
+                    value={rollText}
+                    onChange={(e) => setRollText(e.target.value)}
+                    placeholder="ex: 1d20+8, dh+2, coc 65"
+                  />
+                  <button className="primary" type="submit">
+                    <IconDice />
+                    <span>Rolar</span>
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
+
+          {tab === "actors" && (
+            <div className="tab-body">
+              <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <input
+                  placeholder="Nome do personagem/NPC"
+                  value={newActorName}
+                  onChange={(e) => setNewActorName(e.target.value)}
+                />
+                <div style={{ display: "flex", gap: 6 }}>
+                  <select
+                    style={{ flex: 1 }}
+                    value={newActorSys}
+                    onChange={(e) => setNewActorSys(e.target.value)}
+                  >
+                    {state.systems.map((s) => (
+                      <option key={s.id} value={s.id}>{s.name}</option>
+                    ))}
+                  </select>
+                  <button
+                    className="primary"
+                    onClick={async () => {
+                      if (!newActorName.trim()) return;
+                      await api("/api/entities", "POST", {
+                        system_id: newActorSys,
+                        name: newActorName,
+                        role: "pc",
+                        data: { attributes: {}, resources: {}, notes: "" },
+                      });
+                      setNewActorName("");
+                    }}
+                  >
+                    + Criar
+                  </button>
+                </div>
+              </div>
+
+              {state.entities.map((ent) => (
+                <div key={ent.id} className="card row-between">
+                  <div>
+                    <strong>{ent.name}</strong>
+                    <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{ent.system_id} · {ent.role}</div>
+                  </div>
+                  <div style={{ display: "flex", gap: 4 }}>
+                    <button onClick={() => setOpenEntityId(ent.id)}>Ficha</button>
+                    {activeScene && (
+                      <button
+                        onClick={() =>
+                          api(`/api/scenes/${activeScene.id}/tokens`, "POST", {
+                            entity_id: ent.id,
+                            x: 240,
+                            y: 220,
+                            color: ent.role === "pc" ? "#5BC0BE" : "#f87171",
+                            hidden: false,
+                          })
+                        }
+                      >
+                        +Token
+                      </button>
+                    )}
+                    {isGm && (
+                      <button
+                        onClick={() => {
+                          if (window.confirm(`Apagar ator "${ent.name}"?`)) {
+                            api(`/api/entities/${ent.id}`, "DELETE");
+                          }
+                        }}
+                      >
+                        Excluir
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab === "scenes" && (
+            <div className="tab-body">
+              <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <div className="section-label" style={{ marginBottom: 2 }}>Subir backdrop/mapa na cena ativa</div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleUploadMap(f);
+                  }}
+                />
+              </div>
+
+              <div className="card" style={{ display: "flex", gap: 6 }}>
+                <input
+                  style={{ flex: 1 }}
+                  placeholder="Nova cena..."
+                  value={newSceneName}
+                  onChange={(e) => setNewSceneName(e.target.value)}
+                />
+                <button
+                  className="primary"
+                  onClick={async () => {
+                    if (!newSceneName.trim()) return;
+                    await api("/api/scenes", "POST", { name: newSceneName, activate: true });
+                    setNewSceneName("");
+                  }}
+                >
+                  + Cena
+                </button>
+              </div>
+
+              {state.scenes.map((sc) => (
+                <div key={sc.id} className="card row-between">
+                  <span style={{ display: "inline-flex", alignItems: "center" }}>
+                    {sc.active && <span className="status-dot" />}
+                    {sc.name}
+                  </span>
+                  <div style={{ display: "flex", gap: 4 }}>
+                    {!sc.active && (
+                      <button onClick={() => api(`/api/scenes/${sc.id}/activate`)}>Ativar</button>
+                    )}
+                    {isGm && state.scenes.length > 1 && (
+                      <button
+                        onClick={() => {
+                          if (window.confirm(`Apagar cena "${sc.name}"?`)) {
+                            api(`/api/scenes/${sc.id}`, "DELETE");
+                          }
+                        }}
+                      >
+                        Excluir
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </aside>
+      </div>
+
+      {openEntity && (
+        <SheetModal
+          entity={openEntity}
+          system={state.systems.find((s) => s.id === openEntity.system_id)}
+          isGm={isGm}
+          onClose={() => setOpenEntityId(null)}
+          onSave={handleSaveEntity}
+          onRoll={(formula, label, modifier, visibility, eid) =>
+            handleRoll(formula, label, modifier, visibility, eid)
+          }
+        />
+      )}
+    </div>
+  );
+}

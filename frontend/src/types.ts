@@ -1,0 +1,123 @@
+export interface ResourceDef {
+  key: string;
+  label: string;
+  maxKey: string;
+}
+
+export interface ActionDef {
+  label: string;
+  formula: string;
+}
+
+export interface StatGroup {
+  title: string;
+  keys: string[];
+  rollFormula?: string;
+}
+
+export interface FieldDef {
+  key: string;
+  label: string;
+  multiline?: boolean;
+}
+
+export interface SystemTab {
+  id: string;
+  label: string;
+  attributes?: string[];
+  groups?: StatGroup[];
+  toggles?: { title: string; options: string[] };
+  actions?: ActionDef[];
+  listKey?: string;
+  categories?: string[];
+  fields?: FieldDef[];
+}
+
+export interface SystemSchema {
+  tabs?: SystemTab[];
+  attributes: string[];
+  resources: ResourceDef[];
+  actions: ActionDef[];
+}
+
+export interface VttSystem {
+  id: string;
+  name: string;
+  schema: SystemSchema;
+}
+
+export interface PowerItem {
+  id: string;
+  name: string;
+  category: string;
+  active: boolean;
+  rank: number;
+  cost: number;
+  action: string;
+  range: string;
+  duration: string;
+  extras: string;
+  flaws: string;
+  formula: string;
+  description: string;
+}
+
+export interface Entity {
+  id: string;
+  system_id: string;
+  name: string;
+  role: "pc" | "npc";
+  avatar: string;
+  data: {
+    attributes?: Record<string, number>;
+    resources?: Record<string, number>;
+    toggles?: Record<string, boolean>;
+    fields?: Record<string, string>;
+    powers?: PowerItem[];
+    notes?: string;
+  };
+}
+
+export interface SceneToken {
+  id: string;
+  entity_id: string;
+  x: number;
+  y: number;
+  color: string;
+  hidden: boolean;
+}
+
+export interface Scene {
+  id: string;
+  name: string;
+  background_url: string;
+  grid_size: number;
+  show_grid: boolean;
+  backdrop_mode: boolean;
+  paused: boolean;
+  tokens: SceneToken[];
+  notes: string;
+  active: boolean;
+}
+
+export interface RollLog {
+  id: string;
+  actor: string;
+  label: string;
+  visibility: "public" | "gm";
+  result: {
+    mode: "daggerheart" | "coc" | "standard";
+    formula: string;
+    total: number;
+    tag?: string | null;
+    detail: string;
+  };
+  created_at?: string;
+}
+
+export interface VttState {
+  systems: VttSystem[];
+  entities: Entity[];
+  scenes: Scene[];
+  roll_logs: RollLog[];
+}
