@@ -15,6 +15,14 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
   const [draft, setDraft] = useState<Entity>(() => structuredClone(entity));
   const [modifier, setModifier] = useState(0);
   const [visibility, setVisibility] = useState<"public" | "gm">("public");
+  const [pendingRoll, setPendingRoll] = useState<{
+    formula: string;
+    label: string;
+    mode: "normal" | "adv" | "dis";
+    mod: number;
+    dc: string;
+    vis: "public" | "gm";
+  } | null>(null);
   const [locked, setLocked] = useState(true);
   const [minimized, setMinimized] = useState(false);
   const [powerFilter, setPowerFilter] = useState<string>("Todos");
@@ -69,10 +77,53 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
     }));
 
   const triggerRoll = async (formula: string, label: string, ignoreModifier = false) => {
-    if (!locked) {
-      await onSave(draft);
+    if (ignoreModifier) {
+      if (!locked) await onSave(draft);
+      await onRoll(formula, label, 0, visibility, draft.id);
+      return;
     }
-    await onRoll(formula, label, ignoreModifier ? 0 : modifier, visibility, draft.id);
+    setPendingRoll({
+      formula,
+      label,
+      mode: "normal",
+      mod: modifier,
+      dc: "",
+      vis: visibility,
+    });
+  };
+
+  const confirmPendingRoll = async () => {
+    if (!pendingRoll) return;
+    let finalFormula = pendingRoll.formula.trim();
+    const isCoc = finalFormula.toLowerCase().startsWith("coc");
+    const isBh = finalFormula.toLowerCase().startsWith("bh");
+    const isMmRes = finalFormula.toLowerCase().startsWith("mmres");
+
+    if (!isCoc && !isMmRes && pendingRoll.mode !== "normal") {
+      finalFormula = finalFormula.replace(/\{zero:[^}]+\}/g, "").replace(/\s+(?:adv|dis|zero)\b/gi, "");
+      const flagMatch = finalFormula.match(/\s+(?:crit\s+\d+|fumble\s+\d+|gd\s+\d+|cd\s+\d+|vs\s+\d+)/i);
+      if (flagMatch && flagMatch.index !== undefined) {
+        finalFormula = `${finalFormula.slice(0, flagMatch.index)} ${pendingRoll.mode}${finalFormula.slice(flagMatch.index)}`;
+      } else {
+        finalFormula = `${finalFormula} ${pendingRoll.mode}`;
+      }
+    }
+
+    const dcNum = parseInt(pendingRoll.dc, 10);
+    if (!Number.isNaN(dcNum) && dcNum > 0 && !isCoc && !finalFormula.toLowerCase().startsWith("dh")) {
+      finalFormula = finalFormula.replace(/\s+(?:gd|cd|vs)\s+\d+/gi, "");
+      finalFormula = `${finalFormula} ${isBh ? "gd" : "cd"} ${dcNum}`;
+    }
+
+    const rollPayload = {
+      formula: finalFormula,
+      label: pendingRoll.label,
+      mod: pendingRoll.mod,
+      vis: pendingRoll.vis,
+    };
+    setPendingRoll(null);
+    if (!locked) await onSave(draft);
+    await onRoll(rollPayload.formula, rollPayload.label, rollPayload.mod, rollPayload.vis, draft.id);
   };
 
   const renderStatGroup = (grp: StatGroup) => (
@@ -584,6 +635,108 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
           </div>
         )}
       </div>
+
+      {pendingRoll && (() => {
+        const lower = pendingRoll.formula.trim().toLowerCase();
+        const isCoc = lower.startsWith("coc");
+        const isDh = lower.startsWith("dh");
+        const isMmRes = lower.startsWith("mmres");
+        const isBh = lower.startsWith("bh");
+        return (
+          <div className="modal-backdrop" style={{ zIndex: 60 }} onClick={() => setPendingRoll(null)}>
+            <form
+              className="modal"
+              style={{ width: 380, maxWidth: "92vw", gap: 12 }}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={(e) => {
+                e.preventDefault();
+                confirmPendingRoll();
+              }}
+            >
+              <div className="row-between">
+                <strong style={{ fontSize: 15 }}>Rolagem: {pendingRoll.label}</strong>
+                <button type="button" onClick={() => setPendingRoll(null)}>Cancelar</button>
+              </div>
+
+              {!isCoc && !isMmRes && (
+                <div>
+                  <div className="section-label">Condição</div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>
+                    {(["normal", "adv", "dis"] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        className={pendingRoll.mode === m ? "primary" : ""}
+                        onClick={() => setPendingRoll((p) => (p ? { ...p, mode: m } : p))}
+                      >
+                        {m === "normal" ? "Normal" : m === "adv" ? "Vantagem" : "Desvantagem"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="grid-2">
+                <div>
+                  <div className="section-label">
+                    {isCoc ? "Dados Bônus/Penalidade (-2 a +2)" : "Modificador"}
+                  </div>
+                  <input
+                    type="number"
+                    autoFocus
+                    min={isCoc ? -2 : undefined}
+                    max={isCoc ? 2 : undefined}
+                    style={{ width: "100%" }}
+                    value={pendingRoll.mod}
+                    onChange={(e) =>
+                      setPendingRoll((p) => (p ? { ...p, mod: Number(e.target.value) || 0 } : p))
+                    }
+                  />
+                </div>
+
+                {!isCoc && !isDh && (
+                  <div>
+                    <div className="section-label">{isBh ? "GD (Dificuldade)" : "CD (Dificuldade)"}</div>
+                    <input
+                      type="number"
+                      placeholder="Opcional (ex: 8)"
+                      style={{ width: "100%" }}
+                      value={pendingRoll.dc}
+                      onChange={(e) =>
+                        setPendingRoll((p) => (p ? { ...p, dc: e.target.value } : p))
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <div className="section-label">Visibilidade</div>
+                <select
+                  style={{ width: "100%" }}
+                  value={pendingRoll.vis}
+                  onChange={(e) =>
+                    setPendingRoll((p) => (p ? { ...p, vis: e.target.value as "public" | "gm" } : p))
+                  }
+                >
+                  <option value="public">Rolagem Pública</option>
+                  <option value="gm">{isGm ? "Privada (GM)" : "Cega pro Mestre"}</option>
+                </select>
+              </div>
+
+              <div className="row-between" style={{ marginTop: 4 }}>
+                <span style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                  Enter ou OK para rolar direto
+                </span>
+                <button type="submit" className="primary">
+                  <IconDice size={13} />
+                  <span>Rolar</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        );
+      })()}
     </div>
   );
 }
