@@ -13,8 +13,6 @@ interface Props {
 
 export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Props) {
   const [draft, setDraft] = useState<Entity>(() => structuredClone(entity));
-  const [modifier, setModifier] = useState(0);
-  const [visibility, setVisibility] = useState<"public" | "gm">("public");
   const [pendingRoll, setPendingRoll] = useState<{
     formula: string;
     label: string;
@@ -79,16 +77,16 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
   const triggerRoll = async (formula: string, label: string, ignoreModifier = false) => {
     if (ignoreModifier) {
       if (!locked) await onSave(draft);
-      await onRoll(formula, label, 0, visibility, draft.id);
+      await onRoll(formula, label, 0, "public", draft.id);
       return;
     }
     setPendingRoll({
       formula,
       label,
       mode: "normal",
-      mod: modifier,
+      mod: 0,
       dc: "",
-      vis: visibility,
+      vis: "public",
     });
   };
 
@@ -261,22 +259,6 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
             ))}
           </div>
         )}
-
-        <div className="row-between" style={{ background: "var(--bg-deep)", border: "1px solid var(--slate)", padding: "6px 10px", borderRadius: 6 }}>
-          <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12 }}>
-            <span>Modificador rápido:</span>
-            <input
-              type="number"
-              style={{ width: 64 }}
-              value={modifier}
-              onChange={(e) => setModifier(Number(e.target.value))}
-            />
-          </div>
-          <select value={visibility} onChange={(e) => setVisibility(e.target.value as "public" | "gm")}>
-            <option value="public">Rolagem Pública</option>
-            <option value="gm">{isGm ? "Privada (GM)" : "Cega pro Mestre"}</option>
-          </select>
-        </div>
 
         {draft.system_id === "mm3e" && (() => {
           const cap = 2 * (resources.pl ?? 10);
