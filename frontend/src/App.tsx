@@ -48,6 +48,9 @@ export default function App() {
   const [showCountdowns, setShowCountdowns] = useState(false);
   const [newCdName, setNewCdName] = useState("");
   const [newCdMax, setNewCdMax] = useState(4);
+  const [showCombat, setShowCombat] = useState(false);
+  const [combatName, setCombatName] = useState("");
+  const [combatInit, setCombatInit] = useState(10);
   const [wsConnected, setWsConnected] = useState(false);
   const [highlightedRollId, setHighlightedRollId] = useState<string | null>(null);
   const prevRollCountRef = useRef<number | null>(null);
@@ -372,11 +375,20 @@ export default function App() {
                   </>
                 )}
               </span>
-              <button onClick={() => setShowCountdowns((v) => !v)}>
+              <button onClick={() => { setShowCountdowns((v) => !v); setShowCombat(false); }}>
                 Contadores ({(state.countdowns ?? []).length})
               </button>
             </>
           )}
+          <button
+            className={state.combat?.entries?.length ? "primary" : ""}
+            onClick={() => { setShowCombat((v) => !v); setShowCountdowns(false); }}
+            title="Rastreador de Iniciativa e Turnos"
+          >
+            {state.combat?.entries?.length
+              ? `Turno: ${state.combat.entries[state.combat.turn_index]?.name ?? "-"} (R${state.combat.round})`
+              : "Iniciativa"}
+          </button>
           {isGm ? (
             <select
               value={activeSystem}
@@ -477,6 +489,8 @@ export default function App() {
                           <IconLock />
                           <span>Rolagem secreta pro Mestre</span>
                         </div>
+                      ) : log.result.mode === "chat" ? (
+                        <div style={{ fontSize: 13, lineHeight: 1.4 }}>{log.result.detail}</div>
                       ) : (
                         <>
                           {log.label && <div className="roll-action-title">{log.label}</div>}
@@ -494,8 +508,20 @@ export default function App() {
                 className="chat-controls"
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  if (!rollText.trim()) return;
-                  await handleRoll(rollText, "", 0, chatVis);
+                  const txt = rollText.trim();
+                  if (!txt) return;
+                  if (/^\/r(?:oll)?\s+/i.test(txt)) {
+                    await handleRoll(txt.replace(/^\/r(?:oll)?\s+/i, ""), "", 0, chatVis);
+                  } else if (/^(?:\d*d\d+|bh\b|dhr?\b|coc\b|mmres\b)/i.test(txt)) {
+                    await handleRoll(txt, "", 0, chatVis);
+                  } else {
+                    await api("/api/chat", "POST", {
+                      actor: isGm ? `${currentUser.name} (GM)` : currentUser.name,
+                      message: txt,
+                      visibility: chatVis,
+                    });
+                    setRollText("");
+                  }
                 }}
               >
                 <div className="row-between">
@@ -524,11 +550,11 @@ export default function App() {
                       setRollText(e.target.value);
                       setRollError(null);
                     }}
-                    placeholder="ex: 1d20+8, dh+2, coc 65"
+                    placeholder="Mensagem ou dado (ex: 1d20+8, bh+2)"
                   />
                   <button className="primary" type="submit">
                     <IconDice />
-                    <span>Rolar</span>
+                    <span>Enviar</span>
                   </button>
                 </div>
                 {rollError && <div style={{ color: "#f87171", fontSize: 11.5 }}>{rollError}</div>}
@@ -775,6 +801,136 @@ export default function App() {
           )}
         </div>
       )}
+
+      {showCombat && (() => {
+        const combat = state.combat ?? { active: false, round: 1, turn_index: 0, entries: [] };
+        return (
+          <div
+            style={{
+              position: "fixed",
+              top: 64,
+              right: 16,
+              width: 320,
+              maxWidth: "calc(100vw - 32px)",
+              zIndex: 40,
+              background: "var(--bg-surface)",
+              border: "1px solid var(--slate)",
+              borderRadius: 8,
+              padding: 12,
+              display: "flex",
+              flexDirection: "column",
+              gap: 8,
+              boxShadow: "0 12px 30px rgba(0,0,0,0.65)",
+            }}
+          >
+            <div className="row-between">
+              <strong style={{ fontSize: 13 }}>Iniciativa · Rodada {combat.round}</strong>
+              <button onClick={() => setShowCombat(false)}>Fechar</button>
+            </div>
+            {combat.entries.length === 0 && (
+              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Nenhum combatente na ordem.</div>
+            )}
+            <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 240, overflowY: "auto" }}>
+              {combat.entries.map((ce, idx) => {
+                const isTurn = idx === combat.turn_index;
+                return (
+                  <div
+                    key={ce.id}
+                    className="card row-between"
+                    style={isTurn ? { borderColor: "var(--accent)", background: "rgba(91, 192, 190, 0.1)" } : undefined}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+                      <span style={{ color: "var(--accent)", fontSize: 11 }}>{isTurn ? "▶" : "•"}</span>
+                      <span style={{ fontSize: 12.5, fontWeight: isTurn ? 700 : 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {ce.name}
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                      {isGm ? (
+                        <>
+                          <input
+                            type="number"
+                            style={{ width: 52, padding: "2px 4px", fontSize: 12 }}
+                            value={ce.init}
+                            onChange={(e) =>
+                              api("/api/trackers/combat", "POST", {
+                                action: "set_init",
+                                entry_id: ce.id,
+                                init: Number(e.target.value) || 0,
+                              })
+                            }
+                          />
+                          <button
+                            onClick={() => api("/api/trackers/combat", "POST", { action: "remove", entry_id: ce.id })}
+                            title="Remover"
+                          >
+                            ×
+                          </button>
+                        </>
+                      ) : (
+                        <span className="badge" style={{ fontFamily: "var(--mono)" }}>{ce.init}</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {isGm && (
+              <>
+                {combat.entries.length > 0 && (
+                  <div className="row-between" style={{ gap: 4 }}>
+                    <button onClick={() => api("/api/trackers/combat", "POST", { action: "prev" })}>← Anterior</button>
+                    <button onClick={() => api("/api/trackers/combat", "POST", { action: "sort" })}>Ordenar ↓</button>
+                    <button className="primary" onClick={() => api("/api/trackers/combat", "POST", { action: "next" })}>Próximo →</button>
+                  </div>
+                )}
+                <div style={{ display: "flex", gap: 4 }}>
+                  <input
+                    style={{ flex: 1, minWidth: 0 }}
+                    placeholder="Combatente..."
+                    list="combat-actors-list"
+                    value={combatName}
+                    onChange={(e) => setCombatName(e.target.value)}
+                  />
+                  <datalist id="combat-actors-list">
+                    {visibleEntities.map((ent) => (
+                      <option key={ent.id} value={ent.name} />
+                    ))}
+                  </datalist>
+                  <input
+                    type="number"
+                    style={{ width: 54 }}
+                    value={combatInit}
+                    onChange={(e) => setCombatInit(Number(e.target.value) || 0)}
+                    title="Iniciativa / PA"
+                  />
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      if (!combatName.trim()) return;
+                      const match = visibleEntities.find((ent) => ent.name === combatName.trim());
+                      api("/api/trackers/combat", "POST", {
+                        action: "add",
+                        name: combatName.trim(),
+                        init: combatInit,
+                        entity_id: match?.id ?? null,
+                      });
+                      setCombatName("");
+                    }}
+                  >
+                    +
+                  </button>
+                </div>
+                {combat.entries.length > 0 && (
+                  <button onClick={() => api("/api/trackers/combat", "POST", { action: "reset" })}>
+                    Encerrar Combate
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        );
+      })()}
 
       {state.handout_url && state.handout_url !== dismissedHandout && (
         <div

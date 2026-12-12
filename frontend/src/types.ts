@@ -107,7 +107,7 @@ export interface RollLog {
   label: string;
   visibility: "public" | "gm";
   result: {
-    mode: "daggerheart" | "daggerheart_react" | "coc" | "mmres" | "bloodhound" | "standard";
+    mode: "daggerheart" | "daggerheart_react" | "coc" | "mmres" | "bloodhound" | "standard" | "chat";
     formula: string;
     total: number;
     tag?: string | null;
@@ -124,6 +124,20 @@ export interface CountdownItem {
   mode: "standard" | "manual";
 }
 
+export interface CombatEntry {
+  id: string;
+  name: string;
+  init: number;
+  entity_id?: string | null;
+}
+
+export interface CombatState {
+  active: boolean;
+  round: number;
+  turn_index: number;
+  entries: CombatEntry[];
+}
+
 export interface VttState {
   systems: VttSystem[];
   entities: Entity[];
@@ -133,4 +147,5 @@ export interface VttState {
   fear_pool?: number;
   countdowns?: CountdownItem[];
   active_system?: string | null;
+  combat?: CombatState;
 }

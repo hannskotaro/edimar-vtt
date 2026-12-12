@@ -63,6 +63,10 @@ def init_db(db_path: Path = DB_PATH) -> None:
         conn.execute("INSERT OR IGNORE INTO trackers (key, value_json) VALUES ('fear_pool', '3')")
         conn.execute("INSERT OR IGNORE INTO trackers (key, value_json) VALUES ('countdowns', '[]')")
         conn.execute("INSERT OR IGNORE INTO trackers (key, value_json) VALUES ('active_system', 'null')")
+        conn.execute(
+            "INSERT OR IGNORE INTO trackers (key, value_json) VALUES ('combat', ?)",
+            (json.dumps({"active": False, "round": 1, "turn_index": 0, "entries": []}),),
+        )
 
     existing = conn.execute("SELECT COUNT(*) FROM systems").fetchone()[0]
     _sync_default_systems(conn)
@@ -944,4 +948,5 @@ def fetch_state(conn: sqlite3.Connection) -> dict[str, Any]:
         "fear_pool": t_rows.get("fear_pool", 3),
         "countdowns": t_rows.get("countdowns", []),
         "active_system": t_rows.get("active_system", None),
+        "combat": t_rows.get("combat", {"active": False, "round": 1, "turn_index": 0, "entries": []}),
     }

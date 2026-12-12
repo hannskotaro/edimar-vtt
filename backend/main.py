@@ -155,6 +155,20 @@ class ActiveSystemIn(BaseModel):
     system_id: str | None = None
 
 
+class ChatIn(BaseModel):
+    actor: str = "GM"
+    message: str
+    visibility: str = "public"
+
+
+class CombatIn(BaseModel):
+    action: str  # add | remove | next | prev | sort | reset | set_init
+    entry_id: str | None = None
+    entity_id: str | None = None
+    name: str | None = None
+    init: int | None = None
+
+
 def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: int = 0) -> str:
     flat: dict[str, Any] = {}
     attrs = entity_data.get("attributes", {})
@@ -225,6 +239,66 @@ async def set_active_system(body: ActiveSystemIn) -> dict[str, Any]:
         conn.close()
     await broadcast_state()
     return {"ok": True, "active_system": body.system_id}
+
+
+@app.post("/api/trackers/combat")
+async def update_combat(body: CombatIn) -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT value_json FROM trackers WHERE key = 'combat'").fetchone()
+        combat = (
+            json.loads(row["value_json"])
+            if row
+            else {"active": False, "round": 1, "turn_index": 0, "entries": []}
+        )
+        entries: list[dict[str, Any]] = combat.get("entries", [])
+        if body.action == "add" and body.name:
+            entries.append({
+                "id": f"cmb-{uuid.uuid4().hex[:6]}",
+                "name": body.name.strip(),
+                "init": int(body.init or 0),
+                "entity_id": body.entity_id,
+            })
+            combat["active"] = True
+        elif body.action == "remove" and body.entry_id:
+            entries = [e for e in entries if e["id"] != body.entry_id]
+            if not entries:
+                combat = {"active": False, "round": 1, "turn_index": 0, "entries": []}
+            else:
+                combat["turn_index"] = min(combat.get("turn_index", 0), len(entries) - 1)
+        elif body.action == "set_init" and body.entry_id is not None:
+            for e in entries:
+                if e["id"] == body.entry_id:
+                    e["init"] = int(body.init or 0)
+        elif body.action == "sort":
+            entries.sort(key=lambda e: e.get("init", 0), reverse=True)
+            combat["turn_index"] = 0
+        elif body.action == "next" and entries:
+            nxt = combat.get("turn_index", 0) + 1
+            if nxt >= len(entries):
+                nxt = 0
+                combat["round"] = combat.get("round", 1) + 1
+            combat["turn_index"] = nxt
+            combat["active"] = True
+        elif body.action == "prev" and entries:
+            prv = combat.get("turn_index", 0) - 1
+            if prv < 0:
+                prv = len(entries) - 1
+                combat["round"] = max(1, combat.get("round", 1) - 1)
+            combat["turn_index"] = prv
+        elif body.action == "reset":
+            combat = {"active": False, "round": 1, "turn_index": 0, "entries": []}
+            entries = []
+        combat["entries"] = entries
+        with conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('combat', ?)",
+                (json.dumps(combat),),
+            )
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True, "combat": combat}
 
 
 @app.post("/api/trackers/countdowns")
@@ -462,6 +536,27 @@ async def delete_token(scene_id: str, token_id: str) -> dict[str, Any]:
         conn.close()
     await broadcast_state()
     return {"ok": True}
+
+
+@app.post("/api/chat")
+async def post_chat(body: ChatIn) -> dict[str, Any]:
+    msg = body.message.strip()
+    if not msg:
+        raise HTTPException(400, "Mensagem vazia")
+    log_id = uuid.uuid4().hex[:8]
+    vis = "gm" if body.visibility == "gm" else "public"
+    result = {"mode": "chat", "formula": "", "total": 0, "detail": msg}
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute(
+                "INSERT INTO roll_logs (id, actor, label, visibility, result_json) VALUES (?, ?, ?, ?, ?)",
+                (log_id, body.actor, "", vis, json.dumps(result)),
+            )
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True, "id": log_id}
 
 
 @app.post("/api/roll")
