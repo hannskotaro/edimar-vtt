@@ -117,15 +117,7 @@ export default function App() {
     const sys = state?.active_system;
     if (!sys) return;
     setNewActorSys(sys);
-    setRollText(
-      sys === "daggerheart"
-        ? "dh+2"
-        : sys === "coc7e"
-          ? "coc 65"
-          : sys === "bloodhound"
-            ? "bh+2 gd 8"
-            : "1d20+8 cd 15"
-    );
+    setRollText("");
     setOpenEntityId(null);
   }, [state?.active_system]);
 
@@ -446,9 +438,11 @@ export default function App() {
               <div ref={chatBodyRef} className="tab-body">
                 {state.roll_logs.length === 0 && (
                   <div className="card" style={{ color: "var(--text-muted)", fontSize: 12 }}>
-                    Nenhuma rolagem ainda. Experimente <code style={{ fontFamily: "var(--mono)" }}>1d20+8</code>,{" "}
-                    <code style={{ fontFamily: "var(--mono)" }}>dh+2</code> ou{" "}
-                    <code style={{ fontFamily: "var(--mono)" }}>coc 65</code>.
+                    Nenhuma mensagem ainda. Converse normalmente ou role dados com{" "}
+                    <code style={{ fontFamily: "var(--mono)" }}>/r d6</code>,{" "}
+                    <code style={{ fontFamily: "var(--mono)" }}>/r d12</code>,{" "}
+                    <code style={{ fontFamily: "var(--mono)" }}>/r d20</code> ou{" "}
+                    <code style={{ fontFamily: "var(--mono)" }}>/r d100</code>.
                   </div>
                 )}
                 {state.roll_logs.map((log) => {
@@ -510,10 +504,13 @@ export default function App() {
                   e.preventDefault();
                   const txt = rollText.trim();
                   if (!txt) return;
-                  if (/^\/r(?:oll)?\s+/i.test(txt)) {
-                    await handleRoll(txt.replace(/^\/r(?:oll)?\s+/i, ""), "", 0, chatVis);
-                  } else if (/^(?:\d*d\d+|bh\b|dhr?\b|coc\b|mmres\b)/i.test(txt)) {
-                    await handleRoll(txt, "", 0, chatVis);
+                  if (/^\/r(?:oll)?(?:\s+|$)/i.test(txt)) {
+                    const expr = txt.replace(/^\/r(?:oll)?\s*/i, "").trim();
+                    if (!expr) {
+                      setRollError("Use /r seguido do dado (ex: /r d6, /r d20+5, /r d100)");
+                      return;
+                    }
+                    await handleRoll(expr, "", 0, chatVis);
                   } else {
                     await api("/api/chat", "POST", {
                       actor: isGm ? `${currentUser.name} (GM)` : currentUser.name,
@@ -550,7 +547,7 @@ export default function App() {
                       setRollText(e.target.value);
                       setRollError(null);
                     }}
-                    placeholder="Mensagem ou dado (ex: 1d20+8, bh+2)"
+                    placeholder="Mensagem ou /r d6, /r d12, /r d20, /r d100"
                   />
                   <button className="primary" type="submit">
                     <IconDice />
