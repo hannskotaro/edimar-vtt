@@ -151,6 +151,10 @@ class CountdownIn(BaseModel):
     mode: str = "standard"  # standard | manual
 
 
+class ActiveSystemIn(BaseModel):
+    system_id: str | None = None
+
+
 def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: int = 0) -> str:
     flat: dict[str, Any] = {}
     flat.update(entity_data.get("attributes", {}))
@@ -200,6 +204,21 @@ async def update_fear(body: FearIn) -> dict[str, Any]:
         conn.close()
     await broadcast_state()
     return {"ok": True, "fear_pool": nxt}
+
+
+@app.post("/api/trackers/system")
+async def set_active_system(body: ActiveSystemIn) -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('active_system', ?)",
+                (json.dumps(body.system_id),),
+            )
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True, "active_system": body.system_id}
 
 
 @app.post("/api/trackers/countdowns")

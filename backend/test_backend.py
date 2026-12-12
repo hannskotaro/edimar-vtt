@@ -61,6 +61,7 @@ with tempfile.TemporaryDirectory() as tmp:
     conn.close()
     assert len(state["systems"]) == 4
     assert state["fear_pool"] == 3
+    assert state["active_system"] is None
     assert len(state["entities"]) == 3
     masaru = next(e for e in state["entities"] if e["id"] == "pc-masaru")
     assert len(masaru["data"]["powers"]) == 4

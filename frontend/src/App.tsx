@@ -6,10 +6,36 @@ import { Entity, VttState } from "./types";
 
 type Tab = "chat" | "actors" | "scenes";
 
+interface UserProfile {
+  name: string;
+  isGm: boolean;
+}
+
+const PRESET_PROFILES: UserProfile[] = [
+  { name: "Johann", isGm: true },
+  { name: "Juan", isGm: true },
+  { name: "Andrey", isGm: false },
+  { name: "Edimar", isGm: false },
+  { name: "Maia", isGm: false },
+  { name: "Carlos", isGm: false },
+];
+
+const SESSION_KEY = "edimar_vtt_user";
+
+function loadSessionUser(): UserProfile | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    return raw ? (JSON.parse(raw) as UserProfile) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const [state, setState] = useState<VttState | null>(null);
   const [tab, setTab] = useState<Tab>("chat");
-  const [isGm, setIsGm] = useState(true);
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(loadSessionUser);
+  const [guestName, setGuestName] = useState("");
   const [openEntityId, setOpenEntityId] = useState<string | null>(null);
   const [rollText, setRollText] = useState("1d20+8");
   const [rollError, setRollError] = useState<string | null>(null);
@@ -64,12 +90,32 @@ export default function App() {
     }
   }, [state?.roll_logs.length, tab]);
 
+  useEffect(() => {
+    const sys = state?.active_system;
+    if (!sys) return;
+    setNewActorSys(sys);
+    setRollText(sys === "daggerheart" ? "dh+2" : sys === "coc7e" ? "coc 65" : "1d20+8 cd 15");
+    setOpenEntityId(null);
+  }, [state?.active_system]);
+
   if (!state) {
-    return <div style={{ padding: 24 }}>Conectando ao Foundry-Lite Python...</div>;
+    return <div style={{ padding: 24 }}>Conectando ao Edimar VTT...</div>;
   }
 
-  const activeScene = state.scenes.find((s) => s.active) ?? state.scenes[0];
-  const openEntity = state.entities.find((e) => e.id === openEntityId);
+  const isGm = currentUser?.isGm ?? false;
+  const playableSystems = state.systems.filter((s) => s.id !== "daggerheart_adv");
+  const activeSystemObj = playableSystems.find((s) => s.id === state.active_system);
+
+  const selectUser = (profile: UserProfile) => {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(profile));
+    setCurrentUser(profile);
+  };
+
+  const logoutUser = () => {
+    sessionStorage.removeItem(SESSION_KEY);
+    setCurrentUser(null);
+    setOpenEntityId(null);
+  };
 
   const api = async (url: string, method = "POST", body?: unknown) => {
     await fetch(url, {
@@ -78,6 +124,98 @@ export default function App() {
       body: body ? JSON.stringify(body) : undefined,
     });
   };
+
+  if (!currentUser || (currentUser.isGm && !state.active_system)) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-deep)", padding: 20 }}>
+        <div className="modal" style={{ width: "min(480px, 95vw)" }}>
+          <div className="row-between">
+            <span className="brand" style={{ fontSize: 16 }}>
+              <IconShield size={18} />
+              <span>EDIMAR VTT</span>
+            </span>
+            <span className="badge">
+              {activeSystemObj ? `Mesa: ${activeSystemObj.name}` : "Aguardando Mestre"}
+            </span>
+          </div>
+
+          {!currentUser ? (
+            <>
+              <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
+                Escolha seu perfil para entrar na mesa:
+              </div>
+              <div className="grid-2">
+                {PRESET_PROFILES.map((p) => {
+                  const disabled = !p.isGm && !state.active_system;
+                  return (
+                    <button
+                      key={p.name}
+                      disabled={disabled}
+                      className={p.isGm ? "primary" : ""}
+                      style={{ padding: "10px 12px", opacity: disabled ? 0.45 : 1 }}
+                      onClick={() => selectUser(p)}
+                    >
+                      {p.name} {p.isGm ? "(GM)" : ""}
+                    </button>
+                  );
+                })}
+              </div>
+              {!state.active_system && (
+                <div style={{ fontSize: 12, color: "var(--accent)" }}>
+                  Um Mestre (Johann ou Juan) precisa entrar e escolher o sistema primeiro.
+                </div>
+              )}
+              <div style={{ borderTop: "1px solid var(--slate)", paddingTop: 10, display: "flex", gap: 6 }}>
+                <input
+                  style={{ flex: 1 }}
+                  placeholder="Outro jogador (nome)..."
+                  disabled={!state.active_system}
+                  value={guestName}
+                  onChange={(e) => setGuestName(e.target.value)}
+                />
+                <button
+                  disabled={!state.active_system || !guestName.trim()}
+                  onClick={() => {
+                    if (!guestName.trim()) return;
+                    selectUser({ name: guestName.trim(), isGm: false });
+                  }}
+                >
+                  Entrar
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div style={{ fontSize: 13 }}>
+                Olá, <strong>{currentUser.name} (GM)</strong>. Escolha qual sistema vamos jogar nesta sessão:
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {playableSystems.map((sys) => (
+                  <button
+                    key={sys.id}
+                    className="primary"
+                    style={{ padding: "10px 12px", justifyContent: "space-between" }}
+                    onClick={() => api("/api/trackers/system", "POST", { system_id: sys.id })}
+                  >
+                    <span>{sys.name}</span>
+                    <span style={{ fontSize: 11, opacity: 0.8 }}>Iniciar mesa →</span>
+                  </button>
+                ))}
+              </div>
+              <button onClick={logoutUser}>Voltar</button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const activeSystem = state.active_system ?? "mm3e";
+  const visibleSystemIds = activeSystem === "daggerheart" ? ["daggerheart", "daggerheart_adv"] : [activeSystem];
+  const visibleSystems = state.systems.filter((s) => visibleSystemIds.includes(s.id));
+  const visibleEntities = state.entities.filter((e) => visibleSystemIds.includes(e.system_id));
+  const activeScene = state.scenes.find((s) => s.active) ?? state.scenes[0];
+  const openEntity = visibleEntities.find((e) => e.id === openEntityId);
 
   const handleRoll = async (
     formula: string,
@@ -91,7 +229,7 @@ export default function App() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        actor: isGm ? "GM" : "Jogador",
+        actor: isGm ? `${currentUser.name} (GM)` : currentUser.name,
         label,
         formula,
         modifier,
@@ -173,21 +311,37 @@ export default function App() {
           )}
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          <span className="badge" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <span>Medo: {state.fear_pool ?? 0}/12</span>
-            {isGm && (
-              <>
-                <button style={{ padding: "1px 6px" }} onClick={() => api("/api/trackers/fear", "POST", { delta: -1 })}>-</button>
-                <button style={{ padding: "1px 6px" }} onClick={() => api("/api/trackers/fear", "POST", { delta: 1 })}>+</button>
-              </>
-            )}
-          </span>
-          <button onClick={() => setShowCountdowns((v) => !v)}>
-            Contadores ({(state.countdowns ?? []).length})
-          </button>
-          <button onClick={() => setIsGm((v) => !v)}>
-            Visão: {isGm ? "Mestre (GM)" : "Jogador"}
-          </button>
+          {activeSystem === "daggerheart" && (
+            <>
+              <span className="badge" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <span>Medo: {state.fear_pool ?? 0}/12</span>
+                {isGm && (
+                  <>
+                    <button style={{ padding: "1px 6px" }} onClick={() => api("/api/trackers/fear", "POST", { delta: -1 })}>-</button>
+                    <button style={{ padding: "1px 6px" }} onClick={() => api("/api/trackers/fear", "POST", { delta: 1 })}>+</button>
+                  </>
+                )}
+              </span>
+              <button onClick={() => setShowCountdowns((v) => !v)}>
+                Contadores ({(state.countdowns ?? []).length})
+              </button>
+            </>
+          )}
+          {isGm ? (
+            <select
+              value={activeSystem}
+              onChange={(e) => api("/api/trackers/system", "POST", { system_id: e.target.value })}
+              title="Sistema ativo da sessão"
+            >
+              {playableSystems.map((s) => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
+            </select>
+          ) : (
+            <span className="badge">{activeSystemObj?.name ?? activeSystem}</span>
+          )}
+          <span className="badge">{currentUser.name}{isGm ? " (GM)" : ""}</span>
+          <button onClick={logoutUser}>Trocar Perfil</button>
         </div>
       </header>
 
@@ -217,7 +371,7 @@ export default function App() {
             </button>
             <button className={`tab-btn ${tab === "actors" ? "active" : ""}`} onClick={() => setTab("actors")}>
               <IconUsers />
-              <span>Atores ({state.entities.length})</span>
+              <span>Atores ({visibleEntities.length})</span>
             </button>
             <button className={`tab-btn ${tab === "scenes" ? "active" : ""}`} onClick={() => setTab("scenes")}>
               <IconMap />
@@ -326,7 +480,7 @@ export default function App() {
                     value={newActorSys}
                     onChange={(e) => setNewActorSys(e.target.value)}
                   >
-                    {state.systems.map((s) => (
+                    {visibleSystems.map((s) => (
                       <option key={s.id} value={s.id}>{s.name}</option>
                     ))}
                   </select>
@@ -337,7 +491,7 @@ export default function App() {
                       await api("/api/entities", "POST", {
                         system_id: newActorSys,
                         name: newActorName,
-                        role: "pc",
+                        role: newActorSys === "daggerheart_adv" ? "npc" : "pc",
                         data: { attributes: {}, resources: {}, notes: "" },
                       });
                       setNewActorName("");
@@ -348,7 +502,7 @@ export default function App() {
                 </div>
               </div>
 
-              {state.entities.map((ent) => (
+              {visibleEntities.map((ent) => (
                 <div key={ent.id} className="card row-between">
                   <div>
                     <strong>{ent.name}</strong>

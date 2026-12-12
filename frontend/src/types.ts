@@ -132,4 +132,5 @@ export interface VttState {
   handout_url?: string | null;
   fear_pool?: number;
   countdowns?: CountdownItem[];
+  active_system?: string | null;
 }
