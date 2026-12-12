@@ -404,10 +404,22 @@ export default function App() {
                 )}
                 {state.roll_logs.map((log) => {
                   const isHidden = log.visibility === "gm" && !isGm;
+                  const timeStr = log.created_at
+                    ? new Date(
+                        log.created_at.includes("T") ? log.created_at : `${log.created_at.replace(" ", "T")}Z`
+                      ).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+                    : "";
                   return (
                     <div key={log.id} className={`card ${log.visibility === "gm" ? "gm-roll" : ""}`}>
                       <div className="roll-card-header">
-                        <strong>{log.actor}</strong>
+                        <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
+                          <strong>{log.actor}</strong>
+                          {timeStr && (
+                            <span style={{ fontSize: 10.5, color: "var(--text-muted)", fontFamily: "var(--mono)" }}>
+                              {timeStr}
+                            </span>
+                          )}
+                        </div>
                         <div style={{ display: "flex", gap: 4 }}>
                           {log.visibility === "gm" && <span className="tag tag-GM">GM</span>}
                           {!isHidden && log.result.tag && (

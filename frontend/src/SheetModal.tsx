@@ -75,15 +75,16 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
     }));
 
   const triggerRoll = async (formula: string, label: string, ignoreModifier = false) => {
+    const fullLabel = label ? `${draft.name} · ${label}` : draft.name;
     if (ignoreModifier) {
       if (!locked) await onSave(draft);
-      await onRoll(formula, label, 0, "public", draft.id);
+      await onRoll(formula, fullLabel, 0, "public", draft.id);
       setMinimized(true);
       return;
     }
     setPendingRoll({
       formula,
-      label,
+      label: fullLabel,
       mode: "normal",
       mod: 0,
       dc: "",
