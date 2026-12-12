@@ -94,7 +94,15 @@ export default function App() {
     const sys = state?.active_system;
     if (!sys) return;
     setNewActorSys(sys);
-    setRollText(sys === "daggerheart" ? "dh+2" : sys === "coc7e" ? "coc 65" : "1d20+8 cd 15");
+    setRollText(
+      sys === "daggerheart"
+        ? "dh+2"
+        : sys === "coc7e"
+          ? "coc 65"
+          : sys === "bloodhound"
+            ? "bh+2 gd 8"
+            : "1d20+8 cd 15"
+    );
     setOpenEntityId(null);
   }, [state?.active_system]);
 
@@ -103,7 +111,7 @@ export default function App() {
   }
 
   const isGm = currentUser?.isGm ?? false;
-  const playableSystems = state.systems.filter((s) => s.id !== "daggerheart_adv");
+  const playableSystems = state.systems.filter((s) => !s.id.endsWith("_adv"));
   const activeSystemObj = playableSystems.find((s) => s.id === state.active_system);
 
   const selectUser = (profile: UserProfile) => {
@@ -211,7 +219,12 @@ export default function App() {
   }
 
   const activeSystem = state.active_system ?? "mm3e";
-  const visibleSystemIds = activeSystem === "daggerheart" ? ["daggerheart", "daggerheart_adv"] : [activeSystem];
+  const visibleSystemIds =
+    activeSystem === "daggerheart"
+      ? ["daggerheart", "daggerheart_adv"]
+      : activeSystem === "bloodhound"
+        ? ["bloodhound", "bloodhound_adv"]
+        : [activeSystem];
   const visibleSystems = state.systems.filter((s) => visibleSystemIds.includes(s.id));
   const visibleEntities = state.entities.filter((e) => visibleSystemIds.includes(e.system_id));
   const activeScene = state.scenes.find((s) => s.active) ?? state.scenes[0];
@@ -491,7 +504,7 @@ export default function App() {
                       await api("/api/entities", "POST", {
                         system_id: newActorSys,
                         name: newActorName,
-                        role: newActorSys === "daggerheart_adv" ? "npc" : "pc",
+                        role: newActorSys.endsWith("_adv") ? "npc" : "pc",
                         data: { attributes: {}, resources: {}, notes: "" },
                       });
                       setNewActorName("");

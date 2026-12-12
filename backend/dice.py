@@ -8,6 +8,10 @@ _STD_RE = re.compile(
 )
 _MMRES_RE = re.compile(r"^\s*mmres((?:\s*[+-]?\s*\d+)?(?:\s*[+-]\s*\d+)*)(?:\s+(?:cd|vs)\s*(\d+))?\s*$", re.IGNORECASE)
 _DH_RE = re.compile(r"^\s*(?:2d12)?(dhr?)" r"((?:\s*[+-]\s*\d+)*)(?:\s+(adv|dis))?\s*$", re.IGNORECASE)
+_BH_RE = re.compile(
+    r"^\s*bh((?:\s*[+-]?\s*\d+)?(?:\s*[+-]\s*\d+)*)(?:\s+(adv|dis|zero))?(?:\s+crit\s*(\d+))?(?:\s+fumble\s*(\d+))?(?:\s+(?:gd|cd|vs)\s*(\d+))?\s*$",
+    re.IGNORECASE,
+)
 _COC_RE = re.compile(r"^\s*(?:coc|1d100\s*<=)\s*(\d+)(?:\s*([+-]\s*\d+|[bp]\s*\d+))?\s*$", re.IGNORECASE)
 
 
@@ -42,6 +46,54 @@ def _roll_coc_d100(bonus_dice: int) -> tuple[int, list[int]]:
 def roll_expression(expr: str) -> dict[str, Any]:
     """Evaluate TTRPG roll expressions for standard, M&M 3E, Daggerheart, and CoC 7e."""
     text = expr.strip()
+
+    if m := _BH_RE.match(text):
+        mod = _parse_mod(m.group(1))
+        flag = (m.group(2) or "").lower()
+        crit_min = int(m.group(3)) if m.group(3) else 12
+        fumble_max = int(m.group(4)) if m.group(4) else 2
+        gd = int(m.group(5)) if m.group(5) else None
+
+        if flag == "adv":
+            raw = [random.randint(1, 6) for _ in range(3)]
+            kept = sorted(raw)[1:]
+            mode_txt = f"3d6(Vantagem): {raw} → {kept}"
+        elif flag == "dis":
+            raw = [random.randint(1, 6) for _ in range(3)]
+            kept = sorted(raw)[:2]
+            mode_txt = f"3d6(Desvantagem): {raw} → {kept}"
+        elif flag == "zero":
+            raw = [random.randint(1, 6)]
+            kept = raw
+            mode_txt = f"1d6(Atributo 0): {raw}"
+        else:
+            raw = [random.randint(1, 6), random.randint(1, 6)]
+            kept = raw
+            mode_txt = f"2d6: {raw}"
+
+        nat = sum(kept)
+        total = nat + mod
+        tag = None
+        if len(kept) >= 2 and nat >= crit_min:
+            tag = "Critical"
+        elif len(kept) >= 2 and nat <= fumble_max:
+            tag = "Fumble"
+        elif gd is not None:
+            tag = "Regular" if total >= gd else "Fail"
+
+        gd_txt = f" · GD {gd} ({'Sucesso' if total >= gd else 'Falha'})" if gd is not None else ""
+        exp_txt = " · +EXP" if (len(kept) == 2 and nat > 9) else ""
+        return {
+            "mode": "bloodhound",
+            "formula": text,
+            "rolls": raw,
+            "kept": kept,
+            "natural": nat,
+            "modifier": mod,
+            "total": total,
+            "tag": tag,
+            "detail": mode_txt + (f" {mod:+d}" if mod else "") + gd_txt + exp_txt,
+        }
 
     if m := _DH_RE.match(text):
         is_reaction = m.group(1).lower() == "dhr"

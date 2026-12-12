@@ -52,17 +52,26 @@ assert adv20["mode"] == "standard" and len(adv20["rolls"]) == 2
 imp = roll_expression("1d10 imp")
 assert imp["mode"] == "standard" and 11 <= imp["total"] <= 20
 
-# 2. SQLite init & seed check (M&M 3E, Daggerheart, Daggerheart Adv, CoC 7e)
+bh_std = roll_expression("bh+3 gd 8")
+assert bh_std["mode"] == "bloodhound" and 5 <= bh_std["total"] <= 15
+
+bh_adv = roll_expression("bh+2 adv crit 11")
+assert bh_adv["mode"] == "bloodhound" and len(bh_adv["rolls"]) == 3 and len(bh_adv["kept"]) == 2
+
+bh_zero = roll_expression("bh-1 zero")
+assert bh_zero["mode"] == "bloodhound" and len(bh_zero["rolls"]) == 1
+
+# 2. SQLite init & seed check (M&M 3E, Daggerheart, Daggerheart Adv, CoC 7e, Bloodhound, Bloodhound Adv)
 with tempfile.TemporaryDirectory() as tmp:
     db_file = Path(tmp) / "test.db"
     init_db(db_file)
     conn = get_conn(db_file)
     state = fetch_state(conn)
     conn.close()
-    assert len(state["systems"]) == 4
+    assert len(state["systems"]) == 6
     assert state["fear_pool"] == 3
     assert state["active_system"] is None
-    assert len(state["entities"]) == 3
+    assert len(state["entities"]) == 5
     masaru = next(e for e in state["entities"] if e["id"] == "pc-masaru")
     assert len(masaru["data"]["powers"]) == 4
     assert "identidade" in masaru["data"]["fields"]

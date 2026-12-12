@@ -67,7 +67,175 @@ def init_db(db_path: Path = DB_PATH) -> None:
     existing = conn.execute("SELECT COUNT(*) FROM systems").fetchone()[0]
     if existing == 0:
         _seed_defaults(conn)
+    else:
+        _ensure_bloodhound(conn)
     conn.close()
+
+
+def _bloodhound_schemas() -> tuple[dict[str, Any], dict[str, Any]]:
+    bh_schema = {
+        "resources": [
+            {"key": "hp", "label": "Pontos de Vida (PV)", "maxKey": "hp_max"},
+            {"key": "sc", "label": "Sanidade Contato (SC)", "maxKey": "sc_max"},
+            {"key": "st", "label": "Sanidade Total (ST)", "maxKey": "st_max"},
+            {"key": "pa", "label": "Pontos de Ação (PA)", "maxKey": "pa_max"},
+            {"key": "pi", "label": "Instinto (PI) / SI", "maxKey": "pi_max"},
+        ],
+        "tabs": [
+            {
+                "id": "skills",
+                "label": "Atributos & Perícias",
+                "groups": [
+                    {
+                        "title": "Atributos (Valor 0–8)",
+                        "keys": ["FOR", "AGI", "VIG", "INT", "SAN"],
+                        "rollFormula": "bh+{mod_key}{zero_key}",
+                    },
+                    {
+                        "title": "Defesas & Combate",
+                        "keys": ["MP", "AA", "TR", "RN", "Nível", "EXP", "Deslocamento (m)"],
+                    },
+                    {
+                        "title": "Perícias · Força (Bônus +1..+6)",
+                        "keys": ["Atletismo", "Combate", "Intimidação", "Presença", "Tenacidade"],
+                        "rollFormula": "bh+{key}+{mod:FOR}{zero:FOR}",
+                    },
+                    {
+                        "title": "Perícias · Agilidade",
+                        "keys": ["Acrobacia", "Furtividade", "Pontaria", "Reflexos", "Prestidigitação*"],
+                        "rollFormula": "bh+{key}+{mod:AGI}{zero:AGI}",
+                    },
+                    {
+                        "title": "Perícias · Vigor",
+                        "keys": ["Fortitude", "Sobrevivência*", "Resistência Oculta", "Postura*", "Impulso"],
+                        "rollFormula": "bh+{key}+{mod:VIG}{zero:VIG}",
+                    },
+                    {
+                        "title": "Perícias · Intelecto",
+                        "keys": ["Ciência*", "Diplomacia", "Percepção", "Medicina*", "História"],
+                        "rollFormula": "bh+{key}+{mod:INT}{zero:INT}",
+                    },
+                    {
+                        "title": "Perícias · Sanidade",
+                        "keys": ["Runomância*", "Religião", "Vontade", "Instinto", "Investigação"],
+                        "rollFormula": "bh+{key}+{mod:SAN}{zero:SAN}",
+                    },
+                ],
+                "toggles": {
+                    "title": "Condições Ativas",
+                    "options": [
+                        "Machucado", "Morrendo", "Perturbação", "Loucura", "Sobrepeso",
+                        "Surpresa", "Sangramento Leve", "Hemorragia", "Envenenamento Leve",
+                        "Envenenamento Grave", "Caído", "Inconsciente", "Exausto I",
+                        "Exausto II", "Exausto III", "Atordoado", "Paralisia", "Incendiado",
+                        "Intoxicado", "Bem Descansado",
+                    ],
+                },
+                "actions": [
+                    {"label": "Ataque Corpo a Corpo", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}"},
+                    {"label": "Ataque à Distância", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}"},
+                    {"label": "Uso Rúnico (SC)", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}"},
+                    {"label": "Combate c/ Vantagem", "formula": "bh+{Combate}+{mod:FOR} adv"},
+                    {"label": "Combate c/ Desvantagem", "formula": "bh+{Combate}+{mod:FOR} dis"},
+                    {"label": "Teste de Morte (0 PV)", "formula": "1d6"},
+                    {"label": "Empate Iniciativa (d2)", "formula": "1d2"},
+                ],
+            },
+            {
+                "id": "gear",
+                "label": "Armas, Runas & Inventário",
+                "listKey": "powers",
+                "categories": ["Arma", "Armadura / Escudo", "Runa", "Kit / Consumível", "Habilidade"],
+            },
+            {
+                "id": "identity",
+                "label": "Identidade & Economia",
+                "fields": [
+                    {"key": "especie_rn", "label": "Espécie & Resistência Natural (RN)"},
+                    {"key": "classe_prof_spec", "label": "Classe / Profissão / Especialização"},
+                    {"key": "origem_idiomas", "label": "Origem & Idiomas"},
+                    {"key": "dv_info", "label": "Dado de Vida (DV) & Cura"},
+                    {"key": "armadura_mp_rule", "label": "Categoria de Armadura & Regra de MP"},
+                    {"key": "carga_mochila", "label": "Carga (Espaços Usados / Máx FOR+VIG)"},
+                    {"key": "cunhagem", "label": "Cunhagem (Td / Tp / Tc / Tk)"},
+                    {"key": "tracos_habilidades", "label": "Traços Ancestrais & Habilidades de Classe", "multiline": True},
+                    {"key": "cicatrizes_anotacoes", "label": "Cicatrizes, Corrupção & Anotações", "multiline": True},
+                ],
+            },
+        ],
+        "attributes": [],
+        "actions": [],
+    }
+    bh_adv_schema = {
+        "resources": [
+            {"key": "hp", "label": "Pontos de Vida (PV)", "maxKey": "hp_max"},
+            {"key": "sc", "label": "Sanidade Contato (SC)", "maxKey": "sc_max"},
+            {"key": "pa", "label": "Pontos de Ação (PA)", "maxKey": "pa_max"},
+        ],
+        "tabs": [
+            {
+                "id": "eco",
+                "label": "Eco / Criatura (2d6)",
+                "groups": [
+                    {
+                        "title": "Bloco de Combate",
+                        "keys": ["AA", "MP", "TR", "Nível", "EXP"],
+                    },
+                    {
+                        "title": "Atributos (Valor 0–8)",
+                        "keys": ["FOR", "AGI", "VIG", "INT", "SAN"],
+                        "rollFormula": "bh+{mod_key}{zero_key}",
+                    },
+                    {
+                        "title": "Perícias Relevantes",
+                        "keys": ["Combate", "Pontaria", "Runomância*", "Furtividade", "Percepção", "Vontade", "Resistência Oculta", "Fortitude"],
+                        "rollFormula": "bh+{key}",
+                    },
+                ],
+                "toggles": {
+                    "title": "Tipo & Condições",
+                    "options": ["Flagelo", "Eco", "Ferais", "Notívago", "Frenesi", "Machucado", "Caído", "Atordoado", "Envenenado", "Morrendo"],
+                },
+                "actions": [
+                    {"label": "Ataque Principal", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}"},
+                    {"label": "Ataque c/ Vantagem", "formula": "bh+{Combate}+{mod:FOR} adv"},
+                    {"label": "Ataque c/ Desvantagem", "formula": "bh+{Combate}+{mod:FOR} dis"},
+                    {"label": "Teste de Morte (0 PV)", "formula": "1d6"},
+                ],
+            },
+            {
+                "id": "attacks",
+                "label": "Ataques, Habilidades & Loot",
+                "listKey": "powers",
+                "categories": ["Ataque", "Habilidade", "Runa", "Fraqueza / Loot"],
+            },
+            {
+                "id": "lore",
+                "label": "Lore & Tática",
+                "fields": [
+                    {"key": "categoria_especie", "label": "Categoria / Espécie"},
+                    {"key": "fraquezas_tekar", "label": "Resistências & Fraquezas (Tékar / Óleos)", "multiline": True},
+                    {"key": "notas_taticas", "label": "Tática & Interpretação", "multiline": True},
+                ],
+            },
+        ],
+        "attributes": [],
+        "actions": [],
+    }
+    return bh_schema, bh_adv_schema
+
+
+def _ensure_bloodhound(conn: sqlite3.Connection) -> None:
+    bh_schema, bh_adv_schema = _bloodhound_schemas()
+    with conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
+            ("bloodhound", "Bloodhound RPG", json.dumps(bh_schema)),
+        )
+        conn.execute(
+            "INSERT OR IGNORE INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
+            ("bloodhound_adv", "Bloodhound (Eco / Inimigo)", json.dumps(bh_adv_schema)),
+        )
 
 
 def _seed_defaults(conn: sqlite3.Connection) -> None:
@@ -335,6 +503,8 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
             "INSERT INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
             ("coc7e", "Call of Cthulhu 7e", json.dumps(coc_schema)),
         )
+    _ensure_bloodhound(conn)
+    with conn:
 
         conn.execute(
             "INSERT INTO entities (id, system_id, name, role, avatar, data_json) VALUES (?, ?, ?, ?, ?, ?)",
@@ -602,6 +772,109 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
                             },
                         ],
                         "notes": "Pista: diário rasgado no porão.",
+                    }
+                ),
+            ),
+        )
+
+        conn.execute(
+            "INSERT INTO entities (id, system_id, name, role, avatar, data_json) VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                "pc-vesper",
+                "bloodhound",
+                "Vesper (Caçador Felídeo)",
+                "pc",
+                "",
+                json.dumps(
+                    {
+                        "attributes": {
+                            "FOR": 1, "AGI": 3, "VIG": 1, "INT": 2, "SAN": 1,
+                            "MP": 11, "AA": 5, "TR": 10, "RN": 3, "Nível": 1, "EXP": 2, "Deslocamento (m)": 3,
+                            "Atletismo": 0, "Combate": 2, "Intimidação": 0, "Presença": 0, "Tenacidade": 0,
+                            "Acrobacia": 0, "Furtividade": 2, "Pontaria": 2, "Reflexos": 2, "Prestidigitação*": 0,
+                            "Fortitude": 0, "Sobrevivência*": 2, "Resistência Oculta": 0, "Postura*": 0, "Impulso": 0,
+                            "Ciência*": 0, "Diplomacia": 0, "Percepção": 1, "Medicina*": 0, "História": 0,
+                            "Runomância*": 0, "Religião": 0, "Vontade": 0, "Instinto": 0, "Investigação": 0,
+                        },
+                        "resources": {
+                            "hp": 7, "hp_max": 7,
+                            "sc": 10, "sc_max": 10,
+                            "st": 10, "st_max": 10,
+                            "pa": 11, "pa_max": 11,
+                            "pi": 1, "pi_max": 1,
+                        },
+                        "toggles": {},
+                        "fields": {
+                            "especie_rn": "Felídeo (+1 AGI, +1 INT · RN = AGI 3)",
+                            "classe_prof_spec": "Caçador (Nv. 1)",
+                            "origem_idiomas": "Sobrevivente da Capela Submersa · Comum, Velkhara",
+                            "dv_info": "DV 3 (+2d2 por nível)",
+                            "armadura_mp_rule": "Armadura Leve (+2 AA) · MP = 9 + (Mod.AGI × 2)",
+                            "carga_mochila": "2 / 2 espaços (FOR + VIG)",
+                            "cunhagem": "15 Td · 0 Tp · 0 Tc · 0 Tk",
+                            "tracos_habilidades": "Corte Profundo (+1d2 dano se ataque superar MP em 3+).\nGraciosidade Natural (sem dano de queda até 6m; vantagem Furtividade descalço).",
+                            "cicatrizes_anotacoes": "Abateu 1 Cão Esfolado (+2 EXP).",
+                        },
+                        "powers": [
+                            {
+                                "id": "bh-w1", "name": "Espada Curta", "category": "Arma", "active": True,
+                                "rank": 1, "cost": 6, "action": "5 PA", "range": "1m", "duration": "Crítico 11",
+                                "extras": "Cortante", "flaws": "Falha 2",
+                                "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d6",
+                                "description": "Simples · 1d6 Cortante · Crítico 11 (ataque extra).",
+                            },
+                            {
+                                "id": "bh-w2", "name": "Arco Curto", "category": "Arma", "active": True,
+                                "rank": 1, "cost": 25, "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12",
+                                "extras": "Perfurante", "flaws": "Falha 2",
+                                "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d3",
+                                "description": "Munição: Flecha · 1d3 Perfurante.",
+                            },
+                            {
+                                "id": "bh-k1", "name": "Kit de Entalhe", "category": "Kit / Consumível", "active": True,
+                                "rank": 1, "cost": 0, "action": "-", "range": "-", "duration": "-",
+                                "extras": "", "flaws": "", "formula": "",
+                                "description": "Kit de classe para fabricação/manutenção.",
+                            },
+                        ],
+                        "notes": "Ficha de teste gerada pelas regras de Bloodhound RPG.",
+                    }
+                ),
+            ),
+        )
+
+        conn.execute(
+            "INSERT INTO entities (id, system_id, name, role, avatar, data_json) VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                "npc-cao-flagelo",
+                "bloodhound_adv",
+                "Cão Esfolado do Flagelo",
+                "npc",
+                "",
+                json.dumps(
+                    {
+                        "attributes": {
+                            "FOR": 2, "AGI": 2, "VIG": 2, "INT": 0, "SAN": 1,
+                            "AA": 1, "MP": 10, "TR": 9, "Nível": 1, "EXP": 2,
+                            "Combate": 1, "Furtividade": 1, "Percepção": 2,
+                        },
+                        "resources": {"hp": 8, "hp_max": 8, "sc": 6, "sc_max": 6, "pa": 11, "pa_max": 11},
+                        "toggles": {"Flagelo": True},
+                        "fields": {
+                            "categoria_especie": "Criatura do Flagelo · Besta",
+                            "fraquezas_tekar": "Sensível a fogo e armas rúnicas.",
+                            "notas_taticas": "Investe gastando PA de movimento e tenta 2 mordidas (5 PA cada).",
+                        },
+                        "powers": [
+                            {
+                                "id": "bh-a1", "name": "Mordida Esfolada", "category": "Ataque", "active": True,
+                                "rank": 1, "cost": 0, "action": "5 PA", "range": "1m", "duration": "Crítico 12",
+                                "extras": "Perfurante", "flaws": "",
+                                "formula": "bh+{Combate}+{mod:FOR}", "damage_formula": "1d4+1",
+                                "description": "Mordida feroz do Flagelo.",
+                            },
+                        ],
+                        "notes": "PV 8 · MP 10 · AA 1.",
                     }
                 ),
             ),

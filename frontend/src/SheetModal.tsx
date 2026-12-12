@@ -85,7 +85,15 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
               <button
                 className="stat-roll-btn"
                 title={`Rolar ${k}`}
-                onClick={() => triggerRoll(grp.rollFormula!.replace("{key}", `{${k}}`), k)}
+                onClick={() =>
+                  triggerRoll(
+                    grp.rollFormula!
+                      .replace("{mod_key}", `{mod:${k}}`)
+                      .replace("{zero_key}", `{zero:${k}}`)
+                      .replace("{key}", `{${k}}`),
+                    k
+                  )
+                }
               >
                 <IconDice size={12} />
                 <span>{k}</span>
@@ -241,6 +249,52 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
           </div>
         )}
 
+        {draft.system_id.startsWith("bloodhound") && (() => {
+          const modOf = (v: number) => (v <= 0 ? -1 : Math.floor(v / 2));
+          const agi = attrs["AGI"] ?? 0;
+          const san = attrs["SAN"] ?? 0;
+          const fo = attrs["FOR"] ?? 0;
+          const vig = attrs["VIG"] ?? 0;
+          const paCalc = 10 + Math.floor(agi / 2) + Math.floor(san / 2);
+          const hp = resources.hp ?? 0;
+          const hpMax = resources.hp_max ?? 0;
+          const sc = resources.sc ?? 0;
+          const scMax = resources.sc_max ?? 0;
+          return (
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div className="row-between" style={{ background: "var(--bg-deep)", border: "1px solid var(--slate)", padding: "5px 10px", borderRadius: 6, flexWrap: "wrap", fontSize: 11.5, fontFamily: "var(--mono)" }}>
+                <span style={{ color: "var(--text-muted)", fontFamily: "inherit" }}>Mods:</span>
+                <span>FOR {modOf(fo) >= 0 ? `+${modOf(fo)}` : modOf(fo)}</span>
+                <span>AGI {modOf(agi) >= 0 ? `+${modOf(agi)}` : modOf(agi)}</span>
+                <span>VIG {modOf(vig) >= 0 ? `+${modOf(vig)}` : modOf(vig)}</span>
+                <span>INT {modOf(attrs["INT"] ?? 0) >= 0 ? `+${modOf(attrs["INT"] ?? 0)}` : modOf(attrs["INT"] ?? 0)}</span>
+                <span>SAN {modOf(san) >= 0 ? `+${modOf(san)}` : modOf(san)}</span>
+                <span style={{ color: "var(--accent)" }}>PA Calc: {paCalc} · Carga: {fo + vig}</span>
+              </div>
+              {hpMax > 0 && hp <= 0 && (
+                <div style={{ background: "#7f1d1d", border: "1px solid #f87171", color: "#fee2e2", padding: "5px 10px", borderRadius: 6, fontSize: 12 }}>
+                  <strong>Morrendo (0 PV):</strong> Teste de morte <code>1d6</code> (5–6 sucesso, 1–2 falha).
+                </div>
+              )}
+              {hpMax > 0 && hp > 0 && hp <= hpMax / 2 && (
+                <div style={{ background: "#78350f", border: "1px solid #f59e0b", color: "#fef3c7", padding: "5px 10px", borderRadius: 6, fontSize: 12 }}>
+                  <strong>Machucado (≤ 50% PV):</strong> -3 contra efeitos mentais e rúnicos.
+                </div>
+              )}
+              {scMax > 0 && sc <= 0 && (
+                <div style={{ background: "#7f1d1d", border: "1px solid #f87171", color: "#fee2e2", padding: "5px 10px", borderRadius: 6, fontSize: 12 }}>
+                  <strong>Loucura (0 SC):</strong> Máx. 3 turnos antes de fuga forçada (-3 ST/turno extra).
+                </div>
+              )}
+              {scMax > 0 && sc > 0 && sc <= scMax / 2 && (
+                <div style={{ background: "#78350f", border: "1px solid #f59e0b", color: "#fef3c7", padding: "5px 10px", borderRadius: 6, fontSize: 12 }}>
+                  <strong>Perturbação (≤ 50% SC):</strong> Sanidade Total em risco.
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
         <div className="sheet-tabs" style={{ flexWrap: "wrap" }}>
           {tabs.map((t) => (
             <button
@@ -393,7 +447,13 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                         />
                         <strong>{p.name}</strong>
                         <span className="badge">{p.category}</span>
-                        {p.cost > 0 && <span className="badge">Grad. {p.rank} · {p.cost} PP</span>}
+                        {p.cost > 0 && (
+                          <span className="badge">
+                            {draft.system_id.startsWith("bloodhound")
+                              ? `${p.cost} Td`
+                              : `Grad. ${p.rank} · ${p.cost} PP`}
+                          </span>
+                        )}
                       </div>
                       <div style={{ display: "flex", gap: 4 }}>
                         {p.formula && (

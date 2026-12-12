@@ -107,7 +107,7 @@ export interface RollLog {
   label: string;
   visibility: "public" | "gm";
   result: {
-    mode: "daggerheart" | "coc" | "standard";
+    mode: "daggerheart" | "daggerheart_react" | "coc" | "mmres" | "bloodhound" | "standard";
     formula: string;
     total: number;
     tag?: string | null;

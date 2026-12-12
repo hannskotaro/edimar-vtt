@@ -157,8 +157,14 @@ class ActiveSystemIn(BaseModel):
 
 def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: int = 0) -> str:
     flat: dict[str, Any] = {}
-    flat.update(entity_data.get("attributes", {}))
+    attrs = entity_data.get("attributes", {})
+    flat.update(attrs)
     flat.update(entity_data.get("resources", {}))
+    for k in ("FOR", "AGI", "VIG", "INT", "SAN"):
+        if k in attrs:
+            val = int(attrs[k])
+            flat[f"mod:{k}"] = -1 if val <= 0 else val // 2
+            flat[f"zero:{k}"] = " zero" if val <= 0 else ""
 
     def _sub(match: re.Match[str]) -> str:
         key = match.group(1)
@@ -169,7 +175,7 @@ def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: 
         if resolved.lower().startswith("coc"):
             resolved = f"{resolved} {extra_mod:+d}"
         else:
-            m = re.search(r"\s+(?:adv|dis|hero|imp|cd\s+\d+|vs\s+\d+)", resolved, re.IGNORECASE)
+            m = re.search(r"\s+(?:adv|dis|zero|hero|imp|crit\s+\d+|fumble\s+\d+|gd\s+\d+|cd\s+\d+|vs\s+\d+)", resolved, re.IGNORECASE)
             if m:
                 resolved = f"{resolved[:m.start()]}{extra_mod:+d}{resolved[m.start():]}"
             else:
