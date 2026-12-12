@@ -65,10 +65,9 @@ def init_db(db_path: Path = DB_PATH) -> None:
         conn.execute("INSERT OR IGNORE INTO trackers (key, value_json) VALUES ('active_system', 'null')")
 
     existing = conn.execute("SELECT COUNT(*) FROM systems").fetchone()[0]
+    _sync_default_systems(conn)
     if existing == 0:
         _seed_defaults(conn)
-    else:
-        _ensure_bloodhound(conn)
     conn.close()
 
 
@@ -225,20 +224,8 @@ def _bloodhound_schemas() -> tuple[dict[str, Any], dict[str, Any]]:
     return bh_schema, bh_adv_schema
 
 
-def _ensure_bloodhound(conn: sqlite3.Connection) -> None:
+def _default_systems() -> list[tuple[str, str, dict[str, Any]]]:
     bh_schema, bh_adv_schema = _bloodhound_schemas()
-    with conn:
-        conn.execute(
-            "INSERT OR IGNORE INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
-            ("bloodhound", "Bloodhound RPG", json.dumps(bh_schema)),
-        )
-        conn.execute(
-            "INSERT OR IGNORE INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
-            ("bloodhound_adv", "Bloodhound (Eco / Inimigo)", json.dumps(bh_adv_schema)),
-        )
-
-
-def _seed_defaults(conn: sqlite3.Connection) -> None:
     mm3e_schema = {
         "resources": [
             {"key": "pl", "label": "Nível de Poder (NP)", "maxKey": "pl_max"},
@@ -490,24 +477,27 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
         "actions": [],
     }
 
+    return [
+        ("mm3e", "Mutants & Masterminds 3E", mm3e_schema),
+        ("daggerheart", "Daggerheart", dh_schema),
+        ("daggerheart_adv", "Daggerheart (Adversário)", dh_adv_schema),
+        ("coc7e", "Call of Cthulhu 7e", coc_schema),
+        ("bloodhound", "Bloodhound RPG", bh_schema),
+        ("bloodhound_adv", "Bloodhound (Eco / Inimigo)", bh_adv_schema),
+    ]
+
+
+def _sync_default_systems(conn: sqlite3.Connection) -> None:
     with conn:
-        conn.execute(
-            "INSERT INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
-            ("mm3e", "Mutants & Masterminds 3E", json.dumps(mm3e_schema)),
-        )
-        conn.execute(
-            "INSERT INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
-            ("daggerheart", "Daggerheart", json.dumps(dh_schema)),
-        )
-        conn.execute(
-            "INSERT INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
-            ("daggerheart_adv", "Daggerheart (Adversário)", json.dumps(dh_adv_schema)),
-        )
-        conn.execute(
-            "INSERT INTO systems (id, name, schema_json) VALUES (?, ?, ?)",
-            ("coc7e", "Call of Cthulhu 7e", json.dumps(coc_schema)),
-        )
-    _ensure_bloodhound(conn)
+        for sys_id, name, schema in _default_systems():
+            conn.execute(
+                "INSERT INTO systems (id, name, schema_json) VALUES (?, ?, ?) "
+                "ON CONFLICT(id) DO UPDATE SET name=excluded.name, schema_json=excluded.schema_json",
+                (sys_id, name, json.dumps(schema)),
+            )
+
+
+def _seed_defaults(conn: sqlite3.Connection) -> None:
     with conn:
 
         conn.execute(

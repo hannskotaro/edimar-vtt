@@ -246,7 +246,9 @@ export default function App() {
         ? ["bloodhound", "bloodhound_adv"]
         : [activeSystem];
   const visibleSystems = state.systems.filter((s) => visibleSystemIds.includes(s.id));
-  const visibleEntities = state.entities.filter((e) => visibleSystemIds.includes(e.system_id));
+  const visibleEntities = state.entities.filter(
+    (e) => visibleSystemIds.includes(e.system_id) && (isGm || e.role !== "npc")
+  );
   const activeScene = state.scenes.find((s) => s.active) ?? state.scenes[0];
   const openEntity = visibleEntities.find((e) => e.id === openEntityId);
 

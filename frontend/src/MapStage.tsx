@@ -27,6 +27,10 @@ export function MapStage({
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragOverFile, setDragOverFile] = useState(false);
   const [localPos, setLocalPos] = useState<Record<string, { x: number; y: number }>>({});
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isPanning, setIsPanning] = useState(false);
+  const panStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
 
   if (!scene) {
     return <div className="stage" style={{ padding: 24 }}>Nenhuma cena ativa.</div>;
@@ -39,8 +43,8 @@ export function MapStage({
   const getCoords = (e: React.PointerEvent) => {
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect) return { x: 200, y: 200 };
-    const rawX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-    const rawY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+    const rawX = Math.max(0, (e.clientX - rect.left - pan.x) / zoom);
+    const rawY = Math.max(0, (e.clientY - rect.top - pan.y) / zoom);
     if (!scene.show_grid) {
       return { x: Math.round(rawX), y: Math.round(rawY) };
     }
@@ -54,6 +58,23 @@ export function MapStage({
     <div
       ref={stageRef}
       className="stage"
+      style={{ cursor: isPanning ? "grabbing" : "grab" }}
+      onWheel={(e) => {
+        e.preventDefault();
+        const rect = stageRef.current?.getBoundingClientRect();
+        if (!rect) return;
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        const nextZoom = Math.min(2.5, Math.max(0.5, Number((zoom + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2))));
+        const scale = nextZoom / zoom;
+        setPan((p) => ({ x: cx - (cx - p.x) * scale, y: cy - (cy - p.y) * scale }));
+        setZoom(nextZoom);
+      }}
+      onPointerDown={(e) => {
+        if (e.button !== 0 && e.button !== 1) return;
+        panStartRef.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
+        setIsPanning(true);
+      }}
       onDragOver={(e) => {
         if (!isGm) return;
         e.preventDefault();
@@ -77,11 +98,20 @@ export function MapStage({
         }
       }}
       onPointerMove={(e) => {
+        if (panStartRef.current) {
+          const { x, y, panX, panY } = panStartRef.current;
+          setPan({ x: panX + (e.clientX - x), y: panY + (e.clientY - y) });
+          return;
+        }
         if (!draggingId) return;
         const pos = getCoords(e);
         setLocalPos((prev) => ({ ...prev, [draggingId]: pos }));
       }}
       onPointerUp={async (e) => {
+        if (panStartRef.current) {
+          panStartRef.current = null;
+          setIsPanning(false);
+        }
         if (!draggingId) return;
         const pos = getCoords(e);
         const tid = draggingId;
@@ -93,25 +123,106 @@ export function MapStage({
         });
         await onMoveToken(scene.id, tid, pos.x, pos.y);
       }}
+      onPointerLeave={() => {
+        if (panStartRef.current) {
+          panStartRef.current = null;
+          setIsPanning(false);
+        }
+      }}
     >
-      {scene.background_url && (
-        <img
-          src={scene.background_url}
-          alt={scene.name}
-          className={scene.backdrop_mode ? "stage-backdrop-img" : "stage-map-img"}
-        />
-      )}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+          transformOrigin: "0 0",
+        }}
+      >
+        {scene.background_url && (
+          <img
+            src={scene.background_url}
+            alt={scene.name}
+            className={scene.backdrop_mode ? "stage-backdrop-img" : "stage-map-img"}
+          />
+        )}
 
-      {scene.show_grid && (
-        <div
-          className="stage-grid-overlay"
-          style={{ backgroundSize: `${scene.grid_size || 50}px ${scene.grid_size || 50}px` }}
-        />
-      )}
+        {scene.show_grid && (
+          <div
+            className="stage-grid-overlay"
+            style={{ backgroundSize: `${scene.grid_size || 50}px ${scene.grid_size || 50}px` }}
+          />
+        )}
 
-      <div className="scene-pill">
+        {visibleTokens.map((tok: SceneToken) => {
+          const ent = entities.find((e) => e.id === tok.entity_id);
+          const pos = localPos[tok.id] ?? { x: tok.x, y: tok.y };
+          const hp = ent?.data.resources?.hp;
+          const hpMax = ent?.data.resources?.hp_max;
+          const hpPct = hp !== undefined && hpMax ? Math.max(0, Math.min(100, (hp / hpMax) * 100)) : null;
+
+          return (
+            <div
+              key={tok.id}
+              className={`token ${tok.hidden ? "hidden-token" : ""}`}
+              style={{ left: pos.x, top: pos.y, borderColor: tok.color }}
+              title="Arraste para mover · Duplo-clique abre ficha · Botão direito oculta/revela · × remove (GM)"
+              onPointerDown={(e) => {
+                if (e.button !== 0) return;
+                e.stopPropagation();
+                setDraggingId(tok.id);
+              }}
+              onDoubleClick={(e) => {
+                e.stopPropagation();
+                if (ent) onOpenEntity(ent.id);
+              }}
+              onContextMenu={async (e) => {
+                e.preventDefault();
+                if (isGm) await onToggleHidden(scene.id, tok.id, !tok.hidden);
+              }}
+            >
+              {isGm && (
+                <button
+                  className="token-del-btn"
+                  title="Remover token da cena"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    await onDeleteToken(scene.id, tok.id);
+                  }}
+                >
+                  ×
+                </button>
+              )}
+              <span>{(ent?.name ?? "?").slice(0, 2).toUpperCase()}</span>
+              <div className="token-label">
+                <span>{ent?.name ?? "Token"}</span>
+                {tok.hidden && <IconEyeOff />}
+              </div>
+              {hpPct !== null && (
+                <div className="token-hp-bar">
+                  <div className="token-hp-fill" style={{ width: `${hpPct}%` }} />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="scene-pill" onPointerDown={(e) => e.stopPropagation()} style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <strong>{scene.name}</strong>
-        {scene.notes && <span style={{ color: "var(--text-muted)", marginLeft: 8 }}>{scene.notes}</span>}
+        {scene.notes && <span style={{ color: "var(--text-muted)" }}>{scene.notes}</span>}
+        {(zoom !== 1 || pan.x !== 0 || pan.y !== 0) && (
+          <button
+            onClick={() => {
+              setZoom(1);
+              setPan({ x: 0, y: 0 });
+            }}
+            style={{ padding: "2px 6px", fontSize: 11 }}
+            title="Resetar zoom e posição da câmera"
+          >
+            {Math.round(zoom * 100)}% ↺
+          </button>
+        )}
       </div>
 
       {scene.paused && (
@@ -128,60 +239,6 @@ export function MapStage({
           Solte a imagem aqui para mostrar aos jogadores
         </div>
       )}
-
-      {visibleTokens.map((tok: SceneToken) => {
-        const ent = entities.find((e) => e.id === tok.entity_id);
-        const pos = localPos[tok.id] ?? { x: tok.x, y: tok.y };
-        const hp = ent?.data.resources?.hp;
-        const hpMax = ent?.data.resources?.hp_max;
-        const hpPct = hp !== undefined && hpMax ? Math.max(0, Math.min(100, (hp / hpMax) * 100)) : null;
-
-        return (
-          <div
-            key={tok.id}
-            className={`token ${tok.hidden ? "hidden-token" : ""}`}
-            style={{ left: pos.x, top: pos.y, borderColor: tok.color }}
-            title="Arraste para mover · Duplo-clique abre ficha · Botão direito oculta/revela · × remove (GM)"
-            onPointerDown={(e) => {
-              if (e.button !== 0) return;
-              e.stopPropagation();
-              setDraggingId(tok.id);
-            }}
-            onDoubleClick={(e) => {
-              e.stopPropagation();
-              if (ent) onOpenEntity(ent.id);
-            }}
-            onContextMenu={async (e) => {
-              e.preventDefault();
-              if (isGm) await onToggleHidden(scene.id, tok.id, !tok.hidden);
-            }}
-          >
-            {isGm && (
-              <button
-                className="token-del-btn"
-                title="Remover token da cena"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={async (e) => {
-                  e.stopPropagation();
-                  await onDeleteToken(scene.id, tok.id);
-                }}
-              >
-                ×
-              </button>
-            )}
-            <span>{(ent?.name ?? "?").slice(0, 2).toUpperCase()}</span>
-            <div className="token-label">
-              <span>{ent?.name ?? "Token"}</span>
-              {tok.hidden && <IconEyeOff />}
-            </div>
-            {hpPct !== null && (
-              <div className="token-hp-bar">
-                <div className="token-hp-fill" style={{ width: `${hpPct}%` }} />
-              </div>
-            )}
-          </div>
-        );
-      })}
     </div>
   );
 }
