@@ -1,6 +1,9 @@
 import tempfile
 from pathlib import Path
 
+from fastapi.testclient import TestClient
+
+import main
 from db import fetch_state, get_conn, init_db
 from dice import roll_expression
 
@@ -82,4 +85,37 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(state["scenes"]) == 1
     assert state["scenes"][0]["backdrop_mode"] is True
 
-print("OK: dice engine + sqlite seed checks passed.")
+    # 3. HTTP API checks (chat, roll, combat tracker)
+    orig_get_conn, orig_init_db = main.get_conn, main.init_db
+    main.get_conn = lambda: get_conn(db_file)
+    main.init_db = lambda: init_db(db_file)
+    try:
+        with TestClient(main.app) as client:
+            r_chat = client.post("/api/chat", json={"actor": "Johann (GM)", "message": "Teste de mesa", "visibility": "public"})
+            assert r_chat.status_code == 200 and r_chat.json()["ok"] is True
+            assert client.post("/api/chat", json={"actor": "Johann (GM)", "message": "   "}).status_code == 400
+
+            r_roll = client.post("/api/roll", json={"actor": "Johann (GM)", "label": "FOR", "formula": "bh+{mod:FOR}{zero:FOR}", "entity_id": "pc-vesper"})
+            assert r_roll.status_code == 200
+            r_bad = client.post("/api/roll", json={"actor": "Johann (GM)", "formula": "invalido"})
+            assert r_bad.status_code == 400 and "Expressão inválida" in r_bad.json()["detail"]
+
+            client.post("/api/trackers/combat", json={"action": "add", "name": "Cão", "init": 9})
+            client.post("/api/trackers/combat", json={"action": "add", "name": "Vesper", "init": 14})
+            r_sort = client.post("/api/trackers/combat", json={"action": "sort"}).json()["combat"]
+            assert [e["name"] for e in r_sort["entries"]] == ["Vesper", "Cão"]
+            r_next1 = client.post("/api/trackers/combat", json={"action": "next"}).json()["combat"]
+            assert r_next1["turn_index"] == 1 and r_next1["round"] == 1
+            r_next2 = client.post("/api/trackers/combat", json={"action": "next"}).json()["combat"]
+            assert r_next2["turn_index"] == 0 and r_next2["round"] == 2
+            r_prev = client.post("/api/trackers/combat", json={"action": "prev"}).json()["combat"]
+            assert r_prev["turn_index"] == 1 and r_prev["round"] == 1
+            r_reset = client.post("/api/trackers/combat", json={"action": "reset"}).json()["combat"]
+            assert r_reset["active"] is False and r_reset["entries"] == []
+
+            st = client.get("/api/state").json()
+            assert any(l["result"]["mode"] == "chat" and l["result"]["detail"] == "Teste de mesa" for l in st["roll_logs"])
+    finally:
+        main.get_conn, main.init_db = orig_get_conn, orig_init_db
+
+print("OK: dice engine + sqlite seed + API checks passed.")
