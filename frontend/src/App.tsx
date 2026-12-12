@@ -48,6 +48,9 @@ export default function App() {
   const [showCountdowns, setShowCountdowns] = useState(false);
   const [newCdName, setNewCdName] = useState("");
   const [newCdMax, setNewCdMax] = useState(4);
+  const [wsConnected, setWsConnected] = useState(false);
+  const [highlightedRollId, setHighlightedRollId] = useState<string | null>(null);
+  const prevRollCountRef = useRef<number | null>(null);
   const chatBodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,11 +66,13 @@ export default function App() {
       if (!active) return;
       const proto = window.location.protocol === "https:" ? "wss" : "ws";
       ws = new WebSocket(`${proto}://${window.location.host}/ws`);
+      ws.onopen = () => setWsConnected(true);
       ws.onmessage = (ev) => {
         const msg = JSON.parse(ev.data);
         if (msg.state) setState(msg.state);
       };
       ws.onclose = () => {
+        setWsConnected(false);
         if (active) timer = window.setTimeout(connectWs, 2000);
       };
     };
@@ -89,6 +94,21 @@ export default function App() {
       chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
     }
   }, [state?.roll_logs.length, tab]);
+
+  useEffect(() => {
+    const logs = state?.roll_logs;
+    if (!logs) return;
+    if (prevRollCountRef.current !== null && logs.length > prevRollCountRef.current) {
+      const latest = logs[logs.length - 1];
+      if (latest) {
+        setHighlightedRollId(latest.id);
+        const t = window.setTimeout(() => setHighlightedRollId((id) => (id === latest.id ? null : id)), 4000);
+        prevRollCountRef.current = logs.length;
+        return () => window.clearTimeout(t);
+      }
+    }
+    prevRollCountRef.current = logs.length;
+  }, [state?.roll_logs]);
 
   useEffect(() => {
     const sys = state?.active_system;
@@ -294,6 +314,21 @@ export default function App() {
             <span>EDIMAR VTT</span>
           </span>
           <span className="badge">Foundry-Lite · Python + MCP</span>
+          <span
+            className="badge"
+            style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
+            title={wsConnected ? "Sincronização em tempo real ativa" : "Conexão perdida, tentando reconectar..."}
+          >
+            <span
+              style={{
+                width: 7,
+                height: 7,
+                borderRadius: "50%",
+                background: wsConnected ? "#34d399" : "#f59e0b",
+              }}
+            />
+            <span>{wsConnected ? "Online" : "Reconectando..."}</span>
+          </span>
           {activeScene && isGm && (
             <>
               <button
@@ -410,7 +445,15 @@ export default function App() {
                       ).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
                     : "";
                   return (
-                    <div key={log.id} className={`card ${log.visibility === "gm" ? "gm-roll" : ""}`}>
+                    <div
+                      key={log.id}
+                      className={`card ${log.visibility === "gm" ? "gm-roll" : ""}`}
+                      style={
+                        log.id === highlightedRollId
+                          ? { borderColor: "var(--accent)", boxShadow: "0 0 0 1px var(--accent)" }
+                          : undefined
+                      }
+                    >
                       <div className="roll-card-header">
                         <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
                           <strong>{log.actor}</strong>
