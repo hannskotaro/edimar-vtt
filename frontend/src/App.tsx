@@ -640,9 +640,10 @@ export default function App() {
           isGm={isGm}
           onClose={() => setOpenEntityId(null)}
           onSave={handleSaveEntity}
-          onRoll={(formula, label, modifier, visibility, eid) =>
-            handleRoll(formula, label, modifier, visibility, eid)
-          }
+          onRoll={async (formula, label, modifier, visibility, eid) => {
+            await handleRoll(formula, label, modifier, visibility, eid);
+            setTab("chat");
+          }}
         />
       )}
 

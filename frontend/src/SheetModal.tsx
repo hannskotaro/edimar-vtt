@@ -78,6 +78,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
     if (ignoreModifier) {
       if (!locked) await onSave(draft);
       await onRoll(formula, label, 0, "public", draft.id);
+      setMinimized(true);
       return;
     }
     setPendingRoll({
@@ -122,6 +123,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
     setPendingRoll(null);
     if (!locked) await onSave(draft);
     await onRoll(rollPayload.formula, rollPayload.label, rollPayload.mod, rollPayload.vis, draft.id);
+    setMinimized(true);
   };
 
   const renderStatGroup = (grp: StatGroup) => (
