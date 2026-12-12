@@ -3,7 +3,7 @@ import re
 from typing import Any
 
 _STD_RE = re.compile(
-    r"^\s*(\d*)d(\d+)((?:\s*[+-]\s*\d+)*)(?:\s+(adv|dis|hero|imp))?(?:\s+(?:cd|vs)\s*(\d+))?\s*$",
+    r"^\s*(\d*)d(\d+)((?:\s*[+-]\s*\d+)*)(?:\s+(adv|dis|hero|imp))?(?:\s+(?:gd|cd|vs)\s*(\d+))?\s*$",
     re.IGNORECASE,
 )
 _MMRES_RE = re.compile(r"^\s*mmres((?:\s*[+-]?\s*\d+)?(?:\s*[+-]\s*\d+)*)(?:\s+(?:cd|vs)\s*(\d+))?\s*$", re.IGNORECASE)
@@ -189,7 +189,7 @@ def roll_expression(expr: str) -> dict[str, Any]:
         flag = (m.group(4) or "").lower()
         dc = int(m.group(5)) if m.group(5) else None
         if count < 1 or count > 100 or sides < 2 or sides > 1000:
-            raise ValueError("Dice count (1-100) or sides (2-1000) out of range")
+            raise ValueError("Quantidade (1-100) ou lados (2-1000) fora do limite.")
 
         if flag in {"adv", "dis"} and count == 1:
             rolls = [random.randint(1, sides), random.randint(1, sides)]
@@ -241,4 +241,4 @@ def roll_expression(expr: str) -> dict[str, Any]:
             "detail": roll_txt + (f" {mod:+d}" if mod else "") + dc_txt,
         }
 
-    raise ValueError(f"Unsupported roll expression: {expr!r}")
+    raise ValueError(f"Expressão inválida: {expr!r}. Exemplos: 1d20+5, bh+2 gd 8, dh+2, coc 65")

@@ -382,8 +382,12 @@ def _seed_defaults(conn: sqlite3.Connection) -> None:
                 "groups": [
                     {
                         "title": "Atributos Principais",
-                        "keys": ["FOR", "CON", "TAM", "DES", "APA", "INT", "POD", "EDU", "DX", "Corpo"],
+                        "keys": ["FOR", "CON", "TAM", "DES", "APA", "INT", "POD", "EDU"],
                         "rollFormula": "coc {key}",
+                    },
+                    {
+                        "title": "Derivados",
+                        "keys": ["DX", "Corpo"],
                     },
                     {
                         "title": "Investigação & Sociais",

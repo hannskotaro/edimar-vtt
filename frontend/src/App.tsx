@@ -481,39 +481,41 @@ export default function App() {
 
           {tab === "actors" && (
             <div className="tab-body">
-              <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <input
-                  placeholder="Nome do personagem/NPC"
-                  value={newActorName}
-                  onChange={(e) => setNewActorName(e.target.value)}
-                />
-                <div style={{ display: "flex", gap: 6 }}>
-                  <select
-                    style={{ flex: 1 }}
-                    value={newActorSys}
-                    onChange={(e) => setNewActorSys(e.target.value)}
-                  >
-                    {visibleSystems.map((s) => (
-                      <option key={s.id} value={s.id}>{s.name}</option>
-                    ))}
-                  </select>
-                  <button
-                    className="primary"
-                    onClick={async () => {
-                      if (!newActorName.trim()) return;
-                      await api("/api/entities", "POST", {
-                        system_id: newActorSys,
-                        name: newActorName,
-                        role: newActorSys.endsWith("_adv") ? "npc" : "pc",
-                        data: { attributes: {}, resources: {}, notes: "" },
-                      });
-                      setNewActorName("");
-                    }}
-                  >
-                    + Criar
-                  </button>
+              {isGm && (
+                <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <input
+                    placeholder="Nome do personagem/NPC"
+                    value={newActorName}
+                    onChange={(e) => setNewActorName(e.target.value)}
+                  />
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <select
+                      style={{ flex: 1 }}
+                      value={newActorSys}
+                      onChange={(e) => setNewActorSys(e.target.value)}
+                    >
+                      {visibleSystems.map((s) => (
+                        <option key={s.id} value={s.id}>{s.name}</option>
+                      ))}
+                    </select>
+                    <button
+                      className="primary"
+                      onClick={async () => {
+                        if (!newActorName.trim()) return;
+                        await api("/api/entities", "POST", {
+                          system_id: newActorSys,
+                          name: newActorName,
+                          role: newActorSys.endsWith("_adv") ? "npc" : "pc",
+                          data: { attributes: {}, resources: {}, notes: "" },
+                        });
+                        setNewActorName("");
+                      }}
+                    >
+                      + Criar
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
 
               {visibleEntities.map((ent) => (
                 <div key={ent.id} className="card row-between">
@@ -523,17 +525,18 @@ export default function App() {
                   </div>
                   <div style={{ display: "flex", gap: 4 }}>
                     <button onClick={() => setOpenEntityId(ent.id)}>Ficha</button>
-                    {activeScene && (
+                    {isGm && activeScene && (
                       <button
-                        onClick={() =>
+                        onClick={() => {
+                          const n = activeScene.tokens.length;
                           api(`/api/scenes/${activeScene.id}/tokens`, "POST", {
                             entity_id: ent.id,
-                            x: 240,
-                            y: 220,
+                            x: 160 + (n % 6) * 48,
+                            y: 140 + Math.floor(n / 6) * 48,
                             color: ent.role === "pc" ? "#5BC0BE" : "#f87171",
                             hidden: false,
-                          })
-                        }
+                          });
+                        }}
                       >
                         +Token
                       </button>
@@ -557,18 +560,18 @@ export default function App() {
 
           {tab === "scenes" && (
             <div className="tab-body">
-              <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                <div className="section-label" style={{ marginBottom: 2 }}>Subir backdrop/mapa na cena ativa</div>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) handleUploadMap(f);
-                  }}
-                />
-                {isGm && (
-                  <>
+              {isGm && (
+                <>
+                  <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <div className="section-label" style={{ marginBottom: 2 }}>Subir backdrop/mapa na cena ativa</div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleUploadMap(f);
+                      }}
+                    />
                     <div className="section-label" style={{ marginTop: 6, marginBottom: 2 }}>Mostrar Handout aos Jogadores</div>
                     <input
                       type="file"
@@ -578,28 +581,28 @@ export default function App() {
                         if (f) handleDropHandout(f);
                       }}
                     />
-                  </>
-                )}
-              </div>
+                  </div>
 
-              <div className="card" style={{ display: "flex", gap: 6 }}>
-                <input
-                  style={{ flex: 1 }}
-                  placeholder="Nova cena..."
-                  value={newSceneName}
-                  onChange={(e) => setNewSceneName(e.target.value)}
-                />
-                <button
-                  className="primary"
-                  onClick={async () => {
-                    if (!newSceneName.trim()) return;
-                    await api("/api/scenes", "POST", { name: newSceneName, activate: true });
-                    setNewSceneName("");
-                  }}
-                >
-                  + Cena
-                </button>
-              </div>
+                  <div className="card" style={{ display: "flex", gap: 6 }}>
+                    <input
+                      style={{ flex: 1 }}
+                      placeholder="Nova cena..."
+                      value={newSceneName}
+                      onChange={(e) => setNewSceneName(e.target.value)}
+                    />
+                    <button
+                      className="primary"
+                      onClick={async () => {
+                        if (!newSceneName.trim()) return;
+                        await api("/api/scenes", "POST", { name: newSceneName, activate: true });
+                        setNewSceneName("");
+                      }}
+                    >
+                      + Cena
+                    </button>
+                  </div>
+                </>
+              )}
 
               {state.scenes.map((sc) => (
                 <div key={sc.id} className="card row-between">
@@ -647,9 +650,10 @@ export default function App() {
         <div
           style={{
             position: "fixed",
-            top: 52,
-            right: 364,
-            width: 280,
+            top: 64,
+            right: 16,
+            width: 310,
+            maxWidth: "calc(100vw - 32px)",
             zIndex: 40,
             background: "var(--bg-surface)",
             border: "1px solid var(--slate)",
@@ -688,7 +692,7 @@ export default function App() {
           {isGm && (
             <div style={{ display: "flex", gap: 4 }}>
               <input
-                style={{ flex: 1 }}
+                style={{ flex: 1, minWidth: 0 }}
                 placeholder="Nome..."
                 value={newCdName}
                 onChange={(e) => setNewCdName(e.target.value)}

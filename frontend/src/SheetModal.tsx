@@ -531,7 +531,9 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
                     <div style={{ fontSize: 11.5, color: "var(--text-muted)", display: "flex", gap: 10, flexWrap: "wrap" }}>
                       {p.action !== "-" && <span>Ação: {p.action}</span>}
                       {p.range !== "-" && <span>Alcance: {p.range}</span>}
-                      {p.duration !== "-" && <span>Duração: {p.duration}</span>}
+                      {p.duration !== "-" && (
+                        <span>{p.duration.startsWith("Crítico") ? p.duration : `Duração: ${p.duration}`}</span>
+                      )}
                       {p.extras && <span style={{ color: "var(--accent)" }}>Extras: {p.extras}</span>}
                       {p.flaws && <span style={{ color: "#f87171" }}>Falhas: {p.flaws}</span>}
                     </div>
@@ -708,7 +710,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
 
               <div className="row-between" style={{ marginTop: 4 }}>
                 <span style={{ fontSize: 11, color: "var(--text-muted)" }}>
-                  Enter ou OK para rolar direto
+                  Pressione Enter para rolar direto
                 </span>
                 <button type="submit" className="primary">
                   <IconDice size={13} />
