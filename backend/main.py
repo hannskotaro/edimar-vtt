@@ -648,10 +648,7 @@ async def do_roll(body: RollIn) -> dict[str, Any]:
                     )
     finally:
         conn.close()
-    await broadcast_state(
-        "roll_result",
-        {"log": {"id": log_id, "actor": actor, "label": body.label, "visibility": vis, "result": result}},
-    )
+    await broadcast_state()
     return {"ok": True, "actor": actor, "label": body.label, "visibility": vis, "result": result}
 
 
@@ -669,7 +666,9 @@ async def clear_rolls() -> dict[str, Any]:
 
 @app.post("/api/upload")
 async def upload_file(file: UploadFile = File(...)) -> dict[str, str]:
-    suffix = Path(file.filename or "map.png").suffix or ".png"
+    suffix = (Path(file.filename or "map.png").suffix or ".png").lower()
+    if suffix not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+        raise HTTPException(400, "Formato de imagem inválido (use PNG, JPG, WEBP ou GIF).")
     filename = f"{uuid.uuid4().hex[:10]}{suffix}"
     dest = UPLOADS_DIR / filename
     dest.write_bytes(await file.read())
@@ -684,4 +683,6 @@ async def websocket_endpoint(ws: WebSocket) -> None:
         while True:
             await ws.receive_text()
     except WebSocketDisconnect:
+        pass
+    finally:
         manager.disconnect(ws)
