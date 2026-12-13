@@ -125,6 +125,173 @@ body {
   opacity: 0.92;
 }
 
+.stage-drawing-fog {
+  touch-action: none;
+}
+
+.stage-drawing-fog .token {
+  pointer-events: none;
+}
+
+.visibility-layer,
+.fog-map-editor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.visibility-layer {
+  z-index: 6;
+  transform-origin: 0 0;
+}
+
+.fog-map-editor {
+  z-index: 8;
+  overflow: visible;
+}
+
+.fog-map-editor text {
+  fill: var(--text-main);
+  stroke: var(--bg-deep);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: 12px;
+}
+
+.fog-area {
+  position: absolute;
+  z-index: 7;
+  background: var(--bg-deep);
+  pointer-events: none;
+}
+
+.fog-area-gm {
+  border: 1px dashed var(--accent);
+  background: rgba(91, 192, 190, 0.12);
+}
+
+.fog-area-draft {
+  border-style: solid;
+  background: rgba(91, 192, 190, 0.24);
+}
+
+.fog-area-gm span {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: var(--text-main);
+  background: var(--bg-deep);
+  font-size: 11px;
+}
+
+.fog-controls {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 21;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: default;
+}
+
+.fog-panel {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  width: 350px;
+  max-width: 100%;
+  min-height: 0;
+  overflow: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--slate);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.fog-panel p {
+  margin: 0;
+}
+
+.fog-panel label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fog-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.fog-tabs button {
+  padding-inline: 7px;
+}
+
+.fog-fields {
+  display: grid;
+  gap: 8px;
+  border: 0;
+  border-top: 1px solid var(--slate);
+  min-width: 0;
+  margin: 0;
+  padding: 8px 0 0;
+}
+
+.fog-fields > button,
+.fog-form button {
+  justify-self: start;
+}
+
+.fog-form {
+  display: grid;
+  gap: 7px;
+}
+
+.fog-preview select,
+.fog-form input:not([type="checkbox"]),
+.fog-fields select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.fog-form input[type="number"] {
+  width: 75px;
+}
+
+.fog-form input[type="color"] {
+  width: 42px;
+  padding: 2px;
+}
+
+.fog-form small {
+  color: var(--text-muted);
+}
+
+.fog-area-list {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--slate);
+}
+
+.fog-area-list li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .scene-pill {
   position: absolute;
   top: 12px;

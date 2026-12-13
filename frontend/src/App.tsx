@@ -3,7 +3,7 @@ import { BloodhoundWizardModal } from "./BloodhoundWizardModal";
 import { IconChat, IconDice, IconLock, IconMap, IconPause, IconPlay, IconShield, IconUsers } from "./Icons";
 import { MapStage } from "./MapStage";
 import { SheetModal } from "./SheetModal";
-import { CompendiumItem, Entity, VttState } from "./types";
+import { CompendiumItem, Entity, FogChange, SceneFog, SceneToken, VttState } from "./types";
 
 type Tab = "chat" | "actors" | "scenes" | "compendium";
 
@@ -153,12 +153,30 @@ export default function App() {
     setOpenEntityId(null);
   };
 
-  const api = async (url: string, method = "POST", body?: unknown) => {
-    await fetch(url, {
+  const request = (url: string, method: string, body?: unknown) =>
+    fetch(url, {
       method,
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
+
+  const api = async (url: string, method = "POST", body?: unknown) => {
+    await request(url, method, body);
+  };
+
+  const updateFog = async (sceneId: string, change: FogChange) => {
+    const response = await request(`/api/scenes/${sceneId}/fog`, "PATCH", change);
+    if (!response.ok) throw new Error("Não foi possível salvar a neblina.");
+    if (!wsConnected) {
+      const { fog, tokens }: { fog: SceneFog | null; tokens: SceneToken[] } = await response.json();
+      setState((prev) => prev && ({
+        ...prev,
+        scenes: prev.scenes.map((scene) => {
+          if (scene.id !== sceneId) return scene;
+          return change.action === "token" ? { ...scene, tokens } : { ...scene, fog };
+        }),
+      }));
+    }
   };
 
   if (!currentUser || (currentUser.isGm && !state.active_system)) {
@@ -417,6 +435,8 @@ export default function App() {
           scene={activeScene}
           entities={state.entities}
           isGm={isGm}
+          viewer={currentUser.name}
+          playerNames={PRESET_PROFILES.filter((profile) => !profile.isGm).map((profile) => profile.name)}
           onMoveToken={(sid, tid, x, y) =>
             api(`/api/scenes/${sid}/tokens/${tid}`, "PATCH", { x, y })
           }
@@ -426,6 +446,7 @@ export default function App() {
           onDeleteToken={(sid, tid) =>
             api(`/api/scenes/${sid}/tokens/${tid}`, "DELETE")
           }
+          onUpdateFog={updateFog}
           onDropHandout={handleDropHandout}
           onOpenEntity={(id) => setOpenEntityId(id)}
         />

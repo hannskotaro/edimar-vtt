@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from db import fetch_state, get_conn, init_db
 from dice import roll_expression
+from fog import ConfigureVision, FogChange, FogFeatureNotFound, apply_fog_change
 
 UPLOADS_DIR = Path(__file__).parent / "uploads"
 UPLOADS_DIR.mkdir(exist_ok=True)
@@ -518,6 +519,30 @@ async def activate_scene(scene_id: str) -> dict[str, Any]:
         conn.close()
     await broadcast_state()
     return {"ok": True}
+
+
+@app.patch("/api/scenes/{scene_id}/fog")
+async def update_scene_fog(scene_id: str, body: FogChange) -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT fog_json, tokens_json FROM scenes WHERE id = ?", (scene_id,)).fetchone()
+            if row is None:
+                raise HTTPException(404, "Cena não encontrada")
+            tokens = json.loads(row["tokens_json"])
+            try:
+                fog = apply_fog_change(json.loads(row["fog_json"]), tokens, body)
+            except FogFeatureNotFound:
+                raise HTTPException(404, "Elemento da cena não encontrado") from None
+            if isinstance(body, ConfigureVision):
+                conn.execute("UPDATE scenes SET tokens_json = ? WHERE id = ?", (json.dumps(tokens), scene_id))
+            else:
+                conn.execute("UPDATE scenes SET fog_json = ? WHERE id = ?", (json.dumps(fog), scene_id))
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True, "fog": fog, "tokens": tokens}
 
 
 @app.post("/api/scenes/{scene_id}/tokens")

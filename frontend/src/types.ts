@@ -86,7 +86,86 @@ export interface SceneToken {
   y: number;
   color: string;
   hidden: boolean;
+  invisible?: boolean;
+  vision?: TokenVision | null;
 }
+
+export interface MapPoint {
+  x: number;
+  y: number;
+}
+
+export interface FogRect extends MapPoint {
+  width: number;
+  height: number;
+}
+
+export interface FogArea extends FogRect {
+  id: string;
+  hide_background: boolean;
+}
+
+export interface SceneFog {
+  viewport_width: number;
+  viewport_height: number;
+  areas: FogArea[];
+  settings?: FogSettings;
+  barriers?: VisionBarrier[];
+  lights?: SceneLight[];
+}
+
+export interface FogSettings {
+  enabled: boolean;
+  ambient: number;
+  color: string;
+  opacity: number;
+  gm_opacity: number;
+}
+
+export interface VisionBarrier {
+  id: string;
+  kind: "wall" | "door" | "window";
+  a: MapPoint;
+  b: MapPoint;
+  open: boolean;
+}
+
+export interface SceneLight extends MapPoint {
+  id: string;
+  color: string;
+  radius: number;
+  enabled: boolean;
+}
+
+export interface TokenVision {
+  owner: string;
+  range: number;
+  angle: number;
+  direction: number;
+  darkvision: number;
+  tremorsense: number;
+  see_invisible: boolean;
+}
+
+interface FogViewport {
+  viewport_width: number;
+  viewport_height: number;
+}
+
+type FogEditWithViewport =
+  | { action: "add"; area: Omit<FogArea, "id"> }
+  | { action: "settings"; settings: FogSettings }
+  | { action: "barrier"; id?: string; barrier: Omit<VisionBarrier, "id"> }
+  | { action: "light"; id?: string; light: Omit<SceneLight, "id"> };
+
+type FogEditWithoutViewport =
+  | { action: "edit"; id: string; hide_background: boolean }
+  | { action: "remove"; id: string }
+  | { action: "remove-feature"; kind: "lights" | "barriers"; id: string }
+  | { action: "token"; id: string; vision: TokenVision | null; invisible: boolean };
+
+export type FogEdit = FogEditWithViewport | FogEditWithoutViewport;
+export type FogChange = (FogEditWithViewport & FogViewport) | FogEditWithoutViewport;
 
 export interface Scene {
   id: string;
@@ -97,6 +176,7 @@ export interface Scene {
   backdrop_mode: boolean;
   paused: boolean;
   tokens: SceneToken[];
+  fog: SceneFog | null;
   notes: string;
   active: boolean;
 }
