@@ -102,12 +102,9 @@
     "name": "Acadêmico",
     "summary": "PV: VIG×2 + DV · TR: 6 + INT + Mod.SAN · Surto de Informação (SI)",
     "data": {
-      "hp_vig_mult": 2,
-      "hp_for_mod_mult": 0,
-      "tr_val": "INT",
-      "tr_mod": "SAN",
+      "hp_vig_mult": 2, "hp_for_mod_mult": 0, "tr_val": "INT", "tr_mod": "SAN",
       "skills": ["Medicina*", "Ciência*", "Diplomacia", "Runomância*", "Instinto", "Percepção"],
-      "kits": ["Kit Médico", "Kit de Documentação", "Kit de Alquimia"],
+      "kits": ["Kit Médico Básico", "Kit de Documentação", "Kit de Alquimia"],
       "ability": "Surto de Informação (1 SI): Historiador, Cartografia Mental, Ponto Fraco (2 SI)."
     }
   },
@@ -118,12 +115,9 @@
     "name": "Inventor",
     "summary": "PV: VIG×3 + DV · TR: 6 + INT + Mod.AGI · Fabricar",
     "data": {
-      "hp_vig_mult": 3,
-      "hp_for_mod_mult": 0,
-      "tr_val": "INT",
-      "tr_mod": "AGI",
+      "hp_vig_mult": 3, "hp_for_mod_mult": 0, "tr_val": "INT", "tr_mod": "AGI",
       "skills": ["Ciência*", "Pontaria", "Percepção", "Reflexos", "Sobrevivência*"],
-      "kits": ["Kit de Armoaria", "Kit de Reparo e Manutenção", "Kit de Fabricação de Munições"],
+      "kits": ["Kit de Armoraria", "Kit de Reparo e Manutenção", "Kit de Fabricação de Munições"],
       "ability": "Fabricar: metade do custo para fabricar itens com kit e -2 espaços de kit na mochila."
     }
   },
@@ -134,10 +128,7 @@
     "name": "Caçador",
     "summary": "PV: VIG×4 + DV · TR: 6 + AGI + Mod.INT · Corte Profundo (+1d2)",
     "data": {
-      "hp_vig_mult": 4,
-      "hp_for_mod_mult": 0,
-      "tr_val": "AGI",
-      "tr_mod": "INT",
+      "hp_vig_mult": 4, "hp_for_mod_mult": 0, "tr_val": "AGI", "tr_mod": "INT",
       "skills": ["Furtividade", "Reflexos", "Instinto", "Pontaria", "Combate"],
       "kits": ["Kit de Entalhe", "Kit de Costura", "Kit de Fabricação de Munições"],
       "ability": "Corte Profundo: +1d2 de dano quando o ataque superar o MP do alvo em 3+."
@@ -150,10 +141,7 @@
     "name": "Guardião",
     "summary": "PV: VIG×3 + Mod.FOR×3 + DV · TR: 6 + FOR + Mod.VIG · Pressão Guardiã",
     "data": {
-      "hp_vig_mult": 3,
-      "hp_for_mod_mult": 3,
-      "tr_val": "FOR",
-      "tr_mod": "VIG",
+      "hp_vig_mult": 3, "hp_for_mod_mult": 3, "tr_val": "FOR", "tr_mod": "VIG",
       "skills": ["Atletismo", "Combate", "Fortitude", "Intimidação", "Postura*", "Percepção"],
       "kits": ["Kit de Armoraria", "Ferramenta de Marcação", "Kit de Reparo e Manutenção"],
       "ability": "Pressão Guardiã (2m): força inimigo próximo a testar Vontade."
@@ -165,15 +153,7 @@
     "category": "arma",
     "name": "Cutelo",
     "summary": "Simples · 1d3 Cortante · Crítico 3x · 4 Td",
-    "data": {
-      "power": {
-        "name": "Cutelo", "category": "Arma", "active": true, "rank": 1, "cost": 4,
-        "action": "5 PA", "range": "1m", "duration": "Crítico 12 (3x)",
-        "extras": "Cortante", "flaws": "Falha 2",
-        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "1d3",
-        "description": "Simples · 1d3 Cortante · Crítico 3x · 4 Td."
-      }
-    }
+    "data": {"power": {"name": "Cutelo", "category": "Arma", "active": true, "rank": 1, "cost": 4, "action": "5 PA", "range": "1m", "duration": "Crítico 12 (3x)", "extras": "Cortante", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "1d3", "description": "Simples · 1d3 Cortante · Crítico 3x · 4 Td."}}
   },
   {
     "id": "bh-wp-adaga",
@@ -181,15 +161,7 @@
     "category": "arma",
     "name": "Adaga",
     "summary": "Simples · 1d3 Perfurante · Crítico 3x · 4 Td",
-    "data": {
-      "power": {
-        "name": "Adaga", "category": "Arma", "active": true, "rank": 1, "cost": 4,
-        "action": "5 PA", "range": "1m", "duration": "Crítico 12 (3x)",
-        "extras": "Perfurante", "flaws": "Falha 2",
-        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "1d3",
-        "description": "Simples · 1d3 Perfurante · Crítico 3x · 4 Td."
-      }
-    }
+    "data": {"power": {"name": "Adaga", "category": "Arma", "active": true, "rank": 1, "cost": 4, "action": "5 PA", "range": "1m", "duration": "Crítico 12 (3x)", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "1d3", "description": "Simples · 1d3 Perfurante · Crítico 3x · 4 Td."}}
   },
   {
     "id": "bh-wp-espada-curta",
@@ -197,15 +169,15 @@
     "category": "arma",
     "name": "Espada Curta",
     "summary": "Simples · 1d6 Cortante · Crítico 11 · 6 Td",
-    "data": {
-      "power": {
-        "name": "Espada Curta", "category": "Arma", "active": true, "rank": 1, "cost": 6,
-        "action": "5 PA", "range": "1m", "duration": "Crítico 11",
-        "extras": "Cortante", "flaws": "Falha 2",
-        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d6",
-        "description": "Simples · 1d6 Cortante · Crítico 11 · 6 Td."
-      }
-    }
+    "data": {"power": {"name": "Espada Curta", "category": "Arma", "active": true, "rank": 1, "cost": 6, "action": "5 PA", "range": "1m", "duration": "Crítico 11", "extras": "Cortante", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d6", "description": "Simples · 1d6 Cortante · Crítico 11 · 6 Td."}}
+  },
+  {
+    "id": "bh-wp-javelin",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Javelin",
+    "summary": "Simples · 1d3 Perfurante · Crítico 11 · 6 Td",
+    "data": {"power": {"name": "Javelin", "category": "Arma", "active": true, "rank": 1, "cost": 6, "action": "5 PA", "range": "1m", "duration": "Crítico 11", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d3", "description": "Simples · 1d3 Perfurante · Crítico 11 · 6 Td."}}
   },
   {
     "id": "bh-wp-maca",
@@ -213,15 +185,47 @@
     "category": "arma",
     "name": "Maça",
     "summary": "Simples · 1d6 Contundente · Crítico 11 · 6 Td",
-    "data": {
-      "power": {
-        "name": "Maça", "category": "Arma", "active": true, "rank": 1, "cost": 6,
-        "action": "5 PA", "range": "1m", "duration": "Crítico 11",
-        "extras": "Contundente", "flaws": "Falha 2",
-        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d6",
-        "description": "Simples · 1d6 Contundente · Crítico 11 · 6 Td."
-      }
-    }
+    "data": {"power": {"name": "Maça", "category": "Arma", "active": true, "rank": 1, "cost": 6, "action": "5 PA", "range": "1m", "duration": "Crítico 11", "extras": "Contundente", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d6", "description": "Simples · 1d6 Contundente · Crítico 11 · 6 Td."}}
+  },
+  {
+    "id": "bh-wp-machado-explosivo",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Machado Explosivo",
+    "summary": "Duplo · 1d6 Cortante / 3d6 Explosivo · Crítico 3x / 11 · 75 Td",
+    "data": {"power": {"name": "Machado Explosivo", "category": "Arma", "active": true, "rank": 1, "cost": 75, "action": "5 PA", "range": "2m", "duration": "Crítico 11 (3x)", "extras": "Cortante / Explosivo", "flaws": "Falha 4", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 4", "damage_formula": "1d6", "description": "Duplo · 1d6 Cortante / 3d6 Explosivo · 75 Td."}}
+  },
+  {
+    "id": "bh-wp-agulhada",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Agulhada",
+    "summary": "Duplo · 1d6 Cortante · Crítico 11 / 10 · 50 Td",
+    "data": {"power": {"name": "Agulhada", "category": "Arma", "active": true, "rank": 1, "cost": 50, "action": "5 PA", "range": "1m", "duration": "Crítico 11 / 10", "extras": "Cortante · Duplo", "flaws": "Falha 3", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 3", "damage_formula": "1d6", "description": "Duplo · 1d6 Cortante · Crítico 11/10 · 50 Td."}}
+  },
+  {
+    "id": "bh-wp-cutelo-extensor",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Cutelo Extensor",
+    "summary": "Duplo · 1d6 Cortante / 2d6 Perfurante · Crítico 3x / 11 · 75 Td",
+    "data": {"power": {"name": "Cutelo Extensor", "category": "Arma", "active": true, "rank": 1, "cost": 75, "action": "5 PA", "range": "1m / 2m", "duration": "Crítico 11 (3x)", "extras": "Cortante / Perfurante", "flaws": "Falha 4", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 4", "damage_formula": "1d6", "description": "Duplo · 1d6 Cortante / 2d6 Perfurante · 75 Td."}}
+  },
+  {
+    "id": "bh-wp-espadas-gemeas",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Espadas Gêmeas",
+    "summary": "Duplo · 1d6+1d2 / 1d6 Cortante · Crítico 11 / 2x · 50 Td",
+    "data": {"power": {"name": "Espadas Gêmeas", "category": "Arma", "active": true, "rank": 1, "cost": 50, "action": "5 PA", "range": "2m / 1m", "duration": "Crítico 11 (2x)", "extras": "Cortante · Duplo", "flaws": "Falha 3", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 3", "damage_formula": "1d6+1d2", "description": "Duplo · 1d6+1d2 Cortante / 1d6 Cortante · 50 Td."}}
+  },
+  {
+    "id": "bh-wp-lanca-escudo",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Lança Escudo",
+    "summary": "Duplo · 1d6+1d2 Perfurante / 1d6 Contundente · Crítico 2x · 100 Td",
+    "data": {"power": {"name": "Lança Escudo", "category": "Arma", "active": true, "rank": 1, "cost": 100, "action": "5 PA", "range": "3m / 2m", "duration": "Crítico 12 (2x)", "extras": "Perfurante / Contundente", "flaws": "Falha 3", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} fumble 3", "damage_formula": "1d6+1d2", "description": "Duplo · 1d6+1d2 Perfurante / 1d6 Contundente · 100 Td."}}
   },
   {
     "id": "bh-wp-machado-guerra",
@@ -229,15 +233,55 @@
     "category": "arma",
     "name": "Machado de Guerra",
     "summary": "Pesado · 2d6 Cortante · Crítico 3x · 30 Td",
-    "data": {
-      "power": {
-        "name": "Machado de Guerra", "category": "Arma", "active": true, "rank": 1, "cost": 30,
-        "action": "5 PA", "range": "2m", "duration": "Crítico 12 (3x)",
-        "extras": "Cortante · Pesado", "flaws": "Falha 2",
-        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "2d6",
-        "description": "Pesado (2 mãos) · 2d6 Cortante · Crítico 3x · 30 Td."
-      }
-    }
+    "data": {"power": {"name": "Machado de Guerra", "category": "Arma", "active": true, "rank": 1, "cost": 30, "action": "5 PA", "range": "2m", "duration": "Crítico 12 (3x)", "extras": "Cortante · Pesado", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "2d6", "description": "Pesado (2 mãos) · 2d6 Cortante · Crítico 3x · 30 Td."}}
+  },
+  {
+    "id": "bh-wp-espada-bastarda",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Espada Bastarda",
+    "summary": "Pesado · 4d6 Cortante · Crítico 11 · 30 Td",
+    "data": {"power": {"name": "Espada Bastarda", "category": "Arma", "active": true, "rank": 1, "cost": 30, "action": "5 PA", "range": "2m", "duration": "Crítico 11", "extras": "Cortante · Pesado", "flaws": "Falha 3", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 3", "damage_formula": "4d6", "description": "Pesado (2 mãos) · 4d6 Cortante · Crítico 11 · 30 Td."}}
+  },
+  {
+    "id": "bh-wp-alabarda",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Alabarda",
+    "summary": "Pesado · 1d6+1d2 Cortante · Crítico 10 · 25 Td",
+    "data": {"power": {"name": "Alabarda", "category": "Arma", "active": true, "rank": 1, "cost": 25, "action": "5 PA", "range": "3m", "duration": "Crítico 10", "extras": "Cortante · Pesado", "flaws": "Falha 3", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 10 fumble 3", "damage_formula": "1d6+1d2", "description": "Pesado (2 mãos) · 1d6+1d2 Cortante · Crítico 10 · 25 Td."}}
+  },
+  {
+    "id": "bh-wp-lanca-longa",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Lança Longa",
+    "summary": "Pesado · 1d6+1d2 Perfurante · Crítico 11 · 25 Td",
+    "data": {"power": {"name": "Lança Longa", "category": "Arma", "active": true, "rank": 1, "cost": 25, "action": "5 PA", "range": "3m", "duration": "Crítico 11", "extras": "Perfurante · Pesado", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d6+1d2", "description": "Pesado (2 mãos) · 1d6+1d2 Perfurante · Crítico 11 · 25 Td."}}
+  },
+  {
+    "id": "bh-wp-picareta-guerra",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Picareta de Guerra",
+    "summary": "Pesado · 1d6+1d2 Perfurante · Crítico 4x · 25 Td",
+    "data": {"power": {"name": "Picareta de Guerra", "category": "Arma", "active": true, "rank": 1, "cost": 25, "action": "5 PA", "range": "2m", "duration": "Crítico 12 (4x)", "extras": "Perfurante · Pesado", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "1d6+1d2", "description": "Pesado (2 mãos) · 1d6+1d2 Perfurante · Crítico 4x · 25 Td."}}
+  },
+  {
+    "id": "bh-wp-estilingue",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Estilingue",
+    "summary": "Distância · 1d3 Contundente · Médio · 1 Td",
+    "data": {"power": {"name": "Estilingue", "category": "Arma", "active": true, "rank": 1, "cost": 1, "action": "5 PA", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Contundente", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d3", "description": "Munição: Simples e Ossos · 1 Td."}}
+  },
+  {
+    "id": "bh-wp-machadinha",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Machadinha",
+    "summary": "Arremesso · 1d3 Cortante · Curto · 7 Td",
+    "data": {"power": {"name": "Machadinha", "category": "Arma", "active": true, "rank": 1, "cost": 7, "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12", "extras": "Cortante · Arremesso", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d3", "description": "Arremesso · 1d3 Cortante · 7 Td."}}
   },
   {
     "id": "bh-wp-arco-curto",
@@ -245,15 +289,31 @@
     "category": "arma",
     "name": "Arco Curto",
     "summary": "Distância · 1d3 Perfurante · Curto (5–9m) · 25 Td",
-    "data": {
-      "power": {
-        "name": "Arco Curto", "category": "Arma", "active": true, "rank": 1, "cost": 25,
-        "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12",
-        "extras": "Perfurante", "flaws": "Falha 2",
-        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d3",
-        "description": "Munição: Flecha · Recarga 2 PA · 25 Td."
-      }
-    }
+    "data": {"power": {"name": "Arco Curto", "category": "Arma", "active": true, "rank": 1, "cost": 25, "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d3", "description": "Munição: Flecha · Recarga 2 PA · 25 Td."}}
+  },
+  {
+    "id": "bh-wp-besta-mao",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Besta de Mão",
+    "summary": "Distância · 1d3 Perfurante · Curto · 35 Td",
+    "data": {"power": {"name": "Besta de Mão", "category": "Arma", "active": true, "rank": 1, "cost": 35, "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d3", "description": "Munição: Virote · Recarga 2 PA · 35 Td."}}
+  },
+  {
+    "id": "bh-wp-besta-longa",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Besta Longa",
+    "summary": "Distância · 1d6 Perfurante · Longo · 45 Td",
+    "data": {"power": {"name": "Besta Longa", "category": "Arma", "active": true, "rank": 1, "cost": 45, "action": "5 PA", "range": "Longo (18–36m)", "duration": "Crítico 12", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d6", "description": "Munição: Virote · 1d6 Perfurante (1d3 no Fastplay) · 45 Td."}}
+  },
+  {
+    "id": "bh-wp-arco-longo",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Arco Longo",
+    "summary": "Distância · 1d6 Perfurante/Flamejante · Longo · 50 Td",
+    "data": {"power": {"name": "Arco Longo", "category": "Arma", "active": true, "rank": 1, "cost": 50, "action": "5 PA", "range": "Longo (18–36m)", "duration": "Crítico 12", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d6", "description": "Munição: Flecha · Recarga 2 PA · 50 Td."}}
   },
   {
     "id": "bh-wp-pistola",
@@ -261,66 +321,487 @@
     "category": "arma",
     "name": "Pistola",
     "summary": "Fogo · 2d2 Balístico · Curto (5–9m) · 25 Td",
-    "data": {
-      "power": {
-        "name": "Pistola", "category": "Arma", "active": true, "rank": 1, "cost": 25,
-        "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12",
-        "extras": "Balístico (3 tiros)", "flaws": "Falha 2 · Recarga 4 PA",
-        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d2",
-        "description": "Arma de Fogo Leve · 3 disparos antes de recarregar (4 PA)."
-      }
-    }
+    "data": {"power": {"name": "Pistola", "category": "Arma", "active": true, "rank": 1, "cost": 25, "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12", "extras": "Balístico (3 tiros)", "flaws": "Falha 2 · Recarga 4 PA", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d2", "description": "Arma de Fogo Leve · 3 disparos antes de recarregar (4 PA) · 25 Td."}}
+  },
+  {
+    "id": "bh-wp-bacamarte",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Bacamarte",
+    "summary": "Fogo · 1d6 Perfurante · Médio · 65 Td",
+    "data": {"power": {"name": "Bacamarte", "category": "Arma", "active": true, "rank": 1, "cost": 65, "action": "5 PA", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d6", "description": "Munição: Simples · 65 Td."}}
+  },
+  {
+    "id": "bh-wp-bacamarte-bruta",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Bacamarte Bruta",
+    "summary": "Fogo · 2d6 Balístico · Médio · 75 Td",
+    "data": {"power": {"name": "Bacamarte Bruta", "category": "Arma", "active": true, "rank": 1, "cost": 75, "action": "5 PA", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Balístico", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d6", "description": "Munição: Simples e Ossos · 75 Td."}}
+  },
+  {
+    "id": "bh-wp-atiradeira",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Atiradeira",
+    "summary": "Distância · 2d3 Contundente · Médio · 75 Td",
+    "data": {"power": {"name": "Atiradeira", "category": "Arma", "active": true, "rank": 1, "cost": 75, "action": "5 PA", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Contundente", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d3", "description": "Munição: Simples e Ossos · 75 Td."}}
+  },
+  {
+    "id": "bh-wp-pistola-repeticao",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Pistola de Repetição",
+    "summary": "Fogo · 2d6 Contundente · 2 Atq/Ação · Curto · 100 Td",
+    "data": {"power": {"name": "Pistola de Repetição", "category": "Arma", "active": true, "rank": 1, "cost": 100, "action": "5 PA (2 atq)", "range": "Curto (5–9m)", "duration": "Crítico 12", "extras": "Contundente · 2 Atq", "flaws": "Falha 2 · Recarga 4 PA", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d6", "description": "2 ataques por ação · 100 Td."}}
+  },
+  {
+    "id": "bh-wp-rifle-alcance",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Rifle de Alcance",
+    "summary": "Fogo · 1d6+1d2 Balístico · Longo · 35 Td",
+    "data": {"power": {"name": "Rifle de Alcance", "category": "Arma", "active": true, "rank": 1, "cost": 35, "action": "5 PA", "range": "Longo (18–36m)", "duration": "Crítico 12", "extras": "Balístico", "flaws": "Falha 2 · Recarga 12 PA", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d6+1d2", "description": "Arma de Fogo Longa · Recarga 12 PA · 35 Td."}}
+  },
+  {
+    "id": "bh-wp-rifle-repeticao",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Rifle de Repetição",
+    "summary": "Fogo · 1d6+1d2 Balístico · 2 Atq/Ação · Médio · 125 Td",
+    "data": {"power": {"name": "Rifle de Repetição", "category": "Arma", "active": true, "rank": 1, "cost": 125, "action": "5 PA (2 atq)", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Balístico · 2 Atq", "flaws": "Falha 2 · Recarga 12 PA", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d6+1d2", "description": "2 ataques por ação · 125 Td."}}
+  },
+  {
+    "id": "bh-wp-rifle-perfuracao",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Rifle de Perfuração",
+    "summary": "Fogo · 1d6+1d2 Balístico · Longo · 150 Td",
+    "data": {"power": {"name": "Rifle de Perfuração", "category": "Arma", "active": true, "rank": 1, "cost": 150, "action": "5 PA", "range": "Longo (18–36m)", "duration": "Crítico 12", "extras": "Balístico", "flaws": "Falha 2 · Recarga 12 PA", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d6+1d2", "description": "Arma de Fogo Longa · 150 Td."}}
+  },
+  {
+    "id": "bh-wp-canhao",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Canhão",
+    "summary": "Fogo · 2d6 Contundente · Longo · 125 Td",
+    "data": {"power": {"name": "Canhão", "category": "Arma", "active": true, "rank": 1, "cost": 125, "action": "5 PA", "range": "Longo (18–36m)", "duration": "Crítico 12", "extras": "Contundente", "flaws": "Falha 3", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI} fumble 3", "damage_formula": "2d6", "description": "Canhão portátil · 125 Td."}}
+  },
+  {
+    "id": "bh-wp-lanca-chamas",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Lança Chamas",
+    "summary": "Fogo · 2d2 Balístico/Fogo · Médio · 150 Td",
+    "data": {"power": {"name": "Lança Chamas", "category": "Arma", "active": true, "rank": 1, "cost": 150, "action": "5 PA", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Bomba de Óleo", "flaws": "Falha 4", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI} fumble 4", "damage_formula": "2d2", "description": "Munição: Bomba de Óleo · 150 Td."}}
+  },
+  {
+    "id": "bh-wp-metralhadora",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Metralhadora",
+    "summary": "Fogo · 1d6+1d2 Balístico · 3 Atq/Ação · Médio · 200 Td",
+    "data": {"power": {"name": "Metralhadora", "category": "Arma", "active": true, "rank": 1, "cost": 200, "action": "5 PA (3 atq)", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Balístico · 3 Atq", "flaws": "Falha 3", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI} fumble 3", "damage_formula": "1d6+1d2", "description": "3 ataques por ação · 200 Td."}}
+  },
+  {
+    "id": "bh-ar-capa-peles",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Capa de Peles",
+    "summary": "Leve · +2 AA · +2 vs Perfurante · Falha 10 · 2 esp. · 145 Td",
+    "data": {"aa_bonus": 2, "mp_type": "leve", "power": {"name": "Capa de Peles", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 145, "action": "-", "range": "-", "duration": "Falha 10", "extras": "+2 AA · +2 vs Perfurante", "flaws": "2 espaços", "formula": "", "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."}}
   },
   {
     "id": "bh-ar-couro-leve",
     "system_id": "bloodhound",
     "category": "armadura",
     "name": "Conjunto de Couro Leve",
-    "summary": "Leve · +2 AA · +2 vs Cortante · 2 esp. · 145 Td",
-    "data": {
-      "aa_bonus": 2,
-      "mp_type": "leve",
-      "power": {
-        "name": "Conjunto de Couro Leve", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 145,
-        "action": "-", "range": "-", "duration": "Falha 10",
-        "extras": "+2 AA · +2 vs Cortante", "flaws": "2 espaços",
-        "formula": "", "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."
-      }
-    }
+    "summary": "Leve · +2 AA · +2 vs Cortante · Falha 10 · 2 esp. · 145 Td",
+    "data": {"aa_bonus": 2, "mp_type": "leve", "power": {"name": "Conjunto de Couro Leve", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 145, "action": "-", "range": "-", "duration": "Falha 10", "extras": "+2 AA · +2 vs Cortante", "flaws": "2 espaços", "formula": "", "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."}}
+  },
+  {
+    "id": "bh-ar-couro-batido",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Conjunto de Couro Batido",
+    "summary": "Leve · +3 AA · +2 vs Perfurante · Falha 11 · 2 esp. · 145 Td",
+    "data": {"aa_bonus": 3, "mp_type": "leve", "power": {"name": "Conjunto de Couro Batido", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 145, "action": "-", "range": "-", "duration": "Falha 11", "extras": "+3 AA · +2 vs Perfurante", "flaws": "2 espaços", "formula": "", "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."}}
+  },
+  {
+    "id": "bh-ar-colete-acolchoado",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Colete Acolchoado",
+    "summary": "Leve · +3 AA · +2 vs Concussão · Falha 11 · 2 esp. · 145 Td",
+    "data": {"aa_bonus": 3, "mp_type": "leve", "power": {"name": "Colete Acolchoado", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 145, "action": "-", "range": "-", "duration": "Falha 11", "extras": "+3 AA · +2 vs Concussão", "flaws": "2 espaços", "formula": "", "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."}}
+  },
+  {
+    "id": "bh-ar-couro-escamado",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Couro Escamado",
+    "summary": "Leve · +3 AA · +2 vs Cortante · Falha 11 · 2 esp. · 145 Td",
+    "data": {"aa_bonus": 3, "mp_type": "leve", "power": {"name": "Couro Escamado", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 145, "action": "-", "range": "-", "duration": "Falha 11", "extras": "+3 AA · +2 vs Cortante", "flaws": "2 espaços", "formula": "", "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."}}
   },
   {
     "id": "bh-ar-gambeson",
     "system_id": "bloodhound",
     "category": "armadura",
     "name": "Gambeson",
-    "summary": "Média · +3 AA · Vantagem +2 vs Concussão · 4 esp. · 220 Td",
-    "data": {
-      "aa_bonus": 3,
-      "mp_type": "media",
-      "power": {
-        "name": "Gambeson", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 220,
-        "action": "-", "range": "-", "duration": "Falha 11",
-        "extras": "+3 AA · +2 vs Concussão", "flaws": "4 espaços",
-        "formula": "", "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."
-      }
-    }
+    "summary": "Média · +3 AA · Vantagem +2 vs Concussão · Falha 11 · 4 esp. · 220 Td",
+    "data": {"aa_bonus": 3, "mp_type": "media", "power": {"name": "Gambeson", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 220, "action": "-", "range": "-", "duration": "Falha 11", "extras": "+3 AA · +2 vs Concussão", "flaws": "4 espaços", "formula": "", "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."}}
   },
   {
-    "id": "bh-ar-broquel",
+    "id": "bh-ar-camisao-malha",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Camisão de Malha",
+    "summary": "Média · +3 AA · Vantagem +2 vs Cortante · Falha 11 · 4 esp. · 220 Td",
+    "data": {"aa_bonus": 3, "mp_type": "media", "power": {"name": "Camisão de Malha", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 220, "action": "-", "range": "-", "duration": "Falha 11", "extras": "+3 AA · +2 vs Cortante", "flaws": "4 espaços", "formula": "", "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."}}
+  },
+  {
+    "id": "bh-ar-peitoral",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Peitoral",
+    "summary": "Média · +4 AA · Vantagem +3 vs Perfurante · Falha 10 · 4 esp. · 220 Td",
+    "data": {"aa_bonus": 4, "mp_type": "media", "power": {"name": "Peitoral", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 220, "action": "-", "range": "-", "duration": "Falha 10", "extras": "+4 AA · +3 vs Perfurante", "flaws": "4 espaços", "formula": "", "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."}}
+  },
+  {
+    "id": "bh-ar-meia-armadura",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Meia Armadura",
+    "summary": "Média · +5 AA · Vantagem +3 vs Cortante · Falha 12 · 4 esp. · 220 Td",
+    "data": {"aa_bonus": 5, "mp_type": "media", "power": {"name": "Meia Armadura", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 220, "action": "-", "range": "-", "duration": "Falha 12", "extras": "+5 AA · +3 vs Cortante", "flaws": "4 espaços", "formula": "", "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."}}
+  },
+  {
+    "id": "bh-ar-placa-hibrida",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Placa Híbrida",
+    "summary": "Média · +5 AA · Vantagem +3 vs Perfurante · Falha 11 · 4 esp. · 220 Td",
+    "data": {"aa_bonus": 5, "mp_type": "media", "power": {"name": "Placa Híbrida", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 220, "action": "-", "range": "-", "duration": "Falha 11", "extras": "+5 AA · +3 vs Perfurante", "flaws": "4 espaços", "formula": "", "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."}}
+  },
+  {
+    "id": "bh-ar-conjunto-peitoral",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Conjunto com Peitoral",
+    "summary": "Pesada · +5 AA · Vantagem +4 vs Perfurante · Falha 12 · 5 esp. · 270 Td",
+    "data": {"aa_bonus": 5, "mp_type": "pesada", "power": {"name": "Conjunto com Peitoral", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 270, "action": "-", "range": "-", "duration": "Falha 12", "extras": "+5 AA · +4 vs Perfurante", "flaws": "5 espaços", "formula": "", "description": "Armadura Pesada: MP = 5 + Mod.VIG."}}
+  },
+  {
+    "id": "bh-ar-placas",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Armadura de Placas",
+    "summary": "Pesada · +6 AA · Vantagem +4 vs Concussão/Cortante · 5 esp. · 300 Td",
+    "data": {"aa_bonus": 6, "mp_type": "pesada", "power": {"name": "Armadura de Placas", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 300, "action": "-", "range": "-", "duration": "Falha 12", "extras": "+6 AA · +4 vs Concussão/Cortante", "flaws": "5 espaços", "formula": "", "description": "Armadura Pesada: MP = 5 + Mod.VIG."}}
+  },
+  {
+    "id": "bh-ar-cota-malha",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Cota de Malha",
+    "summary": "Pesada · +6 AA · Vantagem +4 vs Perfurante/Cortante · 6 esp. · 300 Td",
+    "data": {"aa_bonus": 6, "mp_type": "pesada", "power": {"name": "Cota de Malha", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 300, "action": "-", "range": "-", "duration": "Falha 12", "extras": "+6 AA · +4 vs Perfurante/Cortante", "flaws": "6 espaços", "formula": "", "description": "Armadura Pesada: MP = 5 + Mod.VIG."}}
+  },
+  {
+    "id": "bh-ar-cota-aneis",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Cota de Anéis",
+    "summary": "Pesada · +6 AA · Vantagem +4 vs Perfurante/Cortante · 6 esp. · 300 Td",
+    "data": {"aa_bonus": 6, "mp_type": "pesada", "power": {"name": "Cota de Anéis", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 300, "action": "-", "range": "-", "duration": "Falha 12", "extras": "+6 AA · +4 vs Perfurante/Cortante", "flaws": "6 espaços", "formula": "", "description": "Armadura Pesada: MP = 5 + Mod.VIG."}}
+  },
+  {
+    "id": "bh-ar-aco-reforcado",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Conjunto de Aço Reforçado",
+    "summary": "Pesada · +6 AA · Vantagem +4 vs Concussão/Cortante · 6 esp. · 300 Td",
+    "data": {"aa_bonus": 6, "mp_type": "pesada", "power": {"name": "Conjunto de Aço Reforçado", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 300, "action": "-", "range": "-", "duration": "Falha 12", "extras": "+6 AA · +4 vs Concussão/Cortante", "flaws": "6 espaços", "formula": "", "description": "Armadura Pesada: MP = 5 + Mod.VIG."}}
+  },
+  {
+    "id": "bh-sh-broquel",
     "system_id": "bloodhound",
     "category": "armadura",
     "name": "Broquel",
-    "summary": "Escudo · +2 AA · 90 Td",
-    "data": {
-      "aa_bonus": 2,
-      "mp_type": "escudo",
-      "power": {
-        "name": "Broquel", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 90,
-        "action": "-", "range": "-", "duration": "-",
-        "extras": "+2 AA", "flaws": "Escudo",
-        "formula": "", "description": "Escudo leve (+2 AA)."
-      }
-    }
+    "summary": "Escudo · +2 AA · 4 esp. · 90 Td",
+    "data": {"aa_bonus": 2, "mp_type": "escudo", "power": {"name": "Broquel", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 90, "action": "-", "range": "-", "duration": "-", "extras": "+2 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo leve (+2 AA)."}}
+  },
+  {
+    "id": "bh-sh-circular-madeira",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Escudo Circular de Madeira",
+    "summary": "Escudo · +4 AA · 2 esp. · 100 Td",
+    "data": {"aa_bonus": 4, "mp_type": "escudo", "power": {"name": "Escudo Circular de Madeira", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 100, "action": "-", "range": "-", "duration": "-", "extras": "+4 AA", "flaws": "Escudo · 2 espaços", "formula": "", "description": "Escudo circular (+4 AA)."}}
+  },
+  {
+    "id": "bh-sh-circular-grande",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Escudo Circular Grande",
+    "summary": "Escudo · +5 AA · 4 esp. · 150 Td",
+    "data": {"aa_bonus": 5, "mp_type": "escudo", "power": {"name": "Escudo Circular Grande", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 150, "action": "-", "range": "-", "duration": "-", "extras": "+5 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo circular grande (+5 AA)."}}
+  },
+  {
+    "id": "bh-sh-reforcado",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Escudo Reforçado",
+    "summary": "Escudo · +3 AA · 3 esp. · 200 Td",
+    "data": {"aa_bonus": 3, "mp_type": "escudo", "power": {"name": "Escudo Reforçado", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 200, "action": "-", "range": "-", "duration": "-", "extras": "+3 AA", "flaws": "Escudo · 3 espaços", "formula": "", "description": "Escudo reforçado (+3 AA)."}}
+  },
+  {
+    "id": "bh-sh-torre",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Escudo Torre",
+    "summary": "Escudo · +6 AA · 4 esp. · 200 Td",
+    "data": {"aa_bonus": 6, "mp_type": "escudo", "power": {"name": "Escudo Torre", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 200, "action": "-", "range": "-", "duration": "-", "extras": "+6 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo torre (+6 AA)."}}
+  },
+  {
+    "id": "bh-sh-pipa",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Escudo de Pipa",
+    "summary": "Escudo · +6 AA · 4 esp. · 200 Td",
+    "data": {"aa_bonus": 6, "mp_type": "escudo", "power": {"name": "Escudo de Pipa", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 200, "action": "-", "range": "-", "duration": "-", "extras": "+6 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo de pipa (+6 AA)."}}
+  },
+  {
+    "id": "bh-sh-pavise",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Escudo Pavise",
+    "summary": "Escudo · +5 AA · 4 esp. · 250 Td",
+    "data": {"aa_bonus": 5, "mp_type": "escudo", "power": {"name": "Escudo Pavise", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 250, "action": "-", "range": "-", "duration": "-", "extras": "+5 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo pavise (+5 AA)."}}
+  },
+  {
+    "id": "bh-sh-yetholm",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Escudo Yetholm",
+    "summary": "Escudo · +5 AA · 4 esp. · 250 Td",
+    "data": {"aa_bonus": 5, "mp_type": "escudo", "power": {"name": "Escudo Yetholm", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 250, "action": "-", "range": "-", "duration": "-", "extras": "+5 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo Yetholm (+5 AA)."}}
+  },
+  {
+    "id": "bh-sh-tarje",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Escudo Tarje",
+    "summary": "Escudo · +5 AA · 4 esp. · 300 Td",
+    "data": {"aa_bonus": 5, "mp_type": "escudo", "power": {"name": "Escudo Tarje", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 300, "action": "-", "range": "-", "duration": "-", "extras": "+5 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo Tarje (+5 AA)."}}
+  },
+  {
+    "id": "bh-rn-estrela",
+    "system_id": "bloodhound",
+    "category": "runa",
+    "name": "Runa da Estrela",
+    "summary": "Ativo · Fragmentada · Neófito · 5 PA / 3 SC · 2d6 flamejante + 1d6 concussivo",
+    "data": {"power": {"name": "Runa da Estrela", "category": "Runa", "active": true, "rank": 1, "cost": 3, "action": "5 PA", "range": "6m raio", "duration": "1 Turno", "extras": "Fragmentada · Neófito", "flaws": "Custo 3 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "damage_formula": "2d6+1d6", "description": "Explode em clarão (2d6 flamejante + 1d6 concussivo) e cega alvos em 6m por 1 turno."}}
+  },
+  {
+    "id": "bh-rn-horror",
+    "system_id": "bloodhound",
+    "category": "runa",
+    "name": "Runa do Horror",
+    "summary": "Ativo · Fragmentada · Neófito · 5 PA / 3 SC · 3d6 Psíquico",
+    "data": {"power": {"name": "Runa do Horror", "category": "Runa", "active": true, "rank": 1, "cost": 3, "action": "5 PA", "range": "Alvo", "duration": "10 min", "extras": "Fragmentada · Neófito", "flaws": "Custo 3 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "damage_formula": "3d6", "description": "Causa 3d6 Psíquico + Vontade ou insanidade temporária por 10 min (1 carga)."}}
+  },
+  {
+    "id": "bh-rn-mira",
+    "system_id": "bloodhound",
+    "category": "runa",
+    "name": "Runa da Mira",
+    "summary": "Ativa · Fragmentada · Neófito · 6 PA / 4 SC · Acerto automático crítico",
+    "data": {"power": {"name": "Runa da Mira", "category": "Runa", "active": true, "rank": 1, "cost": 4, "action": "6 PA", "range": "Visível", "duration": "Instantâneo", "extras": "Fragmentada · Neófito", "flaws": "Custo 4 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Objeto arremessado acerta alvo visível sem teste; dano sempre crítico."}}
+  },
+  {
+    "id": "bh-rn-absorcao",
+    "system_id": "bloodhound",
+    "category": "runa",
+    "name": "Runa da Absorção",
+    "summary": "Ativa · Fragmentada · Inicial · 10 PA / 8 SC · Absorve 100% de 1 dano",
+    "data": {"power": {"name": "Runa da Absorção", "category": "Runa", "active": true, "rank": 1, "cost": 8, "action": "10 PA", "range": "Pessoal", "duration": "Instantâneo", "extras": "Fragmentada · Inicial", "flaws": "Custo 8 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Objeto imbuído absorve 100% do dano uma única vez e se desfaz."}}
+  },
+  {
+    "id": "bh-rn-ventania",
+    "system_id": "bloodhound",
+    "category": "runa",
+    "name": "Runa da Ventania",
+    "summary": "Latente · Fragmentada · Medial · 7 PA / 9 SC · 1d3 concussivo/turno (5m)",
+    "data": {"power": {"name": "Runa da Ventania", "category": "Runa", "active": true, "rank": 1, "cost": 9, "action": "7 PA", "range": "5m raio", "duration": "10 min", "extras": "Fragmentada · Medial", "flaws": "Custo 9 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "damage_formula": "1d3", "description": "Redemoinho arrasta criaturas e objetos leves causando 1d3 concussivo por turno."}}
+  },
+  {
+    "id": "bh-rn-ferrugem",
+    "system_id": "bloodhound",
+    "category": "runa",
+    "name": "Runa da Ferrugem",
+    "summary": "Ativo · Menor · Inicial · 5 PA / 3 SC · Apodrece plantas e enferruja metais",
+    "data": {"power": {"name": "Runa da Ferrugem", "category": "Runa", "active": true, "rank": 1, "cost": 3, "action": "5 PA", "range": "5m raio", "duration": "15 min", "extras": "Menor · Inicial", "flaws": "Custo 3 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Raio de 5m: destrói plantas e enferruja metais."}}
+  },
+  {
+    "id": "bh-rn-visao",
+    "system_id": "bloodhound",
+    "category": "runa",
+    "name": "Runa da Visão",
+    "summary": "Ativo · Menor · Medial · 3 PA / 5 SC · Cega, ilumina ou cria escuridão (10m)",
+    "data": {"power": {"name": "Runa da Visão", "category": "Runa", "active": true, "rank": 1, "cost": 5, "action": "3 PA", "range": "10m", "duration": "5 min", "extras": "Menor · Medial", "flaws": "Custo 5 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Provoca cegueira total, ilumina ou cria escuridão completa em até 10m."}}
+  },
+  {
+    "id": "bh-rn-armamento",
+    "system_id": "bloodhound",
+    "category": "runa",
+    "name": "Runa do Armamento",
+    "summary": "Latente · Menor · Medial · 5 PA / 10 SC · Crítico 10 nos próximos 4 ataques",
+    "data": {"power": {"name": "Runa do Armamento", "category": "Runa", "active": true, "rank": 1, "cost": 10, "action": "5 PA", "range": "Toque", "duration": "4 ataques", "extras": "Menor · Medial", "flaws": "Custo 10 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Aumenta margem de crítico para 10 nos próximos 4 ataques corpo a corpo."}}
+  },
+  {
+    "id": "bh-rn-feral",
+    "system_id": "bloodhound",
+    "category": "runa",
+    "name": "Runa Feral",
+    "summary": "Latente · Menor · Exaltado · 10 PA / 10 SC · Regressão feral em 10m",
+    "data": {"power": {"name": "Runa Feral", "category": "Runa", "active": true, "rank": 1, "cost": 10, "action": "10 PA", "range": "10m raio", "duration": "Indeterminado", "extras": "Menor · Exaltado", "flaws": "Custo 10 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Faz Vertebrati em 10m regredirem ao instinto feral agressivo."}}
+  },
+  {
+    "id": "bh-rn-selamento",
+    "system_id": "bloodhound",
+    "category": "runa",
+    "name": "Runa do Selamento",
+    "summary": "Latente · Menor · Abismal · 13 PA / 15 SC · Tranca ou barreira 4m",
+    "data": {"power": {"name": "Runa do Selamento", "category": "Runa", "active": true, "rank": 1, "cost": 15, "action": "13 PA", "range": "4m raio", "duration": "Indeterminado", "extras": "Menor · Abismal", "flaws": "Custo 15 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Tranca misticamente aberturas ou cria barreira de 4m (teste de Sanidade)."}}
+  },
+  {
+    "id": "bh-rn-praga",
+    "system_id": "bloodhound",
+    "category": "runa",
+    "name": "Runa da Praga",
+    "summary": "Latente · Menor · Abismal · 10 PA / 17 SC · Enxame devorador em 15m",
+    "data": {"power": {"name": "Runa da Praga", "category": "Runa", "active": true, "rank": 1, "cost": 17, "action": "10 PA", "range": "15m raio", "duration": "Indeterminado", "extras": "Menor · Abismal", "flaws": "Custo 17 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Enxame de insetos consome toda matéria orgânica em 15m."}}
+  },
+  {
+    "id": "bh-kt-alquimia",
+    "system_id": "bloodhound",
+    "category": "kit",
+    "name": "Kit de Alquimia",
+    "summary": "4 esp. · 5 usos · 20 Td · Ciência* ou Medicina*",
+    "data": {"power": {"name": "Kit de Alquimia", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 20, "action": "Descanso", "range": "-", "duration": "5 usos", "extras": "Ciência* / Medicina*", "flaws": "4 espaços", "formula": "", "description": "Preparo de poções, antídotos e compostos alquímicos."}}
+  },
+  {
+    "id": "bh-kt-armoraria",
+    "system_id": "bloodhound",
+    "category": "kit",
+    "name": "Kit de Armoraria",
+    "summary": "4 esp. · 5 usos · 10 Td · Fortitude ou Instinto",
+    "data": {"power": {"name": "Kit de Armoraria", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 10, "action": "Descanso", "range": "-", "duration": "5 usos", "extras": "Fortitude / Instinto", "flaws": "4 espaços", "formula": "", "description": "Forja e ajuste de armaduras e armas."}}
+  },
+  {
+    "id": "bh-kt-documentacao",
+    "system_id": "bloodhound",
+    "category": "kit",
+    "name": "Kit de Documentação",
+    "summary": "2 esp. · 20 usos · 3 Td · História/Ciência*/Diplomacia/Investigação/Religião",
+    "data": {"power": {"name": "Kit de Documentação", "category": "Kit / Consumível", "active": true, "rank": 20, "cost": 3, "action": "-", "range": "-", "duration": "20 usos", "extras": "Reabastecível", "flaws": "2 espaços", "formula": "", "description": "Pergaminhos, tinta e ferramentas de registro."}}
+  },
+  {
+    "id": "bh-kt-entalhe",
+    "system_id": "bloodhound",
+    "category": "kit",
+    "name": "Kit de Entalhe",
+    "summary": "2 esp. · 5 usos · 10 Td · Vontade, Instinto ou Runomância*",
+    "data": {"power": {"name": "Kit de Entalhe", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 10, "action": "Descanso", "range": "-", "duration": "5 usos", "extras": "Vontade / Instinto / Runomância*", "flaws": "2 espaços", "formula": "", "description": "Ferramentas para entalhar madeira, ossos e inscrições."}}
+  },
+  {
+    "id": "bh-kt-municoes",
+    "system_id": "bloodhound",
+    "category": "kit",
+    "name": "Kit de Fabricação de Munições",
+    "summary": "4 esp. · 5 usos · 15 Td · Prestidigitação*/Runomância*/Fortitude/Tenacidade",
+    "data": {"power": {"name": "Kit de Fabricação de Munições", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 15, "action": "Descanso", "range": "-", "duration": "5 usos", "extras": "Repõe munições", "flaws": "4 espaços", "formula": "", "description": "Fabrica e repõe caixas de munição em descanso longo."}}
+  },
+  {
+    "id": "bh-kt-marcacao",
+    "system_id": "bloodhound",
+    "category": "kit",
+    "name": "Ferramenta de Marcação",
+    "summary": "3 esp. · Ilimitado (gasta SC) · 10 Td · Vontade/Instinto/Runomância*",
+    "data": {"power": {"name": "Ferramenta de Marcação", "category": "Kit / Consumível", "active": true, "rank": 1, "cost": 10, "action": "-", "range": "-", "duration": "Ilimitado", "extras": "Consome SC", "flaws": "3 espaços", "formula": "", "description": "Instrumento de gravação rúnica e marcação."}}
+  },
+  {
+    "id": "bh-kt-medico-basico",
+    "system_id": "bloodhound",
+    "category": "kit",
+    "name": "Kit Médico Básico",
+    "summary": "3 esp. · 5 usos · 5 Td · Medicina* ou Ciência*",
+    "data": {"power": {"name": "Kit Médico Básico", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 5, "action": "Combate/Descanso", "range": "Toque", "duration": "5 usos", "extras": "Medicina* / Ciência*", "flaws": "3 espaços", "formula": "", "description": "Único kit utilizável em combate sem descanso."}}
+  },
+  {
+    "id": "bh-kt-medico-avancado",
+    "system_id": "bloodhound",
+    "category": "kit",
+    "name": "Kit Médico Avançado",
+    "summary": "5 esp. · 3 usos · 20 Td · Medicina*",
+    "data": {"power": {"name": "Kit Médico Avançado", "category": "Kit / Consumível", "active": true, "rank": 3, "cost": 20, "action": "Descanso", "range": "Toque", "duration": "3 usos", "extras": "Medicina*", "flaws": "5 espaços", "formula": "", "description": "Cirurgia, doenças e tratamentos complexos."}}
+  },
+  {
+    "id": "bh-kt-reparo",
+    "system_id": "bloodhound",
+    "category": "kit",
+    "name": "Kit de Reparo e Manutenção",
+    "summary": "3 esp. · 5 usos · 10 Td · Tenacidade, Prestidigitação* ou Fortitude",
+    "data": {"power": {"name": "Kit de Reparo e Manutenção", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 10, "action": "Descanso", "range": "-", "duration": "5 usos", "extras": "Restaura integridade", "flaws": "3 espaços", "formula": "", "description": "Manutenção e reparo de armas e equipamentos."}}
+  },
+  {
+    "id": "bh-kt-costura",
+    "system_id": "bloodhound",
+    "category": "kit",
+    "name": "Kit de Costura",
+    "summary": "2 esp. · 10 usos · Medicina* ou Prestidigitação*",
+    "data": {"power": {"name": "Kit de Costura", "category": "Kit / Consumível", "active": true, "rank": 10, "cost": 0, "action": "Descanso", "range": "-", "duration": "10 usos", "extras": "Medicina* / Prestidigitação*", "flaws": "2 espaços", "formula": "", "description": "Reparo de couros, roupas e suturas."}}
+  },
+  {
+    "id": "bh-it-atadura",
+    "system_id": "bloodhound",
+    "category": "item",
+    "name": "Atadura",
+    "summary": "Reativo (0 PA) · Cura Sangramento Leve (1x) / Hemorragia (2x) · 5 usos · 1 esp.",
+    "data": {"power": {"name": "Atadura", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 0, "action": "0 PA", "range": "Toque", "duration": "5 usos", "extras": "Estanca sangramento", "flaws": "1 espaço", "formula": "", "description": "1x cura Sangramento Leve; 2x cura Hemorragia grave."}}
+  },
+  {
+    "id": "bh-it-pomada",
+    "system_id": "bloodhound",
+    "category": "item",
+    "name": "Pomada Revigorante",
+    "summary": "Reativo (0 PA) · Cura 1d2 PV · 2 usos · 1 esp.",
+    "data": {"power": {"name": "Pomada Revigorante", "category": "Kit / Consumível", "active": true, "rank": 2, "cost": 0, "action": "0 PA", "range": "Toque", "duration": "2 usos", "extras": "Cura 1d2 PV", "flaws": "1 espaço", "formula": "", "damage_formula": "1d2", "description": "Cura 1d2 PV por uso."}}
+  },
+  {
+    "id": "bh-it-molotov",
+    "system_id": "bloodhound",
+    "category": "item",
+    "name": "Coquetel Molotov",
+    "summary": "Misto · Área 3m · 2d2 dano/rodada + Incendiado · 15 Td · 2 esp.",
+    "data": {"power": {"name": "Coquetel Molotov", "category": "Kit / Consumível", "active": true, "rank": 1, "cost": 15, "action": "5 PA", "range": "Arremesso", "duration": "3m fogo", "extras": "Incendiado", "flaws": "2 espaços", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d2", "description": "Área de 3m de fogo: 2d2 dano/rodada e aplica Incendiado."}}
+  },
+  {
+    "id": "bh-it-explosivo",
+    "system_id": "bloodhound",
+    "category": "item",
+    "name": "Explosivo Caseiro",
+    "summary": "Misto · Área 3m · 2d6 Perfurante + chance de sangramento · 15 Td · 2 esp.",
+    "data": {"power": {"name": "Explosivo Caseiro", "category": "Kit / Consumível", "active": true, "rank": 1, "cost": 15, "action": "5 PA", "range": "Arremesso", "duration": "3m explosão", "extras": "Perfurante", "flaws": "2 espaços", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d6", "description": "Explosão de 3m: alvos sofrem 2d6 perfurante e 1d2 chance de sangramento."}}
+  },
+  {
+    "id": "bh-it-mochila-p",
+    "system_id": "bloodhound",
+    "category": "item",
+    "name": "Mochila P",
+    "summary": "Fornece +9 espaços no inventário · 20 Td",
+    "data": {"power": {"name": "Mochila P", "category": "Kit / Consumível", "active": true, "rank": 1, "cost": 20, "action": "-", "range": "-", "duration": "Ilimitado", "extras": "+9 espaços", "flaws": "-", "formula": "", "description": "Fornece 9 espaços para o inventário."}}
   },
   {
     "id": "bh-npc-cao-esfolado",
@@ -333,11 +814,7 @@
         "system_id": "bloodhound_adv",
         "role": "npc",
         "data": {
-          "attributes": {
-            "FOR": 2, "AGI": 2, "VIG": 2, "INT": 0, "SAN": 1,
-            "AA": 1, "MP": 10, "TR": 9, "Nível": 1, "EXP": 2,
-            "Combate": 1, "Furtividade": 1, "Percepção": 2
-          },
+          "attributes": {"FOR": 2, "AGI": 2, "VIG": 2, "INT": 0, "SAN": 1, "AA": 1, "MP": 10, "TR": 9, "Nível": 1, "EXP": 2, "Combate": 1, "Furtividade": 1, "Percepção": 2},
           "resources": {"hp": 8, "hp_max": 8, "sc": 6, "sc_max": 6, "pa": 11, "pa_max": 11},
           "toggles": {"Flagelo": true},
           "fields": {
@@ -345,15 +822,7 @@
             "fraquezas_tekar": "Sensível a fogo e armas rúnicas.",
             "notas_taticas": "Investe gastando PA de movimento e tenta 2 mordidas (5 PA cada)."
           },
-          "powers": [
-            {
-              "id": "bh-a1", "name": "Mordida Esfolada", "category": "Ataque", "active": true,
-              "rank": 1, "cost": 0, "action": "5 PA", "range": "1m", "duration": "Crítico 12",
-              "extras": "Perfurante", "flaws": "",
-              "formula": "bh+{Combate}+{mod:FOR}", "damage_formula": "1d4+1",
-              "description": "Mordida feroz do Flagelo."
-            }
-          ],
+          "powers": [{"id": "bh-a1", "name": "Mordida Esfolada", "category": "Ataque", "active": true, "rank": 1, "cost": 0, "action": "5 PA", "range": "1m", "duration": "Crítico 12", "extras": "Perfurante", "flaws": "", "formula": "bh+{Combate}+{mod:FOR}", "damage_formula": "1d4+1", "description": "Mordida feroz do Flagelo."}],
           "notes": "PV 8 · MP 10 · AA 1."
         }
       }
