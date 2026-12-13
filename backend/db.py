@@ -89,10 +89,12 @@ def _sync_compendiums(conn: sqlite3.Connection) -> None:
     comp_dir = Path(__file__).parent / "compendiums"
     if not comp_dir.exists():
         return
+    builtin_ids: list[str] = []
     with conn:
         for path in sorted(comp_dir.glob("*.json")):
             items = json.loads(path.read_text(encoding="utf-8"))
             for item in items:
+                builtin_ids.append(item["id"])
                 conn.execute(
                     "INSERT INTO compendium_items (id, system_id, category, name, summary, data_json, source) "
                     "VALUES (?, ?, ?, ?, ?, ?, 'builtin') "
@@ -109,6 +111,12 @@ def _sync_compendiums(conn: sqlite3.Connection) -> None:
                         json.dumps(item.get("data", {})),
                     ),
                 )
+        if builtin_ids:
+            placeholders = ",".join("?" for _ in builtin_ids)
+            conn.execute(
+                f"DELETE FROM compendium_items WHERE source = 'builtin' AND id NOT IN ({placeholders})",
+                builtin_ids,
+            )
 
 
 def _bloodhound_schemas() -> tuple[dict[str, Any], dict[str, Any]]:

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IconDice, IconLock, IconUnlock } from "./Icons";
 import { Entity, PowerItem, StatGroup, SystemTab, VttSystem } from "./types";
 
@@ -22,6 +22,9 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
     vis: "public" | "gm";
   } | null>(null);
   const [locked, setLocked] = useState(true);
+  useEffect(() => {
+    if (locked) setDraft(structuredClone(entity));
+  }, [entity, locked]);
   const [minimized, setMinimized] = useState(false);
   const [powerFilter, setPowerFilter] = useState<string>("Todos");
   const [newPowerName, setNewPowerName] = useState("");

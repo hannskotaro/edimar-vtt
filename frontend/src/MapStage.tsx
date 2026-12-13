@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconEyeOff, IconPause } from "./Icons";
 import { Entity, Scene, SceneToken } from "./types";
 
@@ -31,6 +31,26 @@ export function MapStage({
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
   const panStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const camRef = useRef({ zoom: 1, pan: { x: 0, y: 0 } });
+  camRef.current = { zoom, pan };
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      const { zoom: curZ, pan: curP } = camRef.current;
+      const nextZ = Math.min(2.5, Math.max(0.5, Number((curZ + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2))));
+      const scale = nextZ / curZ;
+      setPan({ x: cx - (cx - curP.x) * scale, y: cy - (cy - curP.y) * scale });
+      setZoom(nextZ);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   if (!scene) {
     return <div className="stage" style={{ padding: 24 }}>Nenhuma cena ativa.</div>;
@@ -59,17 +79,6 @@ export function MapStage({
       ref={stageRef}
       className="stage"
       style={{ cursor: isPanning ? "grabbing" : "grab" }}
-      onWheel={(e) => {
-        e.preventDefault();
-        const rect = stageRef.current?.getBoundingClientRect();
-        if (!rect) return;
-        const cx = e.clientX - rect.left;
-        const cy = e.clientY - rect.top;
-        const nextZoom = Math.min(2.5, Math.max(0.5, Number((zoom + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2))));
-        const scale = nextZoom / zoom;
-        setPan((p) => ({ x: cx - (cx - p.x) * scale, y: cy - (cy - p.y) * scale }));
-        setZoom(nextZoom);
-      }}
       onPointerDown={(e) => {
         if (e.button !== 0 && e.button !== 1) return;
         panStartRef.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };

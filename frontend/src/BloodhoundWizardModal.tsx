@@ -418,6 +418,11 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                   );
                 })}
               </div>
+              {ALL_SKILLS.some((sk) => sk.endsWith("*") && (totalSkillPts[sk] ?? 0) > 0 && (totalSkillPts[sk] ?? 0) < 4) && (
+                <div style={{ marginTop: 6, fontSize: 11.5, color: "#f59e0b" }}>
+                  Atenção: perícias marcadas com <strong>*</strong> exigem no mínimo <strong>4 pontos</strong> investidos para poderem ser usadas.
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -473,6 +478,11 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
               <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
                 {name.trim() || "Sem nome"} · {species?.name} · {cls?.name} (Nv. 1)
               </div>
+              {ALL_SKILLS.some((sk) => sk.endsWith("*") && (totalSkillPts[sk] ?? 0) > 0 && (totalSkillPts[sk] ?? 0) < 4) && (
+                <div style={{ marginTop: 6, fontSize: 11.5, color: "#f59e0b" }}>
+                  Atenção: perícias marcadas com <strong>*</strong> exigem no mínimo <strong>4 pontos</strong> investidos para poderem ser usadas.
+                </div>
+              )}
             </div>
           </div>
         )}

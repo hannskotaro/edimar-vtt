@@ -56,6 +56,7 @@ export default function App() {
   const [compSearch, setCompSearch] = useState("");
   const [compCat, setCompCat] = useState("Todos");
   const [compTargetId, setCompTargetId] = useState("");
+  const [compNotice, setCompNotice] = useState<string | null>(null);
   const [showNewHb, setShowNewHb] = useState(false);
   const [hbName, setHbName] = useState("");
   const [hbCat, setHbCat] = useState("arma");
@@ -760,7 +761,15 @@ export default function App() {
                 data: { ...targetEnt.data, powers: nextPowers },
               });
               setOpenEntityId(targetEnt.id);
+              setCompNotice(`"${item.name}" adicionado em ${targetEnt.name}.`);
+              window.setTimeout(() => setCompNotice(null), 2500);
             };
+            const nameCounts = visibleEntities.reduce<Record<string, number>>((acc, e) => {
+              acc[e.name] = (acc[e.name] ?? 0) + 1;
+              return acc;
+            }, {});
+            const labelForEntity = (e: Entity) =>
+              (nameCounts[e.name] ?? 0) > 1 ? `${e.name} (#${e.id.slice(-4)})` : e.name;
 
             return (
               <div className="tab-body">
@@ -789,9 +798,12 @@ export default function App() {
                       title="Ficha alvo para '+ Ficha'"
                     >
                       {visibleEntities.map((e) => (
-                        <option key={e.id} value={e.id}>Aplicar em: {e.name}</option>
+                        <option key={e.id} value={e.id}>Aplicar em: {labelForEntity(e)}</option>
                       ))}
                     </select>
+                  )}
+                  {compNotice && (
+                    <div style={{ fontSize: 11.5, color: "var(--accent)" }}>{compNotice}</div>
                   )}
                 </div>
 
