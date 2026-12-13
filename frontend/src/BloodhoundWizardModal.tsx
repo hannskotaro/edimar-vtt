@@ -18,6 +18,46 @@ const ALL_SKILLS = [
 
 const modOf = (v: number) => (v <= 0 ? -1 : Math.floor(v / 2));
 
+const SIMPLE_RANGED = new Set(["Estilingue", "Machadinha", "Arco Curto", "Besta de Mão"]);
+const CLASS_EQUIP: Record<
+  string,
+  { wealthDice: number; armorTypes: string[]; allowWeapon: (w: CompendiumItem) => boolean; label: string }
+> = {
+  "bh-cl-academico": {
+    wealthDice: 4,
+    armorTypes: ["leve"],
+    allowWeapon: (w) =>
+      w.summary.startsWith("Simples") || w.summary.startsWith("Duplo") || SIMPLE_RANGED.has(w.name),
+    label: "Armaduras Leves · Armas Corpo a Corpo Simples/Duplas ou Distância Simples",
+  },
+  "bh-cl-inventor": {
+    wealthDice: 6,
+    armorTypes: ["leve", "media"],
+    allowWeapon: (w) => !w.summary.startsWith("Pesado"),
+    label: "Armaduras Leves/Médias · Armas Simples/Duplas ou à Distância",
+  },
+  "bh-cl-cacador": {
+    wealthDice: 3,
+    armorTypes: ["leve"],
+    allowWeapon: (w) =>
+      w.summary.startsWith("Simples") ||
+      w.summary.startsWith("Distância") ||
+      w.summary.startsWith("Arremesso") ||
+      w.summary.startsWith("Fogo"),
+    label: "Armaduras Leves · Corpo a Corpo Simples e todas à Distância",
+  },
+  "bh-cl-guardiao": {
+    wealthDice: 4,
+    armorTypes: ["leve", "media", "pesada", "escudo"],
+    allowWeapon: (w) =>
+      w.summary.startsWith("Simples") ||
+      w.summary.startsWith("Duplo") ||
+      w.summary.startsWith("Pesado") ||
+      SIMPLE_RANGED.has(w.name),
+    label: "Todas as Armaduras e Escudos · Todas Corpo a Corpo e Distância Simples",
+  },
+};
+
 export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) {
   const speciesList = useMemo(
     () => compendium.filter((c) => c.system_id === "bloodhound" && c.category === "especie"),
@@ -50,13 +90,51 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
   const [clSkills, setClSkills] = useState<string[]>([]);
   const [freeSkills, setFreeSkills] = useState<Record<string, number>>({});
   const [kitName, setKitName] = useState("");
-  const [weaponId, setWeaponId] = useState(weaponList[0]?.id ?? "");
+  const [weaponId, setWeaponId] = useState("");
   const [armorId, setArmorId] = useState("");
+  const [showAllEquip, setShowAllEquip] = useState(false);
+  const [wealthTd, setWealthTd] = useState<number>(140);
   const [saving, setSaving] = useState(false);
 
   const species = speciesList.find((s) => s.id === speciesId) ?? speciesList[0];
   const cls = classList.find((c) => c.id === classId) ?? classList[0];
+  const classRule = CLASS_EQUIP[cls?.id ?? ""] ?? CLASS_EQUIP["bh-cl-cacador"];
   const spBonus: Record<string, number> = species?.data?.attr_bonus ?? {};
+
+  const filteredWeapons = useMemo(
+    () => (showAllEquip ? weaponList : weaponList.filter(classRule.allowWeapon)),
+    [weaponList, showAllEquip, classRule]
+  );
+  const filteredArmors = useMemo(
+    () => (showAllEquip ? armorList : armorList.filter((a) => classRule.armorTypes.includes(a.data?.mp_type ?? "leve"))),
+    [armorList, showAllEquip, classRule]
+  );
+
+  const handleZeroAttrChange = (nextZero: string) => {
+    setZeroAttr(nextZero);
+    setBaseAttrs((prev) => {
+      const next = { ...prev };
+      for (const k of ATTRS) {
+        if (k === nextZero) next[k] = 0;
+        else if ((next[k] ?? 0) < 1) next[k] = 1;
+      }
+      const limit = nextZero ? 7 : 6;
+      let sum = ATTRS.reduce((acc, k) => acc + (k === nextZero ? 0 : next[k]), 0);
+      while (sum > limit) {
+        const hi = ATTRS.find((k) => k !== nextZero && next[k] > 1);
+        if (!hi) break;
+        next[hi] -= 1;
+        sum -= 1;
+      }
+      return next;
+    });
+  };
+
+  const rollWealth = (diceCount: number) => {
+    let sum = 0;
+    for (let i = 0; i < diceCount; i++) sum += 1 + Math.floor(Math.random() * 6);
+    setWealthTd(sum * 10);
+  };
 
   const maxAttrPts = zeroAttr ? 7 : 6;
   const usedAttrPts = ATTRS.reduce((acc, k) => acc + (zeroAttr === k ? 0 : (baseAttrs[k] ?? 0)), 0);
@@ -80,6 +158,8 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
 
   const armorItem = armorList.find((a) => a.id === armorId);
   const weaponItem = weaponList.find((w) => w.id === weaponId);
+  const equipCostTd = (weaponItem?.data?.power?.cost ?? 0) + (armorItem?.data?.power?.cost ?? 0);
+  const remainingTd = wealthTd - equipCostTd;
 
   const rnAttr: string = species?.data?.rn_attr ?? "FOR";
   const rnVal = finalAttrs[rnAttr] ?? 0;
@@ -170,7 +250,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
           dv_info: species?.data?.dv_label ?? "",
           armadura_mp_rule: armorItem ? `${armorItem.name} (+${armorItem.data?.aa_bonus ?? 0} AA)` : "Sem armadura",
           carga_mochila: `0 / ${finalAttrs.FOR + finalAttrs.VIG} espaços (FOR + VIG)`,
-          cunhagem: "0 Td · 0 Tp · 0 Tc · 0 Tk",
+          cunhagem: `${Math.max(0, remainingTd)} Td · 0 Tp · 0 Tc · 0 Tk`,
           tracos_habilidades: `${species?.data?.trait ?? ""}\n${cls?.data?.ability ?? ""}`.trim(),
           cicatrizes_anotacoes: "",
         },
@@ -203,6 +283,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
             <button
               key={n}
               className={`sheet-tab-btn ${step === n ? "active" : ""}`}
+              disabled={Number(n) > 1 && !name.trim()}
               onClick={() => setStep(Number(n))}
             >
               {label}
@@ -254,23 +335,31 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                 <strong>Traço Nv. 1:</strong> {species.data?.trait} · <strong>Idiomas:</strong> {species.data?.idiomas}
               </div>
             )}
+            <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+              Siglas: <strong>DV</strong> = Dado de Vida · <strong>RN</strong> = Resistência Natural (soma na Armadura Ativa).
+            </div>
+            {!name.trim() && (
+              <div style={{ fontSize: 11.5, color: "#f59e0b" }}>
+                Preencha o <strong>Nome do Personagem</strong> para avançar.
+              </div>
+            )}
           </div>
         )}
 
         {step === 2 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div className="row-between" style={{ fontSize: 12 }}>
+            <div className="row-between" style={{ fontSize: 12, flexWrap: "wrap", gap: 6 }}>
               <span>
                 Pontos distribuídos:{" "}
                 <strong style={{ color: usedAttrPts === maxAttrPts ? "var(--accent)" : "#f59e0b" }}>
                   {usedAttrPts} / {maxAttrPts}
                 </strong>{" "}
-                (máx. 3 por atributo antes da espécie)
+                (mín. 1, máx. 3 antes da espécie)
               </span>
               <select
                 value={zeroAttr}
-                onChange={(e) => setZeroAttr(e.target.value)}
-                title="Zerar 1 atributo dá +1 ponto extra, mas rola 1d6 nele"
+                onChange={(e) => handleZeroAttrChange(e.target.value)}
+                title="Zerar 1 atributo dá +1 ponto extra, mas rolagens ligadas a ele usam 1d6"
               >
                 <option value="">Sem atributo zerado (6 pts)</option>
                 {ATTRS.map((k) => (
@@ -278,10 +367,15 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                 ))}
               </select>
             </div>
+            <div className="card" style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+              <strong>Regra:</strong> cada atributo começa no mínimo em <strong>1</strong> (máx. <strong>3</strong>).
+              Ao escolher <strong>Zerar</strong> um atributo, ele fica em Base <strong>0</strong> (<code>Mod -1</code>)
+              e libera <strong>+1 ponto extra</strong> (7 pts), porém todas as rolagens desse atributo perdem 1 dado (<strong>1d6</strong> em vez de 2d6).
+            </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {ATTRS.map((k) => {
                 const isZero = zeroAttr === k;
-                const base = isZero ? 0 : (baseAttrs[k] ?? 0);
+                const base = isZero ? 0 : (baseAttrs[k] ?? 1);
                 const bonus = spBonus[k] ?? 0;
                 const tot = finalAttrs[k];
                 return (
@@ -292,12 +386,13 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                         Base {base} {bonus ? `+ ${bonus} (${species?.name})` : ""} ={" "}
                         <strong style={{ color: "var(--accent)" }}>{tot}</strong> (Mod{" "}
                         {modOf(tot) >= 0 ? `+${modOf(tot)}` : modOf(tot)})
+                        {isZero && <span style={{ color: "#f59e0b", marginLeft: 6 }}>· Zerado (1d6)</span>}
                       </span>
                     </div>
                     <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
                       <button
-                        disabled={isZero || base <= 0}
-                        onClick={() => setBaseAttrs((a) => ({ ...a, [k]: Math.max(0, base - 1) }))}
+                        disabled={isZero || base <= 1}
+                        onClick={() => setBaseAttrs((a) => ({ ...a, [k]: Math.max(1, base - 1) }))}
                       >
                         -
                       </button>
@@ -318,7 +413,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
 
         {step === 3 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div className="grid-2">
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               {classList.map((c) => (
                 <button
                   key={c.id}
@@ -328,6 +423,10 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                     setClassId(c.id);
                     setClSkills([]);
                     setKitName(c.data?.kits?.[0] ?? "");
+                    setWeaponId("");
+                    setArmorId("");
+                    const rule = CLASS_EQUIP[c.id];
+                    if (rule) setWealthTd(Math.round(rule.wealthDice * 3.5) * 10);
                   }}
                 >
                   <strong>{c.name}</strong>
@@ -336,8 +435,13 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
               ))}
             </div>
 
-            <div className="row-between" style={{ fontSize: 12 }}>
-              <span>Base de Sanidade Total (ST):</span>
+            <div className="row-between" style={{ fontSize: 12, flexWrap: "wrap", gap: 6 }}>
+              <div>
+                <span>Base de Sanidade Total (<strong>ST</strong>):</span>
+                <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                  Fórmula: <code>1 + (SAN + VIG ou INT) × 3</code>
+                </div>
+              </div>
               <div style={{ display: "flex", gap: 6 }}>
                 {(["VIG", "INT"] as const).map((b) => (
                   <button
@@ -351,9 +455,9 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
               </div>
             </div>
 
-            <div className="grid-2">
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               <div className="card">
-                <div className="section-label">Perícias da Espécie ({spSkills.length}/3 · +2 pts)</div>
+                <div className="section-label">Perícias da Espécie ({spSkills.length}/3 · Diário · +2 pts)</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                   {(species?.data?.skills ?? []).map((sk: string) => (
                     <button
@@ -388,14 +492,14 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                   Pontos Livres de Perícia: {freeSkillPtsUsed} / 22 (* exige mín. 4 pts)
                 </span>
               </div>
-              <div className="grid-3" style={{ maxHeight: 170, overflowY: "auto" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, maxHeight: 250, overflowY: "auto" }}>
                 {ALL_SKILLS.map((sk) => {
                   const tot = totalSkillPts[sk] ?? 0;
                   const starWarn = sk.endsWith("*") && tot > 0 && tot < 4;
                   return (
-                    <div key={sk} className="card row-between" style={{ padding: "4px 6px", fontSize: 11.5 }}>
+                    <div key={sk} className="card row-between" style={{ padding: "4px 8px", fontSize: 12 }}>
                       <span style={{ color: starWarn ? "#f59e0b" : undefined }}>{sk}</span>
-                      <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
+                      <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
                         <button
                           style={{ padding: "1px 6px" }}
                           disabled={(freeSkills[sk] ?? 0) <= 0}
@@ -405,7 +509,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                         >
                           -
                         </button>
-                        <span style={{ width: 16, textAlign: "center", fontFamily: "var(--mono)" }}>{tot}</span>
+                        <span style={{ width: 18, textAlign: "center", fontFamily: "var(--mono)" }}>{tot}</span>
                         <button
                           style={{ padding: "1px 6px" }}
                           disabled={freeSkillPtsUsed >= 22}
@@ -429,31 +533,83 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
 
         {step === 4 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div className="grid-2">
+            <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div className="row-between" style={{ flexWrap: "wrap", gap: 6 }}>
+                <div style={{ fontSize: 12 }}>
+                  <strong>Riqueza Inicial ({cls?.name}):</strong> {classRule.wealthDice}d6 × 10 Td
+                </div>
+                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                  <input
+                    type="number"
+                    style={{ width: 76, padding: "4px 6px" }}
+                    value={wealthTd}
+                    onChange={(e) => setWealthTd(Math.max(0, Number(e.target.value) || 0))}
+                  />
+                  <span style={{ fontSize: 12 }}>Td</span>
+                  <button type="button" onClick={() => rollWealth(classRule.wealthDice)}>
+                    Rolar {classRule.wealthDice}d6×10
+                  </button>
+                </div>
+              </div>
+              <div className="row-between" style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+                <span>Proficiência: {classRule.label}</span>
+                <span style={{ color: remainingTd < 0 ? "#f87171" : "var(--accent)", fontFamily: "var(--mono)" }}>
+                  Gasto: {equipCostTd} Td · Saldo: {remainingTd} Td
+                </span>
+              </div>
+              {remainingTd < 0 && (
+                <div style={{ fontSize: 11.5, color: "#f87171" }}>
+                  Equipamento excede a riqueza inicial em {Math.abs(remainingTd)} Td (você ainda pode ajustar ou negociar com o Mestre).
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               <div>
                 <div className="section-label">Arma Inicial</div>
-                <select style={{ width: "100%" }} value={weaponId} onChange={(e) => setWeaponId(e.target.value)}>
-                  <option value="">Nenhuma (Desarmado)</option>
-                  {weaponList.map((w) => (
-                    <option key={w.id} value={w.id}>{w.name} — {w.summary}</option>
+                <select
+                  style={{ width: "100%", height: 34 }}
+                  value={weaponId}
+                  onChange={(e) => setWeaponId(e.target.value)}
+                >
+                  <option value="">Nenhuma (Desarmado · 0 Td)</option>
+                  {filteredWeapons.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.name} ({w.data?.power?.cost ?? 0} Td)
+                    </option>
                   ))}
                 </select>
               </div>
               <div>
                 <div className="section-label">Armadura / Escudo</div>
-                <select style={{ width: "100%" }} value={armorId} onChange={(e) => setArmorId(e.target.value)}>
-                  <option value="">Sem armadura</option>
-                  {armorList.map((a) => (
-                    <option key={a.id} value={a.id}>{a.name} — {a.summary}</option>
+                <select
+                  style={{ width: "100%", height: 34 }}
+                  value={armorId}
+                  onChange={(e) => setArmorId(e.target.value)}
+                >
+                  <option value="">Sem armadura (0 Td)</option>
+                  {filteredArmors.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name} (+{a.data?.aa_bonus ?? 0} AA · {a.data?.power?.cost ?? 0} Td)
+                    </option>
                   ))}
                 </select>
               </div>
             </div>
 
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "var(--text-muted)", cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={showAllEquip}
+                onChange={(e) => setShowAllEquip(e.target.checked)}
+              />
+              Mostrar equipamentos fora da proficiência da classe
+            </label>
+
             <div>
               <div className="section-label">Kit Inicial de Classe</div>
               <select
-                style={{ width: "100%" }}
+                style={{ width: "100%", height: 34 }}
                 value={kitName || (cls?.data?.kits?.[0] ?? "")}
                 onChange={(e) => setKitName(e.target.value)}
               >
@@ -466,14 +622,17 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
             <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <div className="section-label">Resumo Calculado da Ficha</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, fontFamily: "var(--mono)", fontSize: 12 }}>
-                <span className="badge">PV: {hpTotal}</span>
-                <span className="badge">SC/ST: {stTotal}</span>
-                <span className="badge">PA: {paTotal}</span>
-                <span className="badge">MP: {mpTotal}</span>
-                <span className="badge">AA: {aaTotal}</span>
-                <span className="badge">TR: {trTotal}</span>
-                <span className="badge">RN ({rnAttr}): {rnVal}</span>
-                <span className="badge">Carga: {finalAttrs.FOR + finalAttrs.VIG}</span>
+                <span className="badge" title="Pontos de Vida">PV: {hpTotal}</span>
+                <span className="badge" title="Sanidade de Contato / Sanidade Total">SC/ST: {stTotal}</span>
+                <span className="badge" title="Pontos de Ação por turno">PA: {paTotal}</span>
+                <span className="badge" title="Manejo de Postura (defesa contra ataques)">MP: {mpTotal}</span>
+                <span className="badge" title="Armadura Ativa (redução de dano físico)">AA: {aaTotal}</span>
+                <span className="badge" title="Teste de Resistência (dificuldade das suas habilidades)">TR: {trTotal}</span>
+                <span className="badge" title="Resistência Natural da Espécie">RN ({rnAttr}): {rnVal}</span>
+                <span className="badge" title="Capacidade de espaços na mochila (FOR + VIG)">Carga: {finalAttrs.FOR + finalAttrs.VIG}</span>
+              </div>
+              <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                PV: Vida · SC/ST: Sanidade · PA: Ações/turno · MP: Defesa · AA: Redução de Dano · TR: Resistência · RN: Res. Natural
               </div>
               <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
                 {name.trim() || "Sem nome"} · {species?.name} · {cls?.name} (Nv. 1)
@@ -493,7 +652,11 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
           </button>
           <div style={{ display: "flex", gap: 8 }}>
             {step < 4 ? (
-              <button className="primary" onClick={() => setStep((s) => Math.min(4, s + 1))}>
+              <button
+                className="primary"
+                disabled={step === 1 && !name.trim()}
+                onClick={() => setStep((s) => Math.min(4, s + 1))}
+              >
                 Próximo →
               </button>
             ) : (

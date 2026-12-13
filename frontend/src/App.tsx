@@ -452,6 +452,17 @@ export default function App() {
           {tab === "chat" && (
             <>
               <div ref={chatBodyRef} className="tab-body">
+                {activeSystem === "bloodhound" && !isGm && visibleEntities.length === 0 && (
+                  <div className="card" style={{ borderColor: "var(--accent)", display: "flex", flexDirection: "column", gap: 6 }}>
+                    <strong style={{ fontSize: 12.5 }}>Bem-vindo a Bloodhound RPG!</strong>
+                    <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                      Ainda não há nenhum sobrevivente criado nesta mesa. Monte sua ficha passo a passo:
+                    </div>
+                    <button className="primary" onClick={() => setShowWizard(true)}>
+                      + Criar Personagem (Wizard)
+                    </button>
+                  </div>
+                )}
                 {state.roll_logs.length === 0 && (
                   <div className="card" style={{ color: "var(--text-muted)", fontSize: 12 }}>
                     Nenhuma mensagem ainda. Converse normalmente ou role dados com{" "}
@@ -563,7 +574,7 @@ export default function App() {
                       setRollText(e.target.value);
                       setRollError(null);
                     }}
-                    placeholder="Mensagem ou /r d6, /r d12, /r d20, /r d100"
+                    placeholder="Mensagem ou /r d6, d20, d100"
                   />
                   <button className="primary" type="submit">
                     <IconDice />
