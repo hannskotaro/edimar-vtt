@@ -64,6 +64,11 @@ assert bh_adv["mode"] == "bloodhound" and len(bh_adv["rolls"]) == 3 and len(bh_a
 bh_zero = roll_expression("bh-1 zero")
 assert bh_zero["mode"] == "bloodhound" and len(bh_zero["rolls"]) == 1
 
+comp_dmg = roll_expression("1d6+1d2")
+assert comp_dmg["mode"] == "standard" and 2 <= comp_dmg["total"] <= 8
+comp_dmg2 = roll_expression("1d6+2+1d6")
+assert comp_dmg2["mode"] == "standard" and 4 <= comp_dmg2["total"] <= 14
+
 # 2. SQLite init & seed check (M&M 3E, Daggerheart, Daggerheart Adv, CoC 7e, Bloodhound, Bloodhound Adv)
 with tempfile.TemporaryDirectory() as tmp:
     db_file = Path(tmp) / "test.db"
@@ -116,6 +121,8 @@ with tempfile.TemporaryDirectory() as tmp:
             st = client.get("/api/state").json()
             assert any(l["result"]["mode"] == "chat" and l["result"]["detail"] == "Teste de mesa" for l in st["roll_logs"])
             assert any(c["id"] == "bh-sp-felideo" for c in st["compendium"])
+            assert any(c["id"] == "bst-eco-branwen" for c in st["compendium"])
+            assert len(st["compendium"]) >= 120
 
             r_hb = client.post(
                 "/api/compendium",

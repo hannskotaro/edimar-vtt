@@ -6,12 +6,22 @@
     "name": "Canídeos",
     "summary": "+1 VIG, +1 FOR · DV 12 · RN Força · Foco de Matilha",
     "data": {
-      "attr_bonus": {"VIG": 1, "FOR": 1},
+      "attr_bonus": {
+        "VIG": 1,
+        "FOR": 1
+      },
       "dv_base": 12,
       "dv_label": "DV 12 (+1d6/nível)",
       "rn_attr": "FOR",
       "idiomas": "Comum, Garuun",
-      "skills": ["Sobrevivência*", "Instinto", "Fortitude", "Postura*", "Intimidação", "Presença"],
+      "skills": [
+        "Sobrevivência*",
+        "Instinto",
+        "Fortitude",
+        "Postura*",
+        "Intimidação",
+        "Presença"
+      ],
       "trait": "Foco de Matilha: 1x/descanso curto, +2 em teste envolvendo proteção ou auxílio a aliado próximo."
     }
   },
@@ -22,12 +32,22 @@
     "name": "Felídeos",
     "summary": "+1 AGI, +1 INT · DV 3 · RN Agilidade · Graciosidade Natural",
     "data": {
-      "attr_bonus": {"AGI": 1, "INT": 1},
+      "attr_bonus": {
+        "AGI": 1,
+        "INT": 1
+      },
       "dv_base": 3,
       "dv_label": "DV 3 (+2d2/nível)",
       "rn_attr": "AGI",
       "idiomas": "Comum, Velkhara",
-      "skills": ["Furtividade", "Diplomacia", "Reflexos", "Intimidação", "Instinto", "Percepção"],
+      "skills": [
+        "Furtividade",
+        "Diplomacia",
+        "Reflexos",
+        "Intimidação",
+        "Instinto",
+        "Percepção"
+      ],
       "trait": "Graciosidade Natural: sem dano de queda até 6m; vantagem em Furtividade descalço/desarmado."
     }
   },
@@ -38,12 +58,22 @@
     "name": "Rodentia",
     "summary": "+1 INT, +1 AGI · DV 6 · RN Intelecto · Passos Elusivos",
     "data": {
-      "attr_bonus": {"INT": 1, "AGI": 1},
+      "attr_bonus": {
+        "INT": 1,
+        "AGI": 1
+      },
       "dv_base": 6,
       "dv_label": "DV 6 (+1d3/nível)",
       "rn_attr": "INT",
       "idiomas": "Comum, Thirrek",
-      "skills": ["Furtividade", "Percepção", "Pontaria", "Sobrevivência*", "Diplomacia", "Medicina*"],
+      "skills": [
+        "Furtividade",
+        "Percepção",
+        "Pontaria",
+        "Sobrevivência*",
+        "Diplomacia",
+        "Medicina*"
+      ],
       "trait": "Passos Elusivos: após sucesso em Agilidade, atravessa espaço de criatura maior."
     }
   },
@@ -54,12 +84,22 @@
     "name": "Aviale",
     "summary": "+1 VIG, +1 AGI · DV 6 · RN Vigor · Nas Alturas I",
     "data": {
-      "attr_bonus": {"VIG": 1, "AGI": 1},
+      "attr_bonus": {
+        "VIG": 1,
+        "AGI": 1
+      },
       "dv_base": 6,
       "dv_label": "DV 6 (+1d3/nível)",
       "rn_attr": "VIG",
       "idiomas": "Comum, Aereth",
-      "skills": ["Runomância*", "Fortitude", "Presença", "Reflexos", "Pontaria", "Religião"],
+      "skills": [
+        "Runomância*",
+        "Fortitude",
+        "Presença",
+        "Reflexos",
+        "Pontaria",
+        "Religião"
+      ],
       "trait": "Nas Alturas I: Ação de Movimento para voar/planar por 2m (ou 9m no Fastplay)."
     }
   },
@@ -70,12 +110,22 @@
     "name": "Reptilia",
     "summary": "+1 AGI, +1 FOR · DV 12 · RN Agilidade · Couraça de Escamas",
     "data": {
-      "attr_bonus": {"AGI": 1, "FOR": 1},
+      "attr_bonus": {
+        "AGI": 1,
+        "FOR": 1
+      },
       "dv_base": 12,
       "dv_label": "DV 12 (+1d6/nível)",
       "rn_attr": "AGI",
       "idiomas": "Comum, Thassil",
-      "skills": ["Postura*", "Sobrevivência*", "Reflexos", "Intimidação", "Instinto", "Percepção"],
+      "skills": [
+        "Postura*",
+        "Sobrevivência*",
+        "Reflexos",
+        "Intimidação",
+        "Instinto",
+        "Percepção"
+      ],
       "trait": "Couraça de Escamas: +2 AA contra dano perfurante e cortante."
     }
   },
@@ -86,12 +136,22 @@
     "name": "Amphibia",
     "summary": "+1 SAN, +1 AGI · DV 3 · RN Sanidade · Pele Venenosa",
     "data": {
-      "attr_bonus": {"SAN": 1, "AGI": 1},
+      "attr_bonus": {
+        "SAN": 1,
+        "AGI": 1
+      },
       "dv_base": 3,
       "dv_label": "DV 3 (+2d2/nível)",
       "rn_attr": "SAN",
       "idiomas": "Comum, Nahlaë",
-      "skills": ["Reflexos", "Acrobacia", "Intimidação", "Resistência Oculta", "Ciência*", "Medicina*"],
+      "skills": [
+        "Reflexos",
+        "Acrobacia",
+        "Intimidação",
+        "Resistência Oculta",
+        "Ciência*",
+        "Medicina*"
+      ],
       "trait": "Pele Venenosa: ao sofrer agarrão/derrubada, oponente sofre 1d3 Tóxico por 3 turnos."
     }
   },
@@ -102,9 +162,23 @@
     "name": "Acadêmico",
     "summary": "PV: VIG×2 + DV · TR: 6 + INT + Mod.SAN · Surto de Informação (SI)",
     "data": {
-      "hp_vig_mult": 2, "hp_for_mod_mult": 0, "tr_val": "INT", "tr_mod": "SAN",
-      "skills": ["Medicina*", "Ciência*", "Diplomacia", "Runomância*", "Instinto", "Percepção"],
-      "kits": ["Kit Médico Básico", "Kit de Documentação", "Kit de Alquimia"],
+      "hp_vig_mult": 2,
+      "hp_for_mod_mult": 0,
+      "tr_val": "INT",
+      "tr_mod": "SAN",
+      "skills": [
+        "Medicina*",
+        "Ciência*",
+        "Diplomacia",
+        "Runomância*",
+        "Instinto",
+        "Percepção"
+      ],
+      "kits": [
+        "Kit Médico Básico",
+        "Kit de Documentação",
+        "Kit de Alquimia"
+      ],
       "ability": "Surto de Informação (1 SI): Historiador, Cartografia Mental, Ponto Fraco (2 SI)."
     }
   },
@@ -115,9 +189,22 @@
     "name": "Inventor",
     "summary": "PV: VIG×3 + DV · TR: 6 + INT + Mod.AGI · Fabricar",
     "data": {
-      "hp_vig_mult": 3, "hp_for_mod_mult": 0, "tr_val": "INT", "tr_mod": "AGI",
-      "skills": ["Ciência*", "Pontaria", "Percepção", "Reflexos", "Sobrevivência*"],
-      "kits": ["Kit de Armoraria", "Kit de Reparo e Manutenção", "Kit de Fabricação de Munições"],
+      "hp_vig_mult": 3,
+      "hp_for_mod_mult": 0,
+      "tr_val": "INT",
+      "tr_mod": "AGI",
+      "skills": [
+        "Ciência*",
+        "Pontaria",
+        "Percepção",
+        "Reflexos",
+        "Sobrevivência*"
+      ],
+      "kits": [
+        "Kit de Armoraria",
+        "Kit de Reparo e Manutenção",
+        "Kit de Fabricação de Munições"
+      ],
       "ability": "Fabricar: metade do custo para fabricar itens com kit e -2 espaços de kit na mochila."
     }
   },
@@ -128,9 +215,22 @@
     "name": "Caçador",
     "summary": "PV: VIG×4 + DV · TR: 6 + AGI + Mod.INT · Corte Profundo (+1d2)",
     "data": {
-      "hp_vig_mult": 4, "hp_for_mod_mult": 0, "tr_val": "AGI", "tr_mod": "INT",
-      "skills": ["Furtividade", "Reflexos", "Instinto", "Pontaria", "Combate"],
-      "kits": ["Kit de Entalhe", "Kit de Costura", "Kit de Fabricação de Munições"],
+      "hp_vig_mult": 4,
+      "hp_for_mod_mult": 0,
+      "tr_val": "AGI",
+      "tr_mod": "INT",
+      "skills": [
+        "Furtividade",
+        "Reflexos",
+        "Instinto",
+        "Pontaria",
+        "Combate"
+      ],
+      "kits": [
+        "Kit de Entalhe",
+        "Kit de Costura",
+        "Kit de Fabricação de Munições"
+      ],
       "ability": "Corte Profundo: +1d2 de dano quando o ataque superar o MP do alvo em 3+."
     }
   },
@@ -141,9 +241,23 @@
     "name": "Guardião",
     "summary": "PV: VIG×3 + Mod.FOR×3 + DV · TR: 6 + FOR + Mod.VIG · Pressão Guardiã",
     "data": {
-      "hp_vig_mult": 3, "hp_for_mod_mult": 3, "tr_val": "FOR", "tr_mod": "VIG",
-      "skills": ["Atletismo", "Combate", "Fortitude", "Intimidação", "Postura*", "Percepção"],
-      "kits": ["Kit de Armoraria", "Ferramenta de Marcação", "Kit de Reparo e Manutenção"],
+      "hp_vig_mult": 3,
+      "hp_for_mod_mult": 3,
+      "tr_val": "FOR",
+      "tr_mod": "VIG",
+      "skills": [
+        "Atletismo",
+        "Combate",
+        "Fortitude",
+        "Intimidação",
+        "Postura*",
+        "Percepção"
+      ],
+      "kits": [
+        "Kit de Armoraria",
+        "Ferramenta de Marcação",
+        "Kit de Reparo e Manutenção"
+      ],
       "ability": "Pressão Guardiã (2m): força inimigo próximo a testar Vontade."
     }
   },
@@ -153,7 +267,23 @@
     "category": "arma",
     "name": "Cutelo",
     "summary": "Simples · 1d3 Cortante · Crítico 3x · 4 Td",
-    "data": {"power": {"name": "Cutelo", "category": "Arma", "active": true, "rank": 1, "cost": 4, "action": "5 PA", "range": "1m", "duration": "Crítico 12 (3x)", "extras": "Cortante", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "1d3", "description": "Simples · 1d3 Cortante · Crítico 3x · 4 Td."}}
+    "data": {
+      "power": {
+        "name": "Cutelo",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 4,
+        "action": "5 PA",
+        "range": "1m",
+        "duration": "Crítico 12 (3x)",
+        "extras": "Cortante",
+        "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}",
+        "damage_formula": "1d3",
+        "description": "Simples · 1d3 Cortante · Crítico 3x · 4 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-adaga",
@@ -161,7 +291,23 @@
     "category": "arma",
     "name": "Adaga",
     "summary": "Simples · 1d3 Perfurante · Crítico 3x · 4 Td",
-    "data": {"power": {"name": "Adaga", "category": "Arma", "active": true, "rank": 1, "cost": 4, "action": "5 PA", "range": "1m", "duration": "Crítico 12 (3x)", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "1d3", "description": "Simples · 1d3 Perfurante · Crítico 3x · 4 Td."}}
+    "data": {
+      "power": {
+        "name": "Adaga",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 4,
+        "action": "5 PA",
+        "range": "1m",
+        "duration": "Crítico 12 (3x)",
+        "extras": "Perfurante",
+        "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}",
+        "damage_formula": "1d3",
+        "description": "Simples · 1d3 Perfurante · Crítico 3x · 4 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-espada-curta",
@@ -169,7 +315,23 @@
     "category": "arma",
     "name": "Espada Curta",
     "summary": "Simples · 1d6 Cortante · Crítico 11 · 6 Td",
-    "data": {"power": {"name": "Espada Curta", "category": "Arma", "active": true, "rank": 1, "cost": 6, "action": "5 PA", "range": "1m", "duration": "Crítico 11", "extras": "Cortante", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d6", "description": "Simples · 1d6 Cortante · Crítico 11 · 6 Td."}}
+    "data": {
+      "power": {
+        "name": "Espada Curta",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 6,
+        "action": "5 PA",
+        "range": "1m",
+        "duration": "Crítico 11",
+        "extras": "Cortante",
+        "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11",
+        "damage_formula": "1d6",
+        "description": "Simples · 1d6 Cortante · Crítico 11 · 6 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-javelin",
@@ -177,7 +339,23 @@
     "category": "arma",
     "name": "Javelin",
     "summary": "Simples · 1d3 Perfurante · Crítico 11 · 6 Td",
-    "data": {"power": {"name": "Javelin", "category": "Arma", "active": true, "rank": 1, "cost": 6, "action": "5 PA", "range": "1m", "duration": "Crítico 11", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d3", "description": "Simples · 1d3 Perfurante · Crítico 11 · 6 Td."}}
+    "data": {
+      "power": {
+        "name": "Javelin",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 6,
+        "action": "5 PA",
+        "range": "1m",
+        "duration": "Crítico 11",
+        "extras": "Perfurante",
+        "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11",
+        "damage_formula": "1d3",
+        "description": "Simples · 1d3 Perfurante · Crítico 11 · 6 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-maca",
@@ -185,7 +363,23 @@
     "category": "arma",
     "name": "Maça",
     "summary": "Simples · 1d6 Contundente · Crítico 11 · 6 Td",
-    "data": {"power": {"name": "Maça", "category": "Arma", "active": true, "rank": 1, "cost": 6, "action": "5 PA", "range": "1m", "duration": "Crítico 11", "extras": "Contundente", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d6", "description": "Simples · 1d6 Contundente · Crítico 11 · 6 Td."}}
+    "data": {
+      "power": {
+        "name": "Maça",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 6,
+        "action": "5 PA",
+        "range": "1m",
+        "duration": "Crítico 11",
+        "extras": "Contundente",
+        "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11",
+        "damage_formula": "1d6",
+        "description": "Simples · 1d6 Contundente · Crítico 11 · 6 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-machado-explosivo",
@@ -193,7 +387,23 @@
     "category": "arma",
     "name": "Machado Explosivo",
     "summary": "Duplo · 1d6 Cortante / 3d6 Explosivo · Crítico 3x / 11 · 75 Td",
-    "data": {"power": {"name": "Machado Explosivo", "category": "Arma", "active": true, "rank": 1, "cost": 75, "action": "5 PA", "range": "2m", "duration": "Crítico 11 (3x)", "extras": "Cortante / Explosivo", "flaws": "Falha 4", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 4", "damage_formula": "1d6", "description": "Duplo · 1d6 Cortante / 3d6 Explosivo · 75 Td."}}
+    "data": {
+      "power": {
+        "name": "Machado Explosivo",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 75,
+        "action": "5 PA",
+        "range": "2m",
+        "duration": "Crítico 11 (3x)",
+        "extras": "Cortante / Explosivo",
+        "flaws": "Falha 4",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 4",
+        "damage_formula": "1d6",
+        "description": "Duplo · 1d6 Cortante / 3d6 Explosivo · 75 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-agulhada",
@@ -201,7 +411,23 @@
     "category": "arma",
     "name": "Agulhada",
     "summary": "Duplo · 1d6 Cortante · Crítico 11 / 10 · 50 Td",
-    "data": {"power": {"name": "Agulhada", "category": "Arma", "active": true, "rank": 1, "cost": 50, "action": "5 PA", "range": "1m", "duration": "Crítico 11 / 10", "extras": "Cortante · Duplo", "flaws": "Falha 3", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 3", "damage_formula": "1d6", "description": "Duplo · 1d6 Cortante · Crítico 11/10 · 50 Td."}}
+    "data": {
+      "power": {
+        "name": "Agulhada",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 50,
+        "action": "5 PA",
+        "range": "1m",
+        "duration": "Crítico 11 / 10",
+        "extras": "Cortante · Duplo",
+        "flaws": "Falha 3",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 3",
+        "damage_formula": "1d6",
+        "description": "Duplo · 1d6 Cortante · Crítico 11/10 · 50 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-cutelo-extensor",
@@ -209,7 +435,23 @@
     "category": "arma",
     "name": "Cutelo Extensor",
     "summary": "Duplo · 1d6 Cortante / 2d6 Perfurante · Crítico 3x / 11 · 75 Td",
-    "data": {"power": {"name": "Cutelo Extensor", "category": "Arma", "active": true, "rank": 1, "cost": 75, "action": "5 PA", "range": "1m / 2m", "duration": "Crítico 11 (3x)", "extras": "Cortante / Perfurante", "flaws": "Falha 4", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 4", "damage_formula": "1d6", "description": "Duplo · 1d6 Cortante / 2d6 Perfurante · 75 Td."}}
+    "data": {
+      "power": {
+        "name": "Cutelo Extensor",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 75,
+        "action": "5 PA",
+        "range": "1m / 2m",
+        "duration": "Crítico 11 (3x)",
+        "extras": "Cortante / Perfurante",
+        "flaws": "Falha 4",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 4",
+        "damage_formula": "1d6",
+        "description": "Duplo · 1d6 Cortante / 2d6 Perfurante · 75 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-espadas-gemeas",
@@ -217,7 +459,23 @@
     "category": "arma",
     "name": "Espadas Gêmeas",
     "summary": "Duplo · 1d6+1d2 / 1d6 Cortante · Crítico 11 / 2x · 50 Td",
-    "data": {"power": {"name": "Espadas Gêmeas", "category": "Arma", "active": true, "rank": 1, "cost": 50, "action": "5 PA", "range": "2m / 1m", "duration": "Crítico 11 (2x)", "extras": "Cortante · Duplo", "flaws": "Falha 3", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 3", "damage_formula": "1d6+1d2", "description": "Duplo · 1d6+1d2 Cortante / 1d6 Cortante · 50 Td."}}
+    "data": {
+      "power": {
+        "name": "Espadas Gêmeas",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 50,
+        "action": "5 PA",
+        "range": "2m / 1m",
+        "duration": "Crítico 11 (2x)",
+        "extras": "Cortante · Duplo",
+        "flaws": "Falha 3",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 3",
+        "damage_formula": "1d6+1d2",
+        "description": "Duplo · 1d6+1d2 Cortante / 1d6 Cortante · 50 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-lanca-escudo",
@@ -225,7 +483,23 @@
     "category": "arma",
     "name": "Lança Escudo",
     "summary": "Duplo · 1d6+1d2 Perfurante / 1d6 Contundente · Crítico 2x · 100 Td",
-    "data": {"power": {"name": "Lança Escudo", "category": "Arma", "active": true, "rank": 1, "cost": 100, "action": "5 PA", "range": "3m / 2m", "duration": "Crítico 12 (2x)", "extras": "Perfurante / Contundente", "flaws": "Falha 3", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} fumble 3", "damage_formula": "1d6+1d2", "description": "Duplo · 1d6+1d2 Perfurante / 1d6 Contundente · 100 Td."}}
+    "data": {
+      "power": {
+        "name": "Lança Escudo",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 100,
+        "action": "5 PA",
+        "range": "3m / 2m",
+        "duration": "Crítico 12 (2x)",
+        "extras": "Perfurante / Contundente",
+        "flaws": "Falha 3",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} fumble 3",
+        "damage_formula": "1d6+1d2",
+        "description": "Duplo · 1d6+1d2 Perfurante / 1d6 Contundente · 100 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-machado-guerra",
@@ -233,7 +507,23 @@
     "category": "arma",
     "name": "Machado de Guerra",
     "summary": "Pesado · 2d6 Cortante · Crítico 3x · 30 Td",
-    "data": {"power": {"name": "Machado de Guerra", "category": "Arma", "active": true, "rank": 1, "cost": 30, "action": "5 PA", "range": "2m", "duration": "Crítico 12 (3x)", "extras": "Cortante · Pesado", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "2d6", "description": "Pesado (2 mãos) · 2d6 Cortante · Crítico 3x · 30 Td."}}
+    "data": {
+      "power": {
+        "name": "Machado de Guerra",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 30,
+        "action": "5 PA",
+        "range": "2m",
+        "duration": "Crítico 12 (3x)",
+        "extras": "Cortante · Pesado",
+        "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}",
+        "damage_formula": "2d6",
+        "description": "Pesado (2 mãos) · 2d6 Cortante · Crítico 3x · 30 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-espada-bastarda",
@@ -241,7 +531,23 @@
     "category": "arma",
     "name": "Espada Bastarda",
     "summary": "Pesado · 4d6 Cortante · Crítico 11 · 30 Td",
-    "data": {"power": {"name": "Espada Bastarda", "category": "Arma", "active": true, "rank": 1, "cost": 30, "action": "5 PA", "range": "2m", "duration": "Crítico 11", "extras": "Cortante · Pesado", "flaws": "Falha 3", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 3", "damage_formula": "4d6", "description": "Pesado (2 mãos) · 4d6 Cortante · Crítico 11 · 30 Td."}}
+    "data": {
+      "power": {
+        "name": "Espada Bastarda",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 30,
+        "action": "5 PA",
+        "range": "2m",
+        "duration": "Crítico 11",
+        "extras": "Cortante · Pesado",
+        "flaws": "Falha 3",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11 fumble 3",
+        "damage_formula": "4d6",
+        "description": "Pesado (2 mãos) · 4d6 Cortante · Crítico 11 · 30 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-alabarda",
@@ -249,7 +555,23 @@
     "category": "arma",
     "name": "Alabarda",
     "summary": "Pesado · 1d6+1d2 Cortante · Crítico 10 · 25 Td",
-    "data": {"power": {"name": "Alabarda", "category": "Arma", "active": true, "rank": 1, "cost": 25, "action": "5 PA", "range": "3m", "duration": "Crítico 10", "extras": "Cortante · Pesado", "flaws": "Falha 3", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 10 fumble 3", "damage_formula": "1d6+1d2", "description": "Pesado (2 mãos) · 1d6+1d2 Cortante · Crítico 10 · 25 Td."}}
+    "data": {
+      "power": {
+        "name": "Alabarda",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 25,
+        "action": "5 PA",
+        "range": "3m",
+        "duration": "Crítico 10",
+        "extras": "Cortante · Pesado",
+        "flaws": "Falha 3",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 10 fumble 3",
+        "damage_formula": "1d6+1d2",
+        "description": "Pesado (2 mãos) · 1d6+1d2 Cortante · Crítico 10 · 25 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-lanca-longa",
@@ -257,7 +579,23 @@
     "category": "arma",
     "name": "Lança Longa",
     "summary": "Pesado · 1d6+1d2 Perfurante · Crítico 11 · 25 Td",
-    "data": {"power": {"name": "Lança Longa", "category": "Arma", "active": true, "rank": 1, "cost": 25, "action": "5 PA", "range": "3m", "duration": "Crítico 11", "extras": "Perfurante · Pesado", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d6+1d2", "description": "Pesado (2 mãos) · 1d6+1d2 Perfurante · Crítico 11 · 25 Td."}}
+    "data": {
+      "power": {
+        "name": "Lança Longa",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 25,
+        "action": "5 PA",
+        "range": "3m",
+        "duration": "Crítico 11",
+        "extras": "Perfurante · Pesado",
+        "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11",
+        "damage_formula": "1d6+1d2",
+        "description": "Pesado (2 mãos) · 1d6+1d2 Perfurante · Crítico 11 · 25 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-picareta-guerra",
@@ -265,7 +603,23 @@
     "category": "arma",
     "name": "Picareta de Guerra",
     "summary": "Pesado · 1d6+1d2 Perfurante · Crítico 4x · 25 Td",
-    "data": {"power": {"name": "Picareta de Guerra", "category": "Arma", "active": true, "rank": 1, "cost": 25, "action": "5 PA", "range": "2m", "duration": "Crítico 12 (4x)", "extras": "Perfurante · Pesado", "flaws": "Falha 2", "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "1d6+1d2", "description": "Pesado (2 mãos) · 1d6+1d2 Perfurante · Crítico 4x · 25 Td."}}
+    "data": {
+      "power": {
+        "name": "Picareta de Guerra",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 25,
+        "action": "5 PA",
+        "range": "2m",
+        "duration": "Crítico 12 (4x)",
+        "extras": "Perfurante · Pesado",
+        "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}",
+        "damage_formula": "1d6+1d2",
+        "description": "Pesado (2 mãos) · 1d6+1d2 Perfurante · Crítico 4x · 25 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-estilingue",
@@ -273,7 +627,23 @@
     "category": "arma",
     "name": "Estilingue",
     "summary": "Distância · 1d3 Contundente · Médio · 1 Td",
-    "data": {"power": {"name": "Estilingue", "category": "Arma", "active": true, "rank": 1, "cost": 1, "action": "5 PA", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Contundente", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d3", "description": "Munição: Simples e Ossos · 1 Td."}}
+    "data": {
+      "power": {
+        "name": "Estilingue",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 1,
+        "action": "5 PA",
+        "range": "Médio (9–18m)",
+        "duration": "Crítico 12",
+        "extras": "Contundente",
+        "flaws": "Falha 2",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "1d3",
+        "description": "Munição: Simples e Ossos · 1 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-machadinha",
@@ -281,7 +651,23 @@
     "category": "arma",
     "name": "Machadinha",
     "summary": "Arremesso · 1d3 Cortante · Curto · 7 Td",
-    "data": {"power": {"name": "Machadinha", "category": "Arma", "active": true, "rank": 1, "cost": 7, "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12", "extras": "Cortante · Arremesso", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d3", "description": "Arremesso · 1d3 Cortante · 7 Td."}}
+    "data": {
+      "power": {
+        "name": "Machadinha",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 7,
+        "action": "5 PA",
+        "range": "Curto (5–9m)",
+        "duration": "Crítico 12",
+        "extras": "Cortante · Arremesso",
+        "flaws": "Falha 2",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "1d3",
+        "description": "Arremesso · 1d3 Cortante · 7 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-arco-curto",
@@ -289,7 +675,23 @@
     "category": "arma",
     "name": "Arco Curto",
     "summary": "Distância · 1d3 Perfurante · Curto (5–9m) · 25 Td",
-    "data": {"power": {"name": "Arco Curto", "category": "Arma", "active": true, "rank": 1, "cost": 25, "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d3", "description": "Munição: Flecha · Recarga 2 PA · 25 Td."}}
+    "data": {
+      "power": {
+        "name": "Arco Curto",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 25,
+        "action": "5 PA",
+        "range": "Curto (5–9m)",
+        "duration": "Crítico 12",
+        "extras": "Perfurante",
+        "flaws": "Falha 2",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "1d3",
+        "description": "Munição: Flecha · Recarga 2 PA · 25 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-besta-mao",
@@ -297,7 +699,23 @@
     "category": "arma",
     "name": "Besta de Mão",
     "summary": "Distância · 1d3 Perfurante · Curto · 35 Td",
-    "data": {"power": {"name": "Besta de Mão", "category": "Arma", "active": true, "rank": 1, "cost": 35, "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d3", "description": "Munição: Virote · Recarga 2 PA · 35 Td."}}
+    "data": {
+      "power": {
+        "name": "Besta de Mão",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 35,
+        "action": "5 PA",
+        "range": "Curto (5–9m)",
+        "duration": "Crítico 12",
+        "extras": "Perfurante",
+        "flaws": "Falha 2",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "1d3",
+        "description": "Munição: Virote · Recarga 2 PA · 35 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-besta-longa",
@@ -305,7 +723,23 @@
     "category": "arma",
     "name": "Besta Longa",
     "summary": "Distância · 1d6 Perfurante · Longo · 45 Td",
-    "data": {"power": {"name": "Besta Longa", "category": "Arma", "active": true, "rank": 1, "cost": 45, "action": "5 PA", "range": "Longo (18–36m)", "duration": "Crítico 12", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d6", "description": "Munição: Virote · 1d6 Perfurante (1d3 no Fastplay) · 45 Td."}}
+    "data": {
+      "power": {
+        "name": "Besta Longa",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 45,
+        "action": "5 PA",
+        "range": "Longo (18–36m)",
+        "duration": "Crítico 12",
+        "extras": "Perfurante",
+        "flaws": "Falha 2",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "1d6",
+        "description": "Munição: Virote · 1d6 Perfurante (1d3 no Fastplay) · 45 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-arco-longo",
@@ -313,7 +747,23 @@
     "category": "arma",
     "name": "Arco Longo",
     "summary": "Distância · 1d6 Perfurante/Flamejante · Longo · 50 Td",
-    "data": {"power": {"name": "Arco Longo", "category": "Arma", "active": true, "rank": 1, "cost": 50, "action": "5 PA", "range": "Longo (18–36m)", "duration": "Crítico 12", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d6", "description": "Munição: Flecha · Recarga 2 PA · 50 Td."}}
+    "data": {
+      "power": {
+        "name": "Arco Longo",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 50,
+        "action": "5 PA",
+        "range": "Longo (18–36m)",
+        "duration": "Crítico 12",
+        "extras": "Perfurante",
+        "flaws": "Falha 2",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "1d6",
+        "description": "Munição: Flecha · Recarga 2 PA · 50 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-pistola",
@@ -321,7 +771,23 @@
     "category": "arma",
     "name": "Pistola",
     "summary": "Fogo · 2d2 Balístico · Curto (5–9m) · 25 Td",
-    "data": {"power": {"name": "Pistola", "category": "Arma", "active": true, "rank": 1, "cost": 25, "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12", "extras": "Balístico (3 tiros)", "flaws": "Falha 2 · Recarga 4 PA", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d2", "description": "Arma de Fogo Leve · 3 disparos antes de recarregar (4 PA) · 25 Td."}}
+    "data": {
+      "power": {
+        "name": "Pistola",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 25,
+        "action": "5 PA",
+        "range": "Curto (5–9m)",
+        "duration": "Crítico 12",
+        "extras": "Balístico (3 tiros)",
+        "flaws": "Falha 2 · Recarga 4 PA",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "2d2",
+        "description": "Arma de Fogo Leve · 3 disparos antes de recarregar (4 PA) · 25 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-bacamarte",
@@ -329,7 +795,23 @@
     "category": "arma",
     "name": "Bacamarte",
     "summary": "Fogo · 1d6 Perfurante · Médio · 65 Td",
-    "data": {"power": {"name": "Bacamarte", "category": "Arma", "active": true, "rank": 1, "cost": 65, "action": "5 PA", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Perfurante", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d6", "description": "Munição: Simples · 65 Td."}}
+    "data": {
+      "power": {
+        "name": "Bacamarte",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 65,
+        "action": "5 PA",
+        "range": "Médio (9–18m)",
+        "duration": "Crítico 12",
+        "extras": "Perfurante",
+        "flaws": "Falha 2",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "1d6",
+        "description": "Munição: Simples · 65 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-bacamarte-bruta",
@@ -337,7 +819,23 @@
     "category": "arma",
     "name": "Bacamarte Bruta",
     "summary": "Fogo · 2d6 Balístico · Médio · 75 Td",
-    "data": {"power": {"name": "Bacamarte Bruta", "category": "Arma", "active": true, "rank": 1, "cost": 75, "action": "5 PA", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Balístico", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d6", "description": "Munição: Simples e Ossos · 75 Td."}}
+    "data": {
+      "power": {
+        "name": "Bacamarte Bruta",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 75,
+        "action": "5 PA",
+        "range": "Médio (9–18m)",
+        "duration": "Crítico 12",
+        "extras": "Balístico",
+        "flaws": "Falha 2",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "2d6",
+        "description": "Munição: Simples e Ossos · 75 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-atiradeira",
@@ -345,7 +843,23 @@
     "category": "arma",
     "name": "Atiradeira",
     "summary": "Distância · 2d3 Contundente · Médio · 75 Td",
-    "data": {"power": {"name": "Atiradeira", "category": "Arma", "active": true, "rank": 1, "cost": 75, "action": "5 PA", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Contundente", "flaws": "Falha 2", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d3", "description": "Munição: Simples e Ossos · 75 Td."}}
+    "data": {
+      "power": {
+        "name": "Atiradeira",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 75,
+        "action": "5 PA",
+        "range": "Médio (9–18m)",
+        "duration": "Crítico 12",
+        "extras": "Contundente",
+        "flaws": "Falha 2",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "2d3",
+        "description": "Munição: Simples e Ossos · 75 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-pistola-repeticao",
@@ -353,7 +867,23 @@
     "category": "arma",
     "name": "Pistola de Repetição",
     "summary": "Fogo · 2d6 Contundente · 2 Atq/Ação · Curto · 100 Td",
-    "data": {"power": {"name": "Pistola de Repetição", "category": "Arma", "active": true, "rank": 1, "cost": 100, "action": "5 PA (2 atq)", "range": "Curto (5–9m)", "duration": "Crítico 12", "extras": "Contundente · 2 Atq", "flaws": "Falha 2 · Recarga 4 PA", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d6", "description": "2 ataques por ação · 100 Td."}}
+    "data": {
+      "power": {
+        "name": "Pistola de Repetição",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 100,
+        "action": "5 PA (2 atq)",
+        "range": "Curto (5–9m)",
+        "duration": "Crítico 12",
+        "extras": "Contundente · 2 Atq",
+        "flaws": "Falha 2 · Recarga 4 PA",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "2d6",
+        "description": "2 ataques por ação · 100 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-rifle-alcance",
@@ -361,7 +891,23 @@
     "category": "arma",
     "name": "Rifle de Alcance",
     "summary": "Fogo · 1d6+1d2 Balístico · Longo · 35 Td",
-    "data": {"power": {"name": "Rifle de Alcance", "category": "Arma", "active": true, "rank": 1, "cost": 35, "action": "5 PA", "range": "Longo (18–36m)", "duration": "Crítico 12", "extras": "Balístico", "flaws": "Falha 2 · Recarga 12 PA", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d6+1d2", "description": "Arma de Fogo Longa · Recarga 12 PA · 35 Td."}}
+    "data": {
+      "power": {
+        "name": "Rifle de Alcance",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 35,
+        "action": "5 PA",
+        "range": "Longo (18–36m)",
+        "duration": "Crítico 12",
+        "extras": "Balístico",
+        "flaws": "Falha 2 · Recarga 12 PA",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "1d6+1d2",
+        "description": "Arma de Fogo Longa · Recarga 12 PA · 35 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-rifle-repeticao",
@@ -369,7 +915,23 @@
     "category": "arma",
     "name": "Rifle de Repetição",
     "summary": "Fogo · 1d6+1d2 Balístico · 2 Atq/Ação · Médio · 125 Td",
-    "data": {"power": {"name": "Rifle de Repetição", "category": "Arma", "active": true, "rank": 1, "cost": 125, "action": "5 PA (2 atq)", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Balístico · 2 Atq", "flaws": "Falha 2 · Recarga 12 PA", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d6+1d2", "description": "2 ataques por ação · 125 Td."}}
+    "data": {
+      "power": {
+        "name": "Rifle de Repetição",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 125,
+        "action": "5 PA (2 atq)",
+        "range": "Médio (9–18m)",
+        "duration": "Crítico 12",
+        "extras": "Balístico · 2 Atq",
+        "flaws": "Falha 2 · Recarga 12 PA",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "1d6+1d2",
+        "description": "2 ataques por ação · 125 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-rifle-perfuracao",
@@ -377,7 +939,23 @@
     "category": "arma",
     "name": "Rifle de Perfuração",
     "summary": "Fogo · 1d6+1d2 Balístico · Longo · 150 Td",
-    "data": {"power": {"name": "Rifle de Perfuração", "category": "Arma", "active": true, "rank": 1, "cost": 150, "action": "5 PA", "range": "Longo (18–36m)", "duration": "Crítico 12", "extras": "Balístico", "flaws": "Falha 2 · Recarga 12 PA", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d6+1d2", "description": "Arma de Fogo Longa · 150 Td."}}
+    "data": {
+      "power": {
+        "name": "Rifle de Perfuração",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 150,
+        "action": "5 PA",
+        "range": "Longo (18–36m)",
+        "duration": "Crítico 12",
+        "extras": "Balístico",
+        "flaws": "Falha 2 · Recarga 12 PA",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "1d6+1d2",
+        "description": "Arma de Fogo Longa · 150 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-canhao",
@@ -385,7 +963,23 @@
     "category": "arma",
     "name": "Canhão",
     "summary": "Fogo · 2d6 Contundente · Longo · 125 Td",
-    "data": {"power": {"name": "Canhão", "category": "Arma", "active": true, "rank": 1, "cost": 125, "action": "5 PA", "range": "Longo (18–36m)", "duration": "Crítico 12", "extras": "Contundente", "flaws": "Falha 3", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI} fumble 3", "damage_formula": "2d6", "description": "Canhão portátil · 125 Td."}}
+    "data": {
+      "power": {
+        "name": "Canhão",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 125,
+        "action": "5 PA",
+        "range": "Longo (18–36m)",
+        "duration": "Crítico 12",
+        "extras": "Contundente",
+        "flaws": "Falha 3",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI} fumble 3",
+        "damage_formula": "2d6",
+        "description": "Canhão portátil · 125 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-lanca-chamas",
@@ -393,7 +987,23 @@
     "category": "arma",
     "name": "Lança Chamas",
     "summary": "Fogo · 2d2 Balístico/Fogo · Médio · 150 Td",
-    "data": {"power": {"name": "Lança Chamas", "category": "Arma", "active": true, "rank": 1, "cost": 150, "action": "5 PA", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Bomba de Óleo", "flaws": "Falha 4", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI} fumble 4", "damage_formula": "2d2", "description": "Munição: Bomba de Óleo · 150 Td."}}
+    "data": {
+      "power": {
+        "name": "Lança Chamas",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 150,
+        "action": "5 PA",
+        "range": "Médio (9–18m)",
+        "duration": "Crítico 12",
+        "extras": "Bomba de Óleo",
+        "flaws": "Falha 4",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI} fumble 4",
+        "damage_formula": "2d2",
+        "description": "Munição: Bomba de Óleo · 150 Td."
+      }
+    }
   },
   {
     "id": "bh-wp-metralhadora",
@@ -401,7 +1011,23 @@
     "category": "arma",
     "name": "Metralhadora",
     "summary": "Fogo · 1d6+1d2 Balístico · 3 Atq/Ação · Médio · 200 Td",
-    "data": {"power": {"name": "Metralhadora", "category": "Arma", "active": true, "rank": 1, "cost": 200, "action": "5 PA (3 atq)", "range": "Médio (9–18m)", "duration": "Crítico 12", "extras": "Balístico · 3 Atq", "flaws": "Falha 3", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI} fumble 3", "damage_formula": "1d6+1d2", "description": "3 ataques por ação · 200 Td."}}
+    "data": {
+      "power": {
+        "name": "Metralhadora",
+        "category": "Arma",
+        "active": true,
+        "rank": 1,
+        "cost": 200,
+        "action": "5 PA (3 atq)",
+        "range": "Médio (9–18m)",
+        "duration": "Crítico 12",
+        "extras": "Balístico · 3 Atq",
+        "flaws": "Falha 3",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI} fumble 3",
+        "damage_formula": "1d6+1d2",
+        "description": "3 ataques por ação · 200 Td."
+      }
+    }
   },
   {
     "id": "bh-ar-capa-peles",
@@ -409,7 +1035,24 @@
     "category": "armadura",
     "name": "Capa de Peles",
     "summary": "Leve · +2 AA · +2 vs Perfurante · Falha 10 · 2 esp. · 145 Td",
-    "data": {"aa_bonus": 2, "mp_type": "leve", "power": {"name": "Capa de Peles", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 145, "action": "-", "range": "-", "duration": "Falha 10", "extras": "+2 AA · +2 vs Perfurante", "flaws": "2 espaços", "formula": "", "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."}}
+    "data": {
+      "aa_bonus": 2,
+      "mp_type": "leve",
+      "power": {
+        "name": "Capa de Peles",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 145,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 10",
+        "extras": "+2 AA · +2 vs Perfurante",
+        "flaws": "2 espaços",
+        "formula": "",
+        "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."
+      }
+    }
   },
   {
     "id": "bh-ar-couro-leve",
@@ -417,7 +1060,24 @@
     "category": "armadura",
     "name": "Conjunto de Couro Leve",
     "summary": "Leve · +2 AA · +2 vs Cortante · Falha 10 · 2 esp. · 145 Td",
-    "data": {"aa_bonus": 2, "mp_type": "leve", "power": {"name": "Conjunto de Couro Leve", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 145, "action": "-", "range": "-", "duration": "Falha 10", "extras": "+2 AA · +2 vs Cortante", "flaws": "2 espaços", "formula": "", "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."}}
+    "data": {
+      "aa_bonus": 2,
+      "mp_type": "leve",
+      "power": {
+        "name": "Conjunto de Couro Leve",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 145,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 10",
+        "extras": "+2 AA · +2 vs Cortante",
+        "flaws": "2 espaços",
+        "formula": "",
+        "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."
+      }
+    }
   },
   {
     "id": "bh-ar-couro-batido",
@@ -425,7 +1085,24 @@
     "category": "armadura",
     "name": "Conjunto de Couro Batido",
     "summary": "Leve · +3 AA · +2 vs Perfurante · Falha 11 · 2 esp. · 145 Td",
-    "data": {"aa_bonus": 3, "mp_type": "leve", "power": {"name": "Conjunto de Couro Batido", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 145, "action": "-", "range": "-", "duration": "Falha 11", "extras": "+3 AA · +2 vs Perfurante", "flaws": "2 espaços", "formula": "", "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."}}
+    "data": {
+      "aa_bonus": 3,
+      "mp_type": "leve",
+      "power": {
+        "name": "Conjunto de Couro Batido",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 145,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 11",
+        "extras": "+3 AA · +2 vs Perfurante",
+        "flaws": "2 espaços",
+        "formula": "",
+        "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."
+      }
+    }
   },
   {
     "id": "bh-ar-colete-acolchoado",
@@ -433,7 +1110,24 @@
     "category": "armadura",
     "name": "Colete Acolchoado",
     "summary": "Leve · +3 AA · +2 vs Concussão · Falha 11 · 2 esp. · 145 Td",
-    "data": {"aa_bonus": 3, "mp_type": "leve", "power": {"name": "Colete Acolchoado", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 145, "action": "-", "range": "-", "duration": "Falha 11", "extras": "+3 AA · +2 vs Concussão", "flaws": "2 espaços", "formula": "", "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."}}
+    "data": {
+      "aa_bonus": 3,
+      "mp_type": "leve",
+      "power": {
+        "name": "Colete Acolchoado",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 145,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 11",
+        "extras": "+3 AA · +2 vs Concussão",
+        "flaws": "2 espaços",
+        "formula": "",
+        "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."
+      }
+    }
   },
   {
     "id": "bh-ar-couro-escamado",
@@ -441,7 +1135,24 @@
     "category": "armadura",
     "name": "Couro Escamado",
     "summary": "Leve · +3 AA · +2 vs Cortante · Falha 11 · 2 esp. · 145 Td",
-    "data": {"aa_bonus": 3, "mp_type": "leve", "power": {"name": "Couro Escamado", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 145, "action": "-", "range": "-", "duration": "Falha 11", "extras": "+3 AA · +2 vs Cortante", "flaws": "2 espaços", "formula": "", "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."}}
+    "data": {
+      "aa_bonus": 3,
+      "mp_type": "leve",
+      "power": {
+        "name": "Couro Escamado",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 145,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 11",
+        "extras": "+3 AA · +2 vs Cortante",
+        "flaws": "2 espaços",
+        "formula": "",
+        "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."
+      }
+    }
   },
   {
     "id": "bh-ar-gambeson",
@@ -449,7 +1160,24 @@
     "category": "armadura",
     "name": "Gambeson",
     "summary": "Média · +3 AA · Vantagem +2 vs Concussão · Falha 11 · 4 esp. · 220 Td",
-    "data": {"aa_bonus": 3, "mp_type": "media", "power": {"name": "Gambeson", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 220, "action": "-", "range": "-", "duration": "Falha 11", "extras": "+3 AA · +2 vs Concussão", "flaws": "4 espaços", "formula": "", "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."}}
+    "data": {
+      "aa_bonus": 3,
+      "mp_type": "media",
+      "power": {
+        "name": "Gambeson",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 220,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 11",
+        "extras": "+3 AA · +2 vs Concussão",
+        "flaws": "4 espaços",
+        "formula": "",
+        "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."
+      }
+    }
   },
   {
     "id": "bh-ar-camisao-malha",
@@ -457,7 +1185,24 @@
     "category": "armadura",
     "name": "Camisão de Malha",
     "summary": "Média · +3 AA · Vantagem +2 vs Cortante · Falha 11 · 4 esp. · 220 Td",
-    "data": {"aa_bonus": 3, "mp_type": "media", "power": {"name": "Camisão de Malha", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 220, "action": "-", "range": "-", "duration": "Falha 11", "extras": "+3 AA · +2 vs Cortante", "flaws": "4 espaços", "formula": "", "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."}}
+    "data": {
+      "aa_bonus": 3,
+      "mp_type": "media",
+      "power": {
+        "name": "Camisão de Malha",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 220,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 11",
+        "extras": "+3 AA · +2 vs Cortante",
+        "flaws": "4 espaços",
+        "formula": "",
+        "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."
+      }
+    }
   },
   {
     "id": "bh-ar-peitoral",
@@ -465,7 +1210,24 @@
     "category": "armadura",
     "name": "Peitoral",
     "summary": "Média · +4 AA · Vantagem +3 vs Perfurante · Falha 10 · 4 esp. · 220 Td",
-    "data": {"aa_bonus": 4, "mp_type": "media", "power": {"name": "Peitoral", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 220, "action": "-", "range": "-", "duration": "Falha 10", "extras": "+4 AA · +3 vs Perfurante", "flaws": "4 espaços", "formula": "", "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."}}
+    "data": {
+      "aa_bonus": 4,
+      "mp_type": "media",
+      "power": {
+        "name": "Peitoral",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 220,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 10",
+        "extras": "+4 AA · +3 vs Perfurante",
+        "flaws": "4 espaços",
+        "formula": "",
+        "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."
+      }
+    }
   },
   {
     "id": "bh-ar-meia-armadura",
@@ -473,7 +1235,24 @@
     "category": "armadura",
     "name": "Meia Armadura",
     "summary": "Média · +5 AA · Vantagem +3 vs Cortante · Falha 12 · 4 esp. · 220 Td",
-    "data": {"aa_bonus": 5, "mp_type": "media", "power": {"name": "Meia Armadura", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 220, "action": "-", "range": "-", "duration": "Falha 12", "extras": "+5 AA · +3 vs Cortante", "flaws": "4 espaços", "formula": "", "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."}}
+    "data": {
+      "aa_bonus": 5,
+      "mp_type": "media",
+      "power": {
+        "name": "Meia Armadura",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 220,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 12",
+        "extras": "+5 AA · +3 vs Cortante",
+        "flaws": "4 espaços",
+        "formula": "",
+        "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."
+      }
+    }
   },
   {
     "id": "bh-ar-placa-hibrida",
@@ -481,7 +1260,24 @@
     "category": "armadura",
     "name": "Placa Híbrida",
     "summary": "Média · +5 AA · Vantagem +3 vs Perfurante · Falha 11 · 4 esp. · 220 Td",
-    "data": {"aa_bonus": 5, "mp_type": "media", "power": {"name": "Placa Híbrida", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 220, "action": "-", "range": "-", "duration": "Falha 11", "extras": "+5 AA · +3 vs Perfurante", "flaws": "4 espaços", "formula": "", "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."}}
+    "data": {
+      "aa_bonus": 5,
+      "mp_type": "media",
+      "power": {
+        "name": "Placa Híbrida",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 220,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 11",
+        "extras": "+5 AA · +3 vs Perfurante",
+        "flaws": "4 espaços",
+        "formula": "",
+        "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."
+      }
+    }
   },
   {
     "id": "bh-ar-conjunto-peitoral",
@@ -489,7 +1285,24 @@
     "category": "armadura",
     "name": "Conjunto com Peitoral",
     "summary": "Pesada · +5 AA · Vantagem +4 vs Perfurante · Falha 12 · 5 esp. · 270 Td",
-    "data": {"aa_bonus": 5, "mp_type": "pesada", "power": {"name": "Conjunto com Peitoral", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 270, "action": "-", "range": "-", "duration": "Falha 12", "extras": "+5 AA · +4 vs Perfurante", "flaws": "5 espaços", "formula": "", "description": "Armadura Pesada: MP = 5 + Mod.VIG."}}
+    "data": {
+      "aa_bonus": 5,
+      "mp_type": "pesada",
+      "power": {
+        "name": "Conjunto com Peitoral",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 270,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 12",
+        "extras": "+5 AA · +4 vs Perfurante",
+        "flaws": "5 espaços",
+        "formula": "",
+        "description": "Armadura Pesada: MP = 5 + Mod.VIG."
+      }
+    }
   },
   {
     "id": "bh-ar-placas",
@@ -497,7 +1310,24 @@
     "category": "armadura",
     "name": "Armadura de Placas",
     "summary": "Pesada · +6 AA · Vantagem +4 vs Concussão/Cortante · 5 esp. · 300 Td",
-    "data": {"aa_bonus": 6, "mp_type": "pesada", "power": {"name": "Armadura de Placas", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 300, "action": "-", "range": "-", "duration": "Falha 12", "extras": "+6 AA · +4 vs Concussão/Cortante", "flaws": "5 espaços", "formula": "", "description": "Armadura Pesada: MP = 5 + Mod.VIG."}}
+    "data": {
+      "aa_bonus": 6,
+      "mp_type": "pesada",
+      "power": {
+        "name": "Armadura de Placas",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 300,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 12",
+        "extras": "+6 AA · +4 vs Concussão/Cortante",
+        "flaws": "5 espaços",
+        "formula": "",
+        "description": "Armadura Pesada: MP = 5 + Mod.VIG."
+      }
+    }
   },
   {
     "id": "bh-ar-cota-malha",
@@ -505,7 +1335,24 @@
     "category": "armadura",
     "name": "Cota de Malha",
     "summary": "Pesada · +6 AA · Vantagem +4 vs Perfurante/Cortante · 6 esp. · 300 Td",
-    "data": {"aa_bonus": 6, "mp_type": "pesada", "power": {"name": "Cota de Malha", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 300, "action": "-", "range": "-", "duration": "Falha 12", "extras": "+6 AA · +4 vs Perfurante/Cortante", "flaws": "6 espaços", "formula": "", "description": "Armadura Pesada: MP = 5 + Mod.VIG."}}
+    "data": {
+      "aa_bonus": 6,
+      "mp_type": "pesada",
+      "power": {
+        "name": "Cota de Malha",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 300,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 12",
+        "extras": "+6 AA · +4 vs Perfurante/Cortante",
+        "flaws": "6 espaços",
+        "formula": "",
+        "description": "Armadura Pesada: MP = 5 + Mod.VIG."
+      }
+    }
   },
   {
     "id": "bh-ar-cota-aneis",
@@ -513,7 +1360,24 @@
     "category": "armadura",
     "name": "Cota de Anéis",
     "summary": "Pesada · +6 AA · Vantagem +4 vs Perfurante/Cortante · 6 esp. · 300 Td",
-    "data": {"aa_bonus": 6, "mp_type": "pesada", "power": {"name": "Cota de Anéis", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 300, "action": "-", "range": "-", "duration": "Falha 12", "extras": "+6 AA · +4 vs Perfurante/Cortante", "flaws": "6 espaços", "formula": "", "description": "Armadura Pesada: MP = 5 + Mod.VIG."}}
+    "data": {
+      "aa_bonus": 6,
+      "mp_type": "pesada",
+      "power": {
+        "name": "Cota de Anéis",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 300,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 12",
+        "extras": "+6 AA · +4 vs Perfurante/Cortante",
+        "flaws": "6 espaços",
+        "formula": "",
+        "description": "Armadura Pesada: MP = 5 + Mod.VIG."
+      }
+    }
   },
   {
     "id": "bh-ar-aco-reforcado",
@@ -521,7 +1385,24 @@
     "category": "armadura",
     "name": "Conjunto de Aço Reforçado",
     "summary": "Pesada · +6 AA · Vantagem +4 vs Concussão/Cortante · 6 esp. · 300 Td",
-    "data": {"aa_bonus": 6, "mp_type": "pesada", "power": {"name": "Conjunto de Aço Reforçado", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 300, "action": "-", "range": "-", "duration": "Falha 12", "extras": "+6 AA · +4 vs Concussão/Cortante", "flaws": "6 espaços", "formula": "", "description": "Armadura Pesada: MP = 5 + Mod.VIG."}}
+    "data": {
+      "aa_bonus": 6,
+      "mp_type": "pesada",
+      "power": {
+        "name": "Conjunto de Aço Reforçado",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 300,
+        "action": "-",
+        "range": "-",
+        "duration": "Falha 12",
+        "extras": "+6 AA · +4 vs Concussão/Cortante",
+        "flaws": "6 espaços",
+        "formula": "",
+        "description": "Armadura Pesada: MP = 5 + Mod.VIG."
+      }
+    }
   },
   {
     "id": "bh-sh-broquel",
@@ -529,7 +1410,24 @@
     "category": "armadura",
     "name": "Broquel",
     "summary": "Escudo · +2 AA · 4 esp. · 90 Td",
-    "data": {"aa_bonus": 2, "mp_type": "escudo", "power": {"name": "Broquel", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 90, "action": "-", "range": "-", "duration": "-", "extras": "+2 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo leve (+2 AA)."}}
+    "data": {
+      "aa_bonus": 2,
+      "mp_type": "escudo",
+      "power": {
+        "name": "Broquel",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 90,
+        "action": "-",
+        "range": "-",
+        "duration": "-",
+        "extras": "+2 AA",
+        "flaws": "Escudo · 4 espaços",
+        "formula": "",
+        "description": "Escudo leve (+2 AA)."
+      }
+    }
   },
   {
     "id": "bh-sh-circular-madeira",
@@ -537,7 +1435,24 @@
     "category": "armadura",
     "name": "Escudo Circular de Madeira",
     "summary": "Escudo · +4 AA · 2 esp. · 100 Td",
-    "data": {"aa_bonus": 4, "mp_type": "escudo", "power": {"name": "Escudo Circular de Madeira", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 100, "action": "-", "range": "-", "duration": "-", "extras": "+4 AA", "flaws": "Escudo · 2 espaços", "formula": "", "description": "Escudo circular (+4 AA)."}}
+    "data": {
+      "aa_bonus": 4,
+      "mp_type": "escudo",
+      "power": {
+        "name": "Escudo Circular de Madeira",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 100,
+        "action": "-",
+        "range": "-",
+        "duration": "-",
+        "extras": "+4 AA",
+        "flaws": "Escudo · 2 espaços",
+        "formula": "",
+        "description": "Escudo circular (+4 AA)."
+      }
+    }
   },
   {
     "id": "bh-sh-circular-grande",
@@ -545,7 +1460,24 @@
     "category": "armadura",
     "name": "Escudo Circular Grande",
     "summary": "Escudo · +5 AA · 4 esp. · 150 Td",
-    "data": {"aa_bonus": 5, "mp_type": "escudo", "power": {"name": "Escudo Circular Grande", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 150, "action": "-", "range": "-", "duration": "-", "extras": "+5 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo circular grande (+5 AA)."}}
+    "data": {
+      "aa_bonus": 5,
+      "mp_type": "escudo",
+      "power": {
+        "name": "Escudo Circular Grande",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 150,
+        "action": "-",
+        "range": "-",
+        "duration": "-",
+        "extras": "+5 AA",
+        "flaws": "Escudo · 4 espaços",
+        "formula": "",
+        "description": "Escudo circular grande (+5 AA)."
+      }
+    }
   },
   {
     "id": "bh-sh-reforcado",
@@ -553,7 +1485,24 @@
     "category": "armadura",
     "name": "Escudo Reforçado",
     "summary": "Escudo · +3 AA · 3 esp. · 200 Td",
-    "data": {"aa_bonus": 3, "mp_type": "escudo", "power": {"name": "Escudo Reforçado", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 200, "action": "-", "range": "-", "duration": "-", "extras": "+3 AA", "flaws": "Escudo · 3 espaços", "formula": "", "description": "Escudo reforçado (+3 AA)."}}
+    "data": {
+      "aa_bonus": 3,
+      "mp_type": "escudo",
+      "power": {
+        "name": "Escudo Reforçado",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 200,
+        "action": "-",
+        "range": "-",
+        "duration": "-",
+        "extras": "+3 AA",
+        "flaws": "Escudo · 3 espaços",
+        "formula": "",
+        "description": "Escudo reforçado (+3 AA)."
+      }
+    }
   },
   {
     "id": "bh-sh-torre",
@@ -561,7 +1510,24 @@
     "category": "armadura",
     "name": "Escudo Torre",
     "summary": "Escudo · +6 AA · 4 esp. · 200 Td",
-    "data": {"aa_bonus": 6, "mp_type": "escudo", "power": {"name": "Escudo Torre", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 200, "action": "-", "range": "-", "duration": "-", "extras": "+6 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo torre (+6 AA)."}}
+    "data": {
+      "aa_bonus": 6,
+      "mp_type": "escudo",
+      "power": {
+        "name": "Escudo Torre",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 200,
+        "action": "-",
+        "range": "-",
+        "duration": "-",
+        "extras": "+6 AA",
+        "flaws": "Escudo · 4 espaços",
+        "formula": "",
+        "description": "Escudo torre (+6 AA)."
+      }
+    }
   },
   {
     "id": "bh-sh-pipa",
@@ -569,7 +1535,24 @@
     "category": "armadura",
     "name": "Escudo de Pipa",
     "summary": "Escudo · +6 AA · 4 esp. · 200 Td",
-    "data": {"aa_bonus": 6, "mp_type": "escudo", "power": {"name": "Escudo de Pipa", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 200, "action": "-", "range": "-", "duration": "-", "extras": "+6 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo de pipa (+6 AA)."}}
+    "data": {
+      "aa_bonus": 6,
+      "mp_type": "escudo",
+      "power": {
+        "name": "Escudo de Pipa",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 200,
+        "action": "-",
+        "range": "-",
+        "duration": "-",
+        "extras": "+6 AA",
+        "flaws": "Escudo · 4 espaços",
+        "formula": "",
+        "description": "Escudo de pipa (+6 AA)."
+      }
+    }
   },
   {
     "id": "bh-sh-pavise",
@@ -577,7 +1560,24 @@
     "category": "armadura",
     "name": "Escudo Pavise",
     "summary": "Escudo · +5 AA · 4 esp. · 250 Td",
-    "data": {"aa_bonus": 5, "mp_type": "escudo", "power": {"name": "Escudo Pavise", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 250, "action": "-", "range": "-", "duration": "-", "extras": "+5 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo pavise (+5 AA)."}}
+    "data": {
+      "aa_bonus": 5,
+      "mp_type": "escudo",
+      "power": {
+        "name": "Escudo Pavise",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 250,
+        "action": "-",
+        "range": "-",
+        "duration": "-",
+        "extras": "+5 AA",
+        "flaws": "Escudo · 4 espaços",
+        "formula": "",
+        "description": "Escudo pavise (+5 AA)."
+      }
+    }
   },
   {
     "id": "bh-sh-yetholm",
@@ -585,7 +1585,24 @@
     "category": "armadura",
     "name": "Escudo Yetholm",
     "summary": "Escudo · +5 AA · 4 esp. · 250 Td",
-    "data": {"aa_bonus": 5, "mp_type": "escudo", "power": {"name": "Escudo Yetholm", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 250, "action": "-", "range": "-", "duration": "-", "extras": "+5 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo Yetholm (+5 AA)."}}
+    "data": {
+      "aa_bonus": 5,
+      "mp_type": "escudo",
+      "power": {
+        "name": "Escudo Yetholm",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 250,
+        "action": "-",
+        "range": "-",
+        "duration": "-",
+        "extras": "+5 AA",
+        "flaws": "Escudo · 4 espaços",
+        "formula": "",
+        "description": "Escudo Yetholm (+5 AA)."
+      }
+    }
   },
   {
     "id": "bh-sh-tarje",
@@ -593,7 +1610,24 @@
     "category": "armadura",
     "name": "Escudo Tarje",
     "summary": "Escudo · +5 AA · 4 esp. · 300 Td",
-    "data": {"aa_bonus": 5, "mp_type": "escudo", "power": {"name": "Escudo Tarje", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 300, "action": "-", "range": "-", "duration": "-", "extras": "+5 AA", "flaws": "Escudo · 4 espaços", "formula": "", "description": "Escudo Tarje (+5 AA)."}}
+    "data": {
+      "aa_bonus": 5,
+      "mp_type": "escudo",
+      "power": {
+        "name": "Escudo Tarje",
+        "category": "Armadura / Escudo",
+        "active": true,
+        "rank": 1,
+        "cost": 300,
+        "action": "-",
+        "range": "-",
+        "duration": "-",
+        "extras": "+5 AA",
+        "flaws": "Escudo · 4 espaços",
+        "formula": "",
+        "description": "Escudo Tarje (+5 AA)."
+      }
+    }
   },
   {
     "id": "bh-rn-estrela",
@@ -601,7 +1635,23 @@
     "category": "runa",
     "name": "Runa da Estrela",
     "summary": "Ativo · Fragmentada · Neófito · 5 PA / 3 SC · 2d6 flamejante + 1d6 concussivo",
-    "data": {"power": {"name": "Runa da Estrela", "category": "Runa", "active": true, "rank": 1, "cost": 3, "action": "5 PA", "range": "6m raio", "duration": "1 Turno", "extras": "Fragmentada · Neófito", "flaws": "Custo 3 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "damage_formula": "2d6+1d6", "description": "Explode em clarão (2d6 flamejante + 1d6 concussivo) e cega alvos em 6m por 1 turno."}}
+    "data": {
+      "power": {
+        "name": "Runa da Estrela",
+        "category": "Runa",
+        "active": true,
+        "rank": 1,
+        "cost": 3,
+        "action": "5 PA",
+        "range": "6m raio",
+        "duration": "1 Turno",
+        "extras": "Fragmentada · Neófito",
+        "flaws": "Custo 3 SC",
+        "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}",
+        "damage_formula": "2d6+1d6",
+        "description": "Explode em clarão (2d6 flamejante + 1d6 concussivo) e cega alvos em 6m por 1 turno."
+      }
+    }
   },
   {
     "id": "bh-rn-horror",
@@ -609,7 +1659,23 @@
     "category": "runa",
     "name": "Runa do Horror",
     "summary": "Ativo · Fragmentada · Neófito · 5 PA / 3 SC · 3d6 Psíquico",
-    "data": {"power": {"name": "Runa do Horror", "category": "Runa", "active": true, "rank": 1, "cost": 3, "action": "5 PA", "range": "Alvo", "duration": "10 min", "extras": "Fragmentada · Neófito", "flaws": "Custo 3 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "damage_formula": "3d6", "description": "Causa 3d6 Psíquico + Vontade ou insanidade temporária por 10 min (1 carga)."}}
+    "data": {
+      "power": {
+        "name": "Runa do Horror",
+        "category": "Runa",
+        "active": true,
+        "rank": 1,
+        "cost": 3,
+        "action": "5 PA",
+        "range": "Alvo",
+        "duration": "10 min",
+        "extras": "Fragmentada · Neófito",
+        "flaws": "Custo 3 SC",
+        "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}",
+        "damage_formula": "3d6",
+        "description": "Causa 3d6 Psíquico + Vontade ou insanidade temporária por 10 min (1 carga)."
+      }
+    }
   },
   {
     "id": "bh-rn-mira",
@@ -617,7 +1683,22 @@
     "category": "runa",
     "name": "Runa da Mira",
     "summary": "Ativa · Fragmentada · Neófito · 6 PA / 4 SC · Acerto automático crítico",
-    "data": {"power": {"name": "Runa da Mira", "category": "Runa", "active": true, "rank": 1, "cost": 4, "action": "6 PA", "range": "Visível", "duration": "Instantâneo", "extras": "Fragmentada · Neófito", "flaws": "Custo 4 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Objeto arremessado acerta alvo visível sem teste; dano sempre crítico."}}
+    "data": {
+      "power": {
+        "name": "Runa da Mira",
+        "category": "Runa",
+        "active": true,
+        "rank": 1,
+        "cost": 4,
+        "action": "6 PA",
+        "range": "Visível",
+        "duration": "Instantâneo",
+        "extras": "Fragmentada · Neófito",
+        "flaws": "Custo 4 SC",
+        "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}",
+        "description": "Objeto arremessado acerta alvo visível sem teste; dano sempre crítico."
+      }
+    }
   },
   {
     "id": "bh-rn-absorcao",
@@ -625,7 +1706,22 @@
     "category": "runa",
     "name": "Runa da Absorção",
     "summary": "Ativa · Fragmentada · Inicial · 10 PA / 8 SC · Absorve 100% de 1 dano",
-    "data": {"power": {"name": "Runa da Absorção", "category": "Runa", "active": true, "rank": 1, "cost": 8, "action": "10 PA", "range": "Pessoal", "duration": "Instantâneo", "extras": "Fragmentada · Inicial", "flaws": "Custo 8 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Objeto imbuído absorve 100% do dano uma única vez e se desfaz."}}
+    "data": {
+      "power": {
+        "name": "Runa da Absorção",
+        "category": "Runa",
+        "active": true,
+        "rank": 1,
+        "cost": 8,
+        "action": "10 PA",
+        "range": "Pessoal",
+        "duration": "Instantâneo",
+        "extras": "Fragmentada · Inicial",
+        "flaws": "Custo 8 SC",
+        "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}",
+        "description": "Objeto imbuído absorve 100% do dano uma única vez e se desfaz."
+      }
+    }
   },
   {
     "id": "bh-rn-ventania",
@@ -633,7 +1729,23 @@
     "category": "runa",
     "name": "Runa da Ventania",
     "summary": "Latente · Fragmentada · Medial · 7 PA / 9 SC · 1d3 concussivo/turno (5m)",
-    "data": {"power": {"name": "Runa da Ventania", "category": "Runa", "active": true, "rank": 1, "cost": 9, "action": "7 PA", "range": "5m raio", "duration": "10 min", "extras": "Fragmentada · Medial", "flaws": "Custo 9 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "damage_formula": "1d3", "description": "Redemoinho arrasta criaturas e objetos leves causando 1d3 concussivo por turno."}}
+    "data": {
+      "power": {
+        "name": "Runa da Ventania",
+        "category": "Runa",
+        "active": true,
+        "rank": 1,
+        "cost": 9,
+        "action": "7 PA",
+        "range": "5m raio",
+        "duration": "10 min",
+        "extras": "Fragmentada · Medial",
+        "flaws": "Custo 9 SC",
+        "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}",
+        "damage_formula": "1d3",
+        "description": "Redemoinho arrasta criaturas e objetos leves causando 1d3 concussivo por turno."
+      }
+    }
   },
   {
     "id": "bh-rn-ferrugem",
@@ -641,7 +1753,22 @@
     "category": "runa",
     "name": "Runa da Ferrugem",
     "summary": "Ativo · Menor · Inicial · 5 PA / 3 SC · Apodrece plantas e enferruja metais",
-    "data": {"power": {"name": "Runa da Ferrugem", "category": "Runa", "active": true, "rank": 1, "cost": 3, "action": "5 PA", "range": "5m raio", "duration": "15 min", "extras": "Menor · Inicial", "flaws": "Custo 3 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Raio de 5m: destrói plantas e enferruja metais."}}
+    "data": {
+      "power": {
+        "name": "Runa da Ferrugem",
+        "category": "Runa",
+        "active": true,
+        "rank": 1,
+        "cost": 3,
+        "action": "5 PA",
+        "range": "5m raio",
+        "duration": "15 min",
+        "extras": "Menor · Inicial",
+        "flaws": "Custo 3 SC",
+        "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}",
+        "description": "Raio de 5m: destrói plantas e enferruja metais."
+      }
+    }
   },
   {
     "id": "bh-rn-visao",
@@ -649,7 +1776,22 @@
     "category": "runa",
     "name": "Runa da Visão",
     "summary": "Ativo · Menor · Medial · 3 PA / 5 SC · Cega, ilumina ou cria escuridão (10m)",
-    "data": {"power": {"name": "Runa da Visão", "category": "Runa", "active": true, "rank": 1, "cost": 5, "action": "3 PA", "range": "10m", "duration": "5 min", "extras": "Menor · Medial", "flaws": "Custo 5 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Provoca cegueira total, ilumina ou cria escuridão completa em até 10m."}}
+    "data": {
+      "power": {
+        "name": "Runa da Visão",
+        "category": "Runa",
+        "active": true,
+        "rank": 1,
+        "cost": 5,
+        "action": "3 PA",
+        "range": "10m",
+        "duration": "5 min",
+        "extras": "Menor · Medial",
+        "flaws": "Custo 5 SC",
+        "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}",
+        "description": "Provoca cegueira total, ilumina ou cria escuridão completa em até 10m."
+      }
+    }
   },
   {
     "id": "bh-rn-armamento",
@@ -657,7 +1799,22 @@
     "category": "runa",
     "name": "Runa do Armamento",
     "summary": "Latente · Menor · Medial · 5 PA / 10 SC · Crítico 10 nos próximos 4 ataques",
-    "data": {"power": {"name": "Runa do Armamento", "category": "Runa", "active": true, "rank": 1, "cost": 10, "action": "5 PA", "range": "Toque", "duration": "4 ataques", "extras": "Menor · Medial", "flaws": "Custo 10 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Aumenta margem de crítico para 10 nos próximos 4 ataques corpo a corpo."}}
+    "data": {
+      "power": {
+        "name": "Runa do Armamento",
+        "category": "Runa",
+        "active": true,
+        "rank": 1,
+        "cost": 10,
+        "action": "5 PA",
+        "range": "Toque",
+        "duration": "4 ataques",
+        "extras": "Menor · Medial",
+        "flaws": "Custo 10 SC",
+        "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}",
+        "description": "Aumenta margem de crítico para 10 nos próximos 4 ataques corpo a corpo."
+      }
+    }
   },
   {
     "id": "bh-rn-feral",
@@ -665,7 +1822,22 @@
     "category": "runa",
     "name": "Runa Feral",
     "summary": "Latente · Menor · Exaltado · 10 PA / 10 SC · Regressão feral em 10m",
-    "data": {"power": {"name": "Runa Feral", "category": "Runa", "active": true, "rank": 1, "cost": 10, "action": "10 PA", "range": "10m raio", "duration": "Indeterminado", "extras": "Menor · Exaltado", "flaws": "Custo 10 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Faz Vertebrati em 10m regredirem ao instinto feral agressivo."}}
+    "data": {
+      "power": {
+        "name": "Runa Feral",
+        "category": "Runa",
+        "active": true,
+        "rank": 1,
+        "cost": 10,
+        "action": "10 PA",
+        "range": "10m raio",
+        "duration": "Indeterminado",
+        "extras": "Menor · Exaltado",
+        "flaws": "Custo 10 SC",
+        "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}",
+        "description": "Faz Vertebrati em 10m regredirem ao instinto feral agressivo."
+      }
+    }
   },
   {
     "id": "bh-rn-selamento",
@@ -673,7 +1845,22 @@
     "category": "runa",
     "name": "Runa do Selamento",
     "summary": "Latente · Menor · Abismal · 13 PA / 15 SC · Tranca ou barreira 4m",
-    "data": {"power": {"name": "Runa do Selamento", "category": "Runa", "active": true, "rank": 1, "cost": 15, "action": "13 PA", "range": "4m raio", "duration": "Indeterminado", "extras": "Menor · Abismal", "flaws": "Custo 15 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Tranca misticamente aberturas ou cria barreira de 4m (teste de Sanidade)."}}
+    "data": {
+      "power": {
+        "name": "Runa do Selamento",
+        "category": "Runa",
+        "active": true,
+        "rank": 1,
+        "cost": 15,
+        "action": "13 PA",
+        "range": "4m raio",
+        "duration": "Indeterminado",
+        "extras": "Menor · Abismal",
+        "flaws": "Custo 15 SC",
+        "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}",
+        "description": "Tranca misticamente aberturas ou cria barreira de 4m (teste de Sanidade)."
+      }
+    }
   },
   {
     "id": "bh-rn-praga",
@@ -681,7 +1868,22 @@
     "category": "runa",
     "name": "Runa da Praga",
     "summary": "Latente · Menor · Abismal · 10 PA / 17 SC · Enxame devorador em 15m",
-    "data": {"power": {"name": "Runa da Praga", "category": "Runa", "active": true, "rank": 1, "cost": 17, "action": "10 PA", "range": "15m raio", "duration": "Indeterminado", "extras": "Menor · Abismal", "flaws": "Custo 17 SC", "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}", "description": "Enxame de insetos consome toda matéria orgânica em 15m."}}
+    "data": {
+      "power": {
+        "name": "Runa da Praga",
+        "category": "Runa",
+        "active": true,
+        "rank": 1,
+        "cost": 17,
+        "action": "10 PA",
+        "range": "15m raio",
+        "duration": "Indeterminado",
+        "extras": "Menor · Abismal",
+        "flaws": "Custo 17 SC",
+        "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}",
+        "description": "Enxame de insetos consome toda matéria orgânica em 15m."
+      }
+    }
   },
   {
     "id": "bh-kt-alquimia",
@@ -689,7 +1891,22 @@
     "category": "kit",
     "name": "Kit de Alquimia",
     "summary": "4 esp. · 5 usos · 20 Td · Ciência* ou Medicina*",
-    "data": {"power": {"name": "Kit de Alquimia", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 20, "action": "Descanso", "range": "-", "duration": "5 usos", "extras": "Ciência* / Medicina*", "flaws": "4 espaços", "formula": "", "description": "Preparo de poções, antídotos e compostos alquímicos."}}
+    "data": {
+      "power": {
+        "name": "Kit de Alquimia",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 5,
+        "cost": 20,
+        "action": "Descanso",
+        "range": "-",
+        "duration": "5 usos",
+        "extras": "Ciência* / Medicina*",
+        "flaws": "4 espaços",
+        "formula": "",
+        "description": "Preparo de poções, antídotos e compostos alquímicos."
+      }
+    }
   },
   {
     "id": "bh-kt-armoraria",
@@ -697,7 +1914,22 @@
     "category": "kit",
     "name": "Kit de Armoraria",
     "summary": "4 esp. · 5 usos · 10 Td · Fortitude ou Instinto",
-    "data": {"power": {"name": "Kit de Armoraria", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 10, "action": "Descanso", "range": "-", "duration": "5 usos", "extras": "Fortitude / Instinto", "flaws": "4 espaços", "formula": "", "description": "Forja e ajuste de armaduras e armas."}}
+    "data": {
+      "power": {
+        "name": "Kit de Armoraria",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 5,
+        "cost": 10,
+        "action": "Descanso",
+        "range": "-",
+        "duration": "5 usos",
+        "extras": "Fortitude / Instinto",
+        "flaws": "4 espaços",
+        "formula": "",
+        "description": "Forja e ajuste de armaduras e armas."
+      }
+    }
   },
   {
     "id": "bh-kt-documentacao",
@@ -705,7 +1937,22 @@
     "category": "kit",
     "name": "Kit de Documentação",
     "summary": "2 esp. · 20 usos · 3 Td · História/Ciência*/Diplomacia/Investigação/Religião",
-    "data": {"power": {"name": "Kit de Documentação", "category": "Kit / Consumível", "active": true, "rank": 20, "cost": 3, "action": "-", "range": "-", "duration": "20 usos", "extras": "Reabastecível", "flaws": "2 espaços", "formula": "", "description": "Pergaminhos, tinta e ferramentas de registro."}}
+    "data": {
+      "power": {
+        "name": "Kit de Documentação",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 20,
+        "cost": 3,
+        "action": "-",
+        "range": "-",
+        "duration": "20 usos",
+        "extras": "Reabastecível",
+        "flaws": "2 espaços",
+        "formula": "",
+        "description": "Pergaminhos, tinta e ferramentas de registro."
+      }
+    }
   },
   {
     "id": "bh-kt-entalhe",
@@ -713,7 +1960,22 @@
     "category": "kit",
     "name": "Kit de Entalhe",
     "summary": "2 esp. · 5 usos · 10 Td · Vontade, Instinto ou Runomância*",
-    "data": {"power": {"name": "Kit de Entalhe", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 10, "action": "Descanso", "range": "-", "duration": "5 usos", "extras": "Vontade / Instinto / Runomância*", "flaws": "2 espaços", "formula": "", "description": "Ferramentas para entalhar madeira, ossos e inscrições."}}
+    "data": {
+      "power": {
+        "name": "Kit de Entalhe",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 5,
+        "cost": 10,
+        "action": "Descanso",
+        "range": "-",
+        "duration": "5 usos",
+        "extras": "Vontade / Instinto / Runomância*",
+        "flaws": "2 espaços",
+        "formula": "",
+        "description": "Ferramentas para entalhar madeira, ossos e inscrições."
+      }
+    }
   },
   {
     "id": "bh-kt-municoes",
@@ -721,7 +1983,22 @@
     "category": "kit",
     "name": "Kit de Fabricação de Munições",
     "summary": "4 esp. · 5 usos · 15 Td · Prestidigitação*/Runomância*/Fortitude/Tenacidade",
-    "data": {"power": {"name": "Kit de Fabricação de Munições", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 15, "action": "Descanso", "range": "-", "duration": "5 usos", "extras": "Repõe munições", "flaws": "4 espaços", "formula": "", "description": "Fabrica e repõe caixas de munição em descanso longo."}}
+    "data": {
+      "power": {
+        "name": "Kit de Fabricação de Munições",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 5,
+        "cost": 15,
+        "action": "Descanso",
+        "range": "-",
+        "duration": "5 usos",
+        "extras": "Repõe munições",
+        "flaws": "4 espaços",
+        "formula": "",
+        "description": "Fabrica e repõe caixas de munição em descanso longo."
+      }
+    }
   },
   {
     "id": "bh-kt-marcacao",
@@ -729,7 +2006,22 @@
     "category": "kit",
     "name": "Ferramenta de Marcação",
     "summary": "3 esp. · Ilimitado (gasta SC) · 10 Td · Vontade/Instinto/Runomância*",
-    "data": {"power": {"name": "Ferramenta de Marcação", "category": "Kit / Consumível", "active": true, "rank": 1, "cost": 10, "action": "-", "range": "-", "duration": "Ilimitado", "extras": "Consome SC", "flaws": "3 espaços", "formula": "", "description": "Instrumento de gravação rúnica e marcação."}}
+    "data": {
+      "power": {
+        "name": "Ferramenta de Marcação",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 1,
+        "cost": 10,
+        "action": "-",
+        "range": "-",
+        "duration": "Ilimitado",
+        "extras": "Consome SC",
+        "flaws": "3 espaços",
+        "formula": "",
+        "description": "Instrumento de gravação rúnica e marcação."
+      }
+    }
   },
   {
     "id": "bh-kt-medico-basico",
@@ -737,7 +2029,22 @@
     "category": "kit",
     "name": "Kit Médico Básico",
     "summary": "3 esp. · 5 usos · 5 Td · Medicina* ou Ciência*",
-    "data": {"power": {"name": "Kit Médico Básico", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 5, "action": "Combate/Descanso", "range": "Toque", "duration": "5 usos", "extras": "Medicina* / Ciência*", "flaws": "3 espaços", "formula": "", "description": "Único kit utilizável em combate sem descanso."}}
+    "data": {
+      "power": {
+        "name": "Kit Médico Básico",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 5,
+        "cost": 5,
+        "action": "Combate/Descanso",
+        "range": "Toque",
+        "duration": "5 usos",
+        "extras": "Medicina* / Ciência*",
+        "flaws": "3 espaços",
+        "formula": "",
+        "description": "Único kit utilizável em combate sem descanso."
+      }
+    }
   },
   {
     "id": "bh-kt-medico-avancado",
@@ -745,7 +2052,22 @@
     "category": "kit",
     "name": "Kit Médico Avançado",
     "summary": "5 esp. · 3 usos · 20 Td · Medicina*",
-    "data": {"power": {"name": "Kit Médico Avançado", "category": "Kit / Consumível", "active": true, "rank": 3, "cost": 20, "action": "Descanso", "range": "Toque", "duration": "3 usos", "extras": "Medicina*", "flaws": "5 espaços", "formula": "", "description": "Cirurgia, doenças e tratamentos complexos."}}
+    "data": {
+      "power": {
+        "name": "Kit Médico Avançado",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 3,
+        "cost": 20,
+        "action": "Descanso",
+        "range": "Toque",
+        "duration": "3 usos",
+        "extras": "Medicina*",
+        "flaws": "5 espaços",
+        "formula": "",
+        "description": "Cirurgia, doenças e tratamentos complexos."
+      }
+    }
   },
   {
     "id": "bh-kt-reparo",
@@ -753,7 +2075,22 @@
     "category": "kit",
     "name": "Kit de Reparo e Manutenção",
     "summary": "3 esp. · 5 usos · 10 Td · Tenacidade, Prestidigitação* ou Fortitude",
-    "data": {"power": {"name": "Kit de Reparo e Manutenção", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 10, "action": "Descanso", "range": "-", "duration": "5 usos", "extras": "Restaura integridade", "flaws": "3 espaços", "formula": "", "description": "Manutenção e reparo de armas e equipamentos."}}
+    "data": {
+      "power": {
+        "name": "Kit de Reparo e Manutenção",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 5,
+        "cost": 10,
+        "action": "Descanso",
+        "range": "-",
+        "duration": "5 usos",
+        "extras": "Restaura integridade",
+        "flaws": "3 espaços",
+        "formula": "",
+        "description": "Manutenção e reparo de armas e equipamentos."
+      }
+    }
   },
   {
     "id": "bh-kt-costura",
@@ -761,7 +2098,22 @@
     "category": "kit",
     "name": "Kit de Costura",
     "summary": "2 esp. · 10 usos · Medicina* ou Prestidigitação*",
-    "data": {"power": {"name": "Kit de Costura", "category": "Kit / Consumível", "active": true, "rank": 10, "cost": 0, "action": "Descanso", "range": "-", "duration": "10 usos", "extras": "Medicina* / Prestidigitação*", "flaws": "2 espaços", "formula": "", "description": "Reparo de couros, roupas e suturas."}}
+    "data": {
+      "power": {
+        "name": "Kit de Costura",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 10,
+        "cost": 0,
+        "action": "Descanso",
+        "range": "-",
+        "duration": "10 usos",
+        "extras": "Medicina* / Prestidigitação*",
+        "flaws": "2 espaços",
+        "formula": "",
+        "description": "Reparo de couros, roupas e suturas."
+      }
+    }
   },
   {
     "id": "bh-it-atadura",
@@ -769,7 +2121,22 @@
     "category": "item",
     "name": "Atadura",
     "summary": "Reativo (0 PA) · Cura Sangramento Leve (1x) / Hemorragia (2x) · 5 usos · 1 esp.",
-    "data": {"power": {"name": "Atadura", "category": "Kit / Consumível", "active": true, "rank": 5, "cost": 0, "action": "0 PA", "range": "Toque", "duration": "5 usos", "extras": "Estanca sangramento", "flaws": "1 espaço", "formula": "", "description": "1x cura Sangramento Leve; 2x cura Hemorragia grave."}}
+    "data": {
+      "power": {
+        "name": "Atadura",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 5,
+        "cost": 0,
+        "action": "0 PA",
+        "range": "Toque",
+        "duration": "5 usos",
+        "extras": "Estanca sangramento",
+        "flaws": "1 espaço",
+        "formula": "",
+        "description": "1x cura Sangramento Leve; 2x cura Hemorragia grave."
+      }
+    }
   },
   {
     "id": "bh-it-pomada",
@@ -777,7 +2144,23 @@
     "category": "item",
     "name": "Pomada Revigorante",
     "summary": "Reativo (0 PA) · Cura 1d2 PV · 2 usos · 1 esp.",
-    "data": {"power": {"name": "Pomada Revigorante", "category": "Kit / Consumível", "active": true, "rank": 2, "cost": 0, "action": "0 PA", "range": "Toque", "duration": "2 usos", "extras": "Cura 1d2 PV", "flaws": "1 espaço", "formula": "", "damage_formula": "1d2", "description": "Cura 1d2 PV por uso."}}
+    "data": {
+      "power": {
+        "name": "Pomada Revigorante",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 2,
+        "cost": 0,
+        "action": "0 PA",
+        "range": "Toque",
+        "duration": "2 usos",
+        "extras": "Cura 1d2 PV",
+        "flaws": "1 espaço",
+        "formula": "",
+        "damage_formula": "1d2",
+        "description": "Cura 1d2 PV por uso."
+      }
+    }
   },
   {
     "id": "bh-it-molotov",
@@ -785,7 +2168,23 @@
     "category": "item",
     "name": "Coquetel Molotov",
     "summary": "Misto · Área 3m · 2d2 dano/rodada + Incendiado · 15 Td · 2 esp.",
-    "data": {"power": {"name": "Coquetel Molotov", "category": "Kit / Consumível", "active": true, "rank": 1, "cost": 15, "action": "5 PA", "range": "Arremesso", "duration": "3m fogo", "extras": "Incendiado", "flaws": "2 espaços", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d2", "description": "Área de 3m de fogo: 2d2 dano/rodada e aplica Incendiado."}}
+    "data": {
+      "power": {
+        "name": "Coquetel Molotov",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 1,
+        "cost": 15,
+        "action": "5 PA",
+        "range": "Arremesso",
+        "duration": "3m fogo",
+        "extras": "Incendiado",
+        "flaws": "2 espaços",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "2d2",
+        "description": "Área de 3m de fogo: 2d2 dano/rodada e aplica Incendiado."
+      }
+    }
   },
   {
     "id": "bh-it-explosivo",
@@ -793,7 +2192,23 @@
     "category": "item",
     "name": "Explosivo Caseiro",
     "summary": "Misto · Área 3m · 2d6 Perfurante + chance de sangramento · 15 Td · 2 esp.",
-    "data": {"power": {"name": "Explosivo Caseiro", "category": "Kit / Consumível", "active": true, "rank": 1, "cost": 15, "action": "5 PA", "range": "Arremesso", "duration": "3m explosão", "extras": "Perfurante", "flaws": "2 espaços", "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d6", "description": "Explosão de 3m: alvos sofrem 2d6 perfurante e 1d2 chance de sangramento."}}
+    "data": {
+      "power": {
+        "name": "Explosivo Caseiro",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 1,
+        "cost": 15,
+        "action": "5 PA",
+        "range": "Arremesso",
+        "duration": "3m explosão",
+        "extras": "Perfurante",
+        "flaws": "2 espaços",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}",
+        "damage_formula": "2d6",
+        "description": "Explosão de 3m: alvos sofrem 2d6 perfurante e 1d2 chance de sangramento."
+      }
+    }
   },
   {
     "id": "bh-it-mochila-p",
@@ -801,7 +2216,22 @@
     "category": "item",
     "name": "Mochila P",
     "summary": "Fornece +9 espaços no inventário · 20 Td",
-    "data": {"power": {"name": "Mochila P", "category": "Kit / Consumível", "active": true, "rank": 1, "cost": 20, "action": "-", "range": "-", "duration": "Ilimitado", "extras": "+9 espaços", "flaws": "-", "formula": "", "description": "Fornece 9 espaços para o inventário."}}
+    "data": {
+      "power": {
+        "name": "Mochila P",
+        "category": "Kit / Consumível",
+        "active": true,
+        "rank": 1,
+        "cost": 20,
+        "action": "-",
+        "range": "-",
+        "duration": "Ilimitado",
+        "extras": "+9 espaços",
+        "flaws": "-",
+        "formula": "",
+        "description": "Fornece 9 espaços para o inventário."
+      }
+    }
   },
   {
     "id": "bh-npc-cao-esfolado",
@@ -814,18 +2244,3326 @@
         "system_id": "bloodhound_adv",
         "role": "npc",
         "data": {
-          "attributes": {"FOR": 2, "AGI": 2, "VIG": 2, "INT": 0, "SAN": 1, "AA": 1, "MP": 10, "TR": 9, "Nível": 1, "EXP": 2, "Combate": 1, "Furtividade": 1, "Percepção": 2},
-          "resources": {"hp": 8, "hp_max": 8, "sc": 6, "sc_max": 6, "pa": 11, "pa_max": 11},
-          "toggles": {"Flagelo": true},
+          "attributes": {
+            "FOR": 2,
+            "AGI": 2,
+            "VIG": 2,
+            "INT": 0,
+            "SAN": 1,
+            "AA": 1,
+            "MP": 10,
+            "TR": 9,
+            "Nível": 1,
+            "EXP": 2,
+            "Combate": 1,
+            "Furtividade": 1,
+            "Percepção": 2
+          },
+          "resources": {
+            "hp": 8,
+            "hp_max": 8,
+            "sc": 6,
+            "sc_max": 6,
+            "pa": 11,
+            "pa_max": 11
+          },
+          "toggles": {
+            "Flagelo": true
+          },
           "fields": {
             "categoria_especie": "Criatura do Flagelo · Besta",
             "fraquezas_tekar": "Sensível a fogo e armas rúnicas.",
             "notas_taticas": "Investe gastando PA de movimento e tenta 2 mordidas (5 PA cada)."
           },
-          "powers": [{"id": "bh-a1", "name": "Mordida Esfolada", "category": "Ataque", "active": true, "rank": 1, "cost": 0, "action": "5 PA", "range": "1m", "duration": "Crítico 12", "extras": "Perfurante", "flaws": "", "formula": "bh+{Combate}+{mod:FOR}", "damage_formula": "1d4+1", "description": "Mordida feroz do Flagelo."}],
+          "powers": [
+            {
+              "id": "bh-a1",
+              "name": "Mordida Esfolada",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+{Combate}+{mod:FOR}",
+              "damage_formula": "1d4+1",
+              "description": "Mordida feroz do Flagelo."
+            }
+          ],
           "notes": "PV 8 · MP 10 · AA 1."
         }
       }
+    }
+  },
+  {
+    "id": "bst-caido-agonizante",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Caído Agonizante",
+    "summary": "Nv. 1 · PV 20 · AA 4 · MP 10 · TR 5 · Espadas Gêmeas 1d6+1d2",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 1,
+            "AGI": 2,
+            "VIG": 2,
+            "INT": 2,
+            "SAN": 0,
+            "AA": 4,
+            "MP": 10,
+            "TR": 5,
+            "Nível": 1,
+            "EXP": 8
+          },
+          "resources": {
+            "hp": 20,
+            "hp_max": 20,
+            "sc": 7,
+            "sc_max": 7,
+            "pa": 10,
+            "pa_max": 10
+          },
+          "toggles": {
+            "Flagelo": true
+          },
+          "fields": {
+            "categoria_especie": "Criatura do Flagelo · Caído",
+            "fraquezas_tekar": "Queimar o corpo impede a fusão.",
+            "notas_taticas": "Pessoa comum viciada em runas."
+          },
+          "powers": [
+            {
+              "id": "bst-a7",
+              "name": "Espadas Gêmeas",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "2m",
+              "duration": "Crítico 11 (2x)",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+2 crit 11",
+              "damage_formula": "1d6+1d2",
+              "description": "+2 para acertar · 1d6+1d2 Cortante"
+            },
+            {
+              "id": "bst-a8",
+              "name": "Espada Curta",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 11",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+2 crit 11",
+              "damage_formula": "1d6",
+              "description": "+2 para acertar · 1d6 Cortante"
+            },
+            {
+              "id": "bst-a9",
+              "name": "Canhão",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Longo",
+              "duration": "Crítico 12",
+              "extras": "Contundente",
+              "flaws": "",
+              "formula": "bh+1",
+              "damage_formula": "2d6+2",
+              "description": "+1 para acertar · 2d6+2 Contundente"
+            },
+            {
+              "id": "bst-h3",
+              "name": "Capa de Peles",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+2 AA e +2 contra Perfurante."
+            },
+            {
+              "id": "bst-h1",
+              "name": "Corpos Fundidos",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Ao morrer, se não for queimado ou afastado a ≥ 1m, funde-se a corpos adjacentes formando criatura maior (Feral)."
+            }
+          ],
+          "notes": "PV 20 · AA 4 · MP 10 · TR 5 · 8 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-caido-desesperador",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Caído Desesperador",
+    "summary": "Nv. 3 · PV 40 · AA 5 · MP 10 · TR 7 · Espadas Gêmeas 1d6+1d2",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 2,
+            "AGI": 2,
+            "VIG": 2,
+            "INT": 2,
+            "SAN": 0,
+            "AA": 5,
+            "MP": 10,
+            "TR": 7,
+            "Nível": 3,
+            "EXP": 12
+          },
+          "resources": {
+            "hp": 40,
+            "hp_max": 40,
+            "sc": 7,
+            "sc_max": 7,
+            "pa": 10,
+            "pa_max": 10
+          },
+          "toggles": {
+            "Flagelo": true
+          },
+          "fields": {
+            "categoria_especie": "Criatura do Flagelo · Caído",
+            "fraquezas_tekar": "Queimar o corpo impede a fusão.",
+            "notas_taticas": "Esquelético, marca rúnica no peito."
+          },
+          "powers": [
+            {
+              "id": "bst-a10",
+              "name": "Espadas Gêmeas",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "2m",
+              "duration": "Crítico 11 (2x)",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+2 crit 11",
+              "damage_formula": "1d6+1d2",
+              "description": "+2 para acertar · 1d6+1d2 Cortante"
+            },
+            {
+              "id": "bst-a11",
+              "name": "Espada Curta",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 11",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+2 crit 11",
+              "damage_formula": "1d6",
+              "description": "+2 para acertar · 1d6 Cortante"
+            },
+            {
+              "id": "bst-a12",
+              "name": "Canhão",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Longo",
+              "duration": "Crítico 12",
+              "extras": "Contundente",
+              "flaws": "",
+              "formula": "bh+1",
+              "damage_formula": "2d6+2",
+              "description": "+1 para acertar · 2d6+2 Contundente"
+            },
+            {
+              "id": "bst-h4",
+              "name": "Couro Batido",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 AA e +2 contra Perfurante."
+            },
+            {
+              "id": "bst-h1",
+              "name": "Corpos Fundidos",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Ao morrer, se não for queimado ou afastado a ≥ 1m, funde-se a corpos adjacentes formando criatura maior (Feral)."
+            }
+          ],
+          "notes": "PV 40 · AA 5 · MP 10 · TR 7 · 12 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-caido-frenetico",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Caído Frenético",
+    "summary": "Nv. 5 · PV 60 · AA 6 · MP 10 · TR 10 · Espadas Gêmeas 1d6+1d2",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 4,
+            "AGI": 4,
+            "VIG": 2,
+            "INT": 1,
+            "SAN": 0,
+            "AA": 6,
+            "MP": 10,
+            "TR": 10,
+            "Nível": 5,
+            "EXP": 5
+          },
+          "resources": {
+            "hp": 60,
+            "hp_max": 60,
+            "sc": 5,
+            "sc_max": 5,
+            "pa": 10,
+            "pa_max": 10
+          },
+          "toggles": {
+            "Flagelo": true,
+            "Frenesi": true
+          },
+          "fields": {
+            "categoria_especie": "Criatura do Flagelo · Caído",
+            "fraquezas_tekar": "Fraqueza a óleo essencial: 1 turno no raio = Atordoado (foge no turno seguinte). Armas imbuídas = Envenenamento Leve (5 acertos = Grave).",
+            "notas_taticas": "Abre com Frenesi."
+          },
+          "powers": [
+            {
+              "id": "bst-a13",
+              "name": "Espadas Gêmeas",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "2m",
+              "duration": "Crítico 11 (2x)",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+2 crit 11",
+              "damage_formula": "1d6+1d2",
+              "description": "+2 para acertar · 1d6+1d2 Cortante"
+            },
+            {
+              "id": "bst-a14",
+              "name": "Machado de Guerra",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "2m",
+              "duration": "Crítico 12 (3x)",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+2",
+              "damage_formula": "2d6",
+              "description": "+2 para acertar · 2d6 Cortante"
+            },
+            {
+              "id": "bst-a15",
+              "name": "Adaga",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12 (3x)",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+2",
+              "damage_formula": "1d2",
+              "description": "+2 para acertar · 1d2 Perfurante"
+            },
+            {
+              "id": "bst-h16",
+              "name": "Frenesi (1x/combate)",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Dura 5 turnos: +2 AA, -5 MP, todos os dados de dano +1d6."
+            },
+            {
+              "id": "bst-h1",
+              "name": "Corpos Fundidos",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Ao morrer, se não for queimado ou afastado a ≥ 1m, funde-se a corpos adjacentes formando criatura maior (Feral)."
+            },
+            {
+              "id": "bst-h17",
+              "name": "Fraqueza a Óleo Essencial",
+              "category": "Fraqueza / Loot",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Fraqueza a óleo essencial: 1 turno no raio = Atordoado (foge no turno seguinte). Armas imbuídas = Envenenamento Leve (5 acertos = Grave)."
+            }
+          ],
+          "notes": "PV 60 · AA 6 · MP 10 · TR 10 · 5 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-caido-sorrateiro",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Caído Sorrateiro",
+    "summary": "Nv. 5 · PV 70 · AA 6 · MP 10 · TR 8 · Espada Curta 1d6",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 1,
+            "AGI": 3,
+            "VIG": 3,
+            "INT": 2,
+            "SAN": 0,
+            "AA": 6,
+            "MP": 10,
+            "TR": 8,
+            "Nível": 5,
+            "EXP": 5
+          },
+          "resources": {
+            "hp": 70,
+            "hp_max": 70,
+            "sc": 5,
+            "sc_max": 5,
+            "pa": 10,
+            "pa_max": 10
+          },
+          "toggles": {
+            "Flagelo": true
+          },
+          "fields": {
+            "categoria_especie": "Criatura do Flagelo · Caído",
+            "fraquezas_tekar": "",
+            "notas_taticas": "Atirador à distância; mantém cobertura."
+          },
+          "powers": [
+            {
+              "id": "bst-a18",
+              "name": "Espada Curta",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 11",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+5 crit 11",
+              "damage_formula": "1d6",
+              "description": "+5 para acertar · 1d6 Cortante"
+            },
+            {
+              "id": "bst-a19",
+              "name": "Bacamarte",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Médio",
+              "duration": "Crítico 12",
+              "extras": "Balístico",
+              "flaws": "",
+              "formula": "bh+6",
+              "damage_formula": "2d6+3",
+              "description": "+6 para acertar · 2d6+3 Balístico"
+            },
+            {
+              "id": "bst-a20",
+              "name": "Estilingue",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Médio",
+              "duration": "Crítico 12",
+              "extras": "Contundente",
+              "flaws": "",
+              "formula": "bh+4",
+              "damage_formula": "1d3+3",
+              "description": "+4 para acertar · 1d3+3 Contundente"
+            },
+            {
+              "id": "bst-h3",
+              "name": "Capa de Peles",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+2 AA e +2 contra Perfurante."
+            },
+            {
+              "id": "bst-h21",
+              "name": "Mãos Rápidas",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Recarrega armas em Ação Livre (0 PA)."
+            },
+            {
+              "id": "bst-h22",
+              "name": "Projétil Corrompido",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Todo acerto causa +1d6 de dano em Sanidade (SC/ST)."
+            },
+            {
+              "id": "bst-h1",
+              "name": "Corpos Fundidos",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Ao morrer, se não for queimado ou afastado a ≥ 1m, funde-se a corpos adjacentes formando criatura maior (Feral)."
+            }
+          ],
+          "notes": "PV 70 · AA 6 · MP 10 · TR 8 · 5 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-flagelado-menor",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Flagelado Menor",
+    "summary": "Nv. 1 · PV 30 · AA 4 · MP 10 · TR 5 · Ataque Desarmado 1d6+1",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 3,
+            "AGI": 3,
+            "VIG": 3,
+            "INT": 0,
+            "SAN": 0,
+            "AA": 4,
+            "MP": 10,
+            "TR": 5,
+            "Nível": 1,
+            "EXP": 7
+          },
+          "resources": {
+            "hp": 30,
+            "hp_max": 30,
+            "sc": 10,
+            "sc_max": 10,
+            "pa": 10,
+            "pa_max": 10
+          },
+          "toggles": {
+            "Flagelo": true
+          },
+          "fields": {
+            "categoria_especie": "Criatura do Flagelo · Flagelado",
+            "fraquezas_tekar": "Fraqueza a óleo essencial: 1 turno no raio = Atordoado (foge no turno seguinte). Armas imbuídas = Envenenamento Leve (5 acertos = Grave).",
+            "notas_taticas": ""
+          },
+          "powers": [
+            {
+              "id": "bst-a23",
+              "name": "Ataque Desarmado",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12",
+              "extras": "",
+              "flaws": "",
+              "formula": "bh+4",
+              "damage_formula": "1d6+1",
+              "description": "+4 para acertar · 1d6+1"
+            },
+            {
+              "id": "bst-h24",
+              "name": "Saliva Tóxica",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Mordida: Resistência Oculta GD II ou 1 dano direto em SC."
+            },
+            {
+              "id": "bst-h2",
+              "name": "Resistência Natural Rúnica",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "RN = 10 (evolui +2 a cada 2 níveis)."
+            },
+            {
+              "id": "bst-h25",
+              "name": "Fraqueza a Óleo Essencial",
+              "category": "Fraqueza / Loot",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Fraqueza a óleo essencial: 1 turno no raio = Atordoado (foge no turno seguinte). Armas imbuídas = Envenenamento Leve (5 acertos = Grave)."
+            }
+          ],
+          "notes": "PV 30 · AA 4 · MP 10 · TR 5 · 7 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-flagelado-descarnado",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Flagelado Descarnado",
+    "summary": "Nv. 3 · PV 60 · AA 5 · MP 10 · TR 7 · Ataque Desarmado 1d6+2",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 4,
+            "AGI": 3,
+            "VIG": 4,
+            "INT": 0,
+            "SAN": 0,
+            "AA": 5,
+            "MP": 10,
+            "TR": 7,
+            "Nível": 3,
+            "EXP": 7
+          },
+          "resources": {
+            "hp": 60,
+            "hp_max": 60,
+            "sc": 13,
+            "sc_max": 13,
+            "pa": 10,
+            "pa_max": 10
+          },
+          "toggles": {
+            "Flagelo": true
+          },
+          "fields": {
+            "categoria_especie": "Criatura do Flagelo · Flagelado",
+            "fraquezas_tekar": "Fraqueza a óleo essencial: 1 turno no raio = Atordoado (foge no turno seguinte). Armas imbuídas = Envenenamento Leve (5 acertos = Grave).",
+            "notas_taticas": ""
+          },
+          "powers": [
+            {
+              "id": "bst-a26",
+              "name": "Ataque Desarmado",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12",
+              "extras": "",
+              "flaws": "",
+              "formula": "bh+6",
+              "damage_formula": "1d6+2",
+              "description": "+6 para acertar · 1d6+2"
+            },
+            {
+              "id": "bst-h27",
+              "name": "Garras Contaminadas",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Resistência Oculta GD II ou 1 dano direto em SC."
+            },
+            {
+              "id": "bst-h28",
+              "name": "Saliva Tóxica",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Mordida: Resistência Oculta GD II ou 1 dano direto em SC."
+            },
+            {
+              "id": "bst-h2",
+              "name": "Resistência Natural Rúnica",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "RN = 10 (evolui +2 a cada 2 níveis)."
+            },
+            {
+              "id": "bst-h29",
+              "name": "Fraqueza a Óleo Essencial",
+              "category": "Fraqueza / Loot",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Fraqueza a óleo essencial: 1 turno no raio = Atordoado (foge no turno seguinte). Armas imbuídas = Envenenamento Leve (5 acertos = Grave)."
+            }
+          ],
+          "notes": "3 EXP no Bestiário / 7 EXP na Aventura."
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-flagelado-superior",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Flagelado Superior",
+    "summary": "Nv. 5 · PV 90 · AA 8 · MP 11 · TR 7 · Ataque Desarmado 1d6+4",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 4,
+            "AGI": 4,
+            "VIG": 4,
+            "INT": 0,
+            "SAN": 0,
+            "AA": 8,
+            "MP": 11,
+            "TR": 7,
+            "Nível": 5,
+            "EXP": 26
+          },
+          "resources": {
+            "hp": 90,
+            "hp_max": 90,
+            "sc": 15,
+            "sc_max": 15,
+            "pa": 10,
+            "pa_max": 10
+          },
+          "toggles": {
+            "Flagelo": true
+          },
+          "fields": {
+            "categoria_especie": "Criatura do Flagelo · Flagelado",
+            "fraquezas_tekar": "Fraqueza a óleo essencial: 1 turno no raio = Atordoado (foge no turno seguinte). Armas imbuídas = Envenenamento Leve (5 acertos = Grave).",
+            "notas_taticas": "Comum na fronteira Norstrad/Bravessal."
+          },
+          "powers": [
+            {
+              "id": "bst-a30",
+              "name": "Ataque Desarmado",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12",
+              "extras": "",
+              "flaws": "",
+              "formula": "bh+7",
+              "damage_formula": "1d6+4",
+              "description": "+7 para acertar · 1d6+4"
+            },
+            {
+              "id": "bst-h31",
+              "name": "Garras Contaminadas & Saliva Tóxica",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Resistência Oculta GD II ou 1 dano em SC."
+            },
+            {
+              "id": "bst-h2",
+              "name": "Resistência Natural Rúnica",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "RN = 10 (evolui +2 a cada 2 níveis)."
+            },
+            {
+              "id": "bst-h32",
+              "name": "Fraqueza a Óleo Essencial",
+              "category": "Fraqueza / Loot",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Fraqueza a óleo essencial: 1 turno no raio = Atordoado (foge no turno seguinte). Armas imbuídas = Envenenamento Leve (5 acertos = Grave)."
+            }
+          ],
+          "notes": "PV 90 · AA 8 · MP 11 · TR 7 · 26 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-flagelado-oportunista",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Flagelado Oportunista",
+    "summary": "Nv. 9 · PV 90 · AA 10 · MP 12 · TR 13 · Ataque Desarmado 2d6+4",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 6,
+            "AGI": 5,
+            "VIG": 4,
+            "INT": 1,
+            "SAN": 0,
+            "AA": 10,
+            "MP": 12,
+            "TR": 13,
+            "Nível": 9,
+            "EXP": 9
+          },
+          "resources": {
+            "hp": 90,
+            "hp_max": 90,
+            "sc": 10,
+            "sc_max": 10,
+            "pa": 10,
+            "pa_max": 10
+          },
+          "toggles": {
+            "Flagelo": true
+          },
+          "fields": {
+            "categoria_especie": "Criatura do Flagelo · Flagelado",
+            "fraquezas_tekar": "Fraqueza a Tékar: arma/projétil de Tékar causa +1d6 de dano direto nos PV.",
+            "notas_taticas": "Atrai o grupo com vozes falsas."
+          },
+          "powers": [
+            {
+              "id": "bst-a33",
+              "name": "Ataque Desarmado",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12",
+              "extras": "",
+              "flaws": "",
+              "formula": "bh+8",
+              "damage_formula": "2d6+4",
+              "description": "+8 para acertar · 2d6+4"
+            },
+            {
+              "id": "bst-h34",
+              "name": "Garras Contaminadas",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Fortitude GD III ou 2 pontos em SC."
+            },
+            {
+              "id": "bst-h35",
+              "name": "Saliva Tóxica",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Resistência Oculta GD IV ou 3 pontos em SC."
+            },
+            {
+              "id": "bst-h36",
+              "name": "Estrategista",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Mimetiza vozes (pedidos de socorro, choro) para atrair presas."
+            },
+            {
+              "id": "bst-h37",
+              "name": "Fraqueza a Tékar",
+              "category": "Fraqueza / Loot",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Fraqueza a Tékar: arma/projétil de Tékar causa +1d6 de dano direto nos PV."
+            }
+          ],
+          "notes": "PV 90 · AA 10 · MP 12 · TR 13 · 9 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-flagelado-hediondo",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Flagelado Hediondo",
+    "summary": "Nv. 10 · PV 130 · AA 10 · MP 12 · TR 13 · Ataque Desarmado 2d6+6",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 5,
+            "AGI": 5,
+            "VIG": 5,
+            "INT": 0,
+            "SAN": 0,
+            "AA": 10,
+            "MP": 12,
+            "TR": 13,
+            "Nível": 10,
+            "EXP": 10
+          },
+          "resources": {
+            "hp": 130,
+            "hp_max": 130,
+            "sc": 5,
+            "sc_max": 5,
+            "pa": 10,
+            "pa_max": 10
+          },
+          "toggles": {
+            "Flagelo": true
+          },
+          "fields": {
+            "categoria_especie": "Criatura do Flagelo · Flagelado",
+            "fraquezas_tekar": "",
+            "notas_taticas": "Chefe de horda."
+          },
+          "powers": [
+            {
+              "id": "bst-a38",
+              "name": "Ataque Desarmado",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12",
+              "extras": "",
+              "flaws": "",
+              "formula": "bh+10",
+              "damage_formula": "2d6+6",
+              "description": "+10 para acertar · 2d6+6"
+            },
+            {
+              "id": "bst-h39",
+              "name": "Garras Contaminadas",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Fortitude GD III ou 3 pontos em SC."
+            },
+            {
+              "id": "bst-h40",
+              "name": "Saliva Tóxica",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Resistência Oculta GD IV ou 3 pontos em SC."
+            },
+            {
+              "id": "bst-h41",
+              "name": "Colmeia",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "1x a cada 3 turnos: frenesi (-5 MP, +1d6 em todo dano). Em 1/4 PV ruge e convoca até 3 Flagelados."
+            }
+          ],
+          "notes": "PV 130 · AA 10 · MP 12 · TR 13 · 10 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-feral-corruptor",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Feral Corruptor",
+    "summary": "Nv. 7 · PV 150 · AA 8 · MP 12 · TR 12 · Ataque Desarmado 2d6+4",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 5,
+            "AGI": 4,
+            "VIG": 4,
+            "INT": 2,
+            "SAN": 0,
+            "AA": 8,
+            "MP": 12,
+            "TR": 12,
+            "Nível": 7,
+            "EXP": 12
+          },
+          "resources": {
+            "hp": 150,
+            "hp_max": 150,
+            "sc": 5,
+            "sc_max": 5,
+            "pa": 10,
+            "pa_max": 10
+          },
+          "toggles": {
+            "Flagelo": true,
+            "Ferais": true
+          },
+          "fields": {
+            "categoria_especie": "Criatura do Flagelo · Feral",
+            "fraquezas_tekar": "Fraqueza a Tékar: arma/projétil de Tékar causa +1d6 de dano direto nos PV.",
+            "notas_taticas": ""
+          },
+          "powers": [
+            {
+              "id": "bst-a42",
+              "name": "Ataque Desarmado",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12",
+              "extras": "",
+              "flaws": "",
+              "formula": "bh+4",
+              "damage_formula": "2d6+4",
+              "description": "+4 para acertar · 2d6+4"
+            },
+            {
+              "id": "bst-a43",
+              "name": "Projétil Ósseo",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Médio",
+              "duration": "Crítico 12",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+4",
+              "damage_formula": "2d6",
+              "description": "+4 para acertar · 2d6 Perfurante"
+            },
+            {
+              "id": "bst-h44",
+              "name": "Sonho Corrompido (5 PA)",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Assume rosto de ente querido. Resistência Oculta vs TR 12; falha = todo dano da criatura causa +1d6 em Sanidade."
+            },
+            {
+              "id": "bst-h45",
+              "name": "Armadura Desmantelada",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Em 1/4 PV, Ação Simples (1 PA): +3 AA até morrer."
+            },
+            {
+              "id": "bst-h46",
+              "name": "Absorção",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Em crítico, alvo testa AGI vs FOR; falha = preso, perde 1d6 PV/turno (absorvido em 1 PV)."
+            },
+            {
+              "id": "bst-h47",
+              "name": "Fraqueza a Tékar",
+              "category": "Fraqueza / Loot",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Fraqueza a Tékar: arma/projétil de Tékar causa +1d6 de dano direto nos PV."
+            }
+          ],
+          "notes": "PV 150 · AA 8 · MP 12 · TR 12 · 12 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-feral-putrefato",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Feral Putrefato",
+    "summary": "Nv. 10 · PV 100 · AA 10 · MP 12 · TR 14 · Ataque Desarmado 2d6+2",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 6,
+            "AGI": 6,
+            "VIG": 3,
+            "INT": 1,
+            "SAN": 0,
+            "AA": 10,
+            "MP": 12,
+            "TR": 14,
+            "Nível": 10,
+            "EXP": 14
+          },
+          "resources": {
+            "hp": 100,
+            "hp_max": 100,
+            "sc": 5,
+            "sc_max": 5,
+            "pa": 10,
+            "pa_max": 10
+          },
+          "toggles": {
+            "Flagelo": true,
+            "Ferais": true
+          },
+          "fields": {
+            "categoria_especie": "Criatura do Flagelo · Feral",
+            "fraquezas_tekar": "Fraqueza a Tékar: arma/projétil de Tékar causa +1d6 de dano direto nos PV.",
+            "notas_taticas": "Não fique adjacente quando estiver quase morto."
+          },
+          "powers": [
+            {
+              "id": "bst-a48",
+              "name": "Ataque Desarmado",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12",
+              "extras": "",
+              "flaws": "",
+              "formula": "bh+5",
+              "damage_formula": "2d6+2",
+              "description": "+5 para acertar · 2d6+2"
+            },
+            {
+              "id": "bst-a49",
+              "name": "Projétil Improvisado",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Médio",
+              "duration": "Crítico 12",
+              "extras": "+1d6 Corrosivo",
+              "flaws": "",
+              "formula": "bh+5",
+              "damage_formula": "1d6+2+1d6",
+              "description": "+5 para acertar · 1d6+2+1d6 +1d6 Corrosivo"
+            },
+            {
+              "id": "bst-a50",
+              "name": "Agarrão",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12",
+              "extras": "Agarrar",
+              "flaws": "",
+              "formula": "bh+4",
+              "damage_formula": "",
+              "description": "+4 para acertar ·  Agarrar"
+            },
+            {
+              "id": "bst-h51",
+              "name": "Armadura Desmantelada",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Em 1/4 PV, Ação Simples: +3 AA até morrer."
+            },
+            {
+              "id": "bst-h52",
+              "name": "Liquefação",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Ao sofrer crítico: vapor corrosivo 5m, 1d6 Corrosivo (2d6 se <1m) + Vontade vs TR 14 ou Paralisia."
+            },
+            {
+              "id": "bst-h53",
+              "name": "Explosão Corrosiva",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Em ≤ 3 PV explode em 5m: AGI vs TR 14 ou 1d6 Corrosivo (2d6 se <1m)."
+            },
+            {
+              "id": "bst-h54",
+              "name": "Fraqueza a Tékar",
+              "category": "Fraqueza / Loot",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Fraqueza a Tékar: arma/projétil de Tékar causa +1d6 de dano direto nos PV."
+            }
+          ],
+          "notes": "PV 100 · AA 10 · MP 12 · TR 14 · 14 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-bandido-aprendiz",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Bandido Aprendiz",
+    "summary": "Nv. 3 · PV 45 · AA 7 · MP 11 · TR 7 · Espada Curta 1d6",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 3,
+            "AGI": 1,
+            "VIG": 2,
+            "INT": 0,
+            "SAN": 1,
+            "AA": 7,
+            "MP": 11,
+            "TR": 7,
+            "Nível": 3,
+            "EXP": 3,
+            "Intimidação": 3,
+            "Sobrevivência*": 3,
+            "Combate": 3,
+            "Impulso": 3,
+            "Instinto": 3,
+            "Percepção": 3,
+            "Furtividade": 3
+          },
+          "resources": {
+            "hp": 45,
+            "hp_max": 45,
+            "sc": 10,
+            "sc_max": 10,
+            "pa": 12,
+            "pa_max": 12
+          },
+          "toggles": {},
+          "fields": {
+            "categoria_especie": "Inimigo Comum · Bandido",
+            "fraquezas_tekar": "",
+            "notas_taticas": ""
+          },
+          "powers": [
+            {
+              "id": "bst-a55",
+              "name": "Espada Curta",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 11",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+3 crit 11",
+              "damage_formula": "1d6",
+              "description": "+3 para acertar · 1d6 Cortante"
+            },
+            {
+              "id": "bst-a56",
+              "name": "Arco Curto",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Curto",
+              "duration": "Crítico 12",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+2",
+              "damage_formula": "1d6+3",
+              "description": "+2 para acertar · 1d6+3 Perfurante"
+            },
+            {
+              "id": "bst-h4",
+              "name": "Couro Batido",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 AA e +2 contra Perfurante."
+            },
+            {
+              "id": "bst-h57",
+              "name": "Ataque Calculado",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Em metade dos PV: frenesi, gasta todos os PA atacando o alvo mais fraco."
+            }
+          ],
+          "notes": "PV 45 · AA 7 · MP 11 · TR 7 · 3 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-bandido-chefe",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Bandido Chefe",
+    "summary": "Nv. 5 · PV 75 · AA 7 · MP 11 · TR 7 · Machado de Guerra 2d6",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 4,
+            "AGI": 1,
+            "VIG": 2,
+            "INT": 0,
+            "SAN": 1,
+            "AA": 7,
+            "MP": 11,
+            "TR": 7,
+            "Nível": 5,
+            "EXP": 5,
+            "Intimidação": 3,
+            "Sobrevivência*": 4,
+            "Combate": 3,
+            "Impulso": 3,
+            "Instinto": 3,
+            "Percepção": 4,
+            "Furtividade": 3,
+            "Pontaria": 4
+          },
+          "resources": {
+            "hp": 75,
+            "hp_max": 75,
+            "sc": 10,
+            "sc_max": 10,
+            "pa": 12,
+            "pa_max": 12
+          },
+          "toggles": {},
+          "fields": {
+            "categoria_especie": "Inimigo Comum · Bandido",
+            "fraquezas_tekar": "",
+            "notas_taticas": "Líder: derrube primeiro."
+          },
+          "powers": [
+            {
+              "id": "bst-a58",
+              "name": "Machado de Guerra",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "2m",
+              "duration": "Crítico 12 (3x)",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+5",
+              "damage_formula": "2d6",
+              "description": "+5 para acertar · 2d6 Cortante"
+            },
+            {
+              "id": "bst-a59",
+              "name": "Bacamarte",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Médio",
+              "duration": "Crítico 12",
+              "extras": "Balístico",
+              "flaws": "",
+              "formula": "bh+6",
+              "damage_formula": "2d6+3",
+              "description": "+6 para acertar · 2d6+3 Balístico"
+            },
+            {
+              "id": "bst-a60",
+              "name": "Arco Curto",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Curto",
+              "duration": "Crítico 12",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+2",
+              "damage_formula": "1d6+3",
+              "description": "+2 para acertar · 1d6+3 Perfurante"
+            },
+            {
+              "id": "bst-h4",
+              "name": "Couro Batido",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 AA e +2 contra Perfurante."
+            },
+            {
+              "id": "bst-h61",
+              "name": "Chuva de Ataques",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "A cada 2 turnos, aliados a até 2m disparam até 10 flechas."
+            },
+            {
+              "id": "bst-h62",
+              "name": "Reação Precisa",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Reação corpo a corpo sempre acerta em ponto crítico."
+            }
+          ],
+          "notes": "PV 75 · AA 7 · MP 11 · TR 7 · 5 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-merc-aprendiz-1",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Aprendiz de Mercenário (Nv. 1)",
+    "summary": "Nv. 1 · PV 15 · AA 7 · MP 11 · TR 9 · Espada Curta 1d6",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 1,
+            "AGI": 3,
+            "VIG": 2,
+            "INT": 1,
+            "SAN": 1,
+            "AA": 7,
+            "MP": 11,
+            "TR": 9,
+            "Nível": 1,
+            "EXP": 5
+          },
+          "resources": {
+            "hp": 15,
+            "hp_max": 15,
+            "sc": 10,
+            "sc_max": 10,
+            "pa": 12,
+            "pa_max": 12
+          },
+          "toggles": {},
+          "fields": {
+            "categoria_especie": "Inimigo Comum · Mercenário",
+            "fraquezas_tekar": "",
+            "notas_taticas": "Versão da Aventura (Retorno a Três Rios)."
+          },
+          "powers": [
+            {
+              "id": "bst-a63",
+              "name": "Espada Curta",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 11",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+2 crit 11",
+              "damage_formula": "1d6",
+              "description": "+2 para acertar · 1d6 Cortante"
+            },
+            {
+              "id": "bst-a64",
+              "name": "Arco Curto",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Curto",
+              "duration": "Crítico 12",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+3",
+              "damage_formula": "1d6+3",
+              "description": "+3 para acertar · 1d6+3 Perfurante"
+            },
+            {
+              "id": "bst-h4",
+              "name": "Couro Batido",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 AA e +2 contra Perfurante."
+            }
+          ],
+          "notes": "PV 15 · AA 7 · MP 11 · TR 9 · 5 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-merc-aprendiz-3",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Aprendiz de Mercenário (Nv. 3)",
+    "summary": "Nv. 3 · PV 55 · AA 7 · MP 13 · TR 9 · Espada Curta 1d6",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 1,
+            "AGI": 4,
+            "VIG": 2,
+            "INT": 1,
+            "SAN": 1,
+            "AA": 7,
+            "MP": 13,
+            "TR": 9,
+            "Nível": 3,
+            "EXP": 3,
+            "Intimidação": 3,
+            "Sobrevivência*": 3,
+            "Combate": 3,
+            "Impulso": 3,
+            "Instinto": 3,
+            "Percepção": 3,
+            "Pontaria": 3
+          },
+          "resources": {
+            "hp": 55,
+            "hp_max": 55,
+            "sc": 10,
+            "sc_max": 10,
+            "pa": 12,
+            "pa_max": 12
+          },
+          "toggles": {},
+          "fields": {
+            "categoria_especie": "Inimigo Comum · Mercenário",
+            "fraquezas_tekar": "",
+            "notas_taticas": "Versão do Bestiário."
+          },
+          "powers": [
+            {
+              "id": "bst-a65",
+              "name": "Espada Curta",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 11",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+4 crit 11",
+              "damage_formula": "1d6",
+              "description": "+4 para acertar · 1d6 Cortante"
+            },
+            {
+              "id": "bst-a66",
+              "name": "Arco Curto",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Curto",
+              "duration": "Crítico 12",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+5",
+              "damage_formula": "1d6+3",
+              "description": "+5 para acertar · 1d6+3 Perfurante"
+            },
+            {
+              "id": "bst-h4",
+              "name": "Couro Batido",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 AA e +2 contra Perfurante."
+            },
+            {
+              "id": "bst-h67",
+              "name": "Ataque Improvisado",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Arma improvisada causa 1d6 Cortante."
+            },
+            {
+              "id": "bst-h68",
+              "name": "Ação Rápida",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "2º ataque do turno vira Ação Simples (1 PA)."
+            }
+          ],
+          "notes": "PV 55 · AA 7 · MP 13 · TR 9 · 3 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-merc-iniciante",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Mercenário Iniciante",
+    "summary": "Nv. 4 · PV 60 · AA 7 · MP 13 · TR 9 · Espada Curta 1d6",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 1,
+            "AGI": 4,
+            "VIG": 2,
+            "INT": 1,
+            "SAN": 1,
+            "AA": 7,
+            "MP": 13,
+            "TR": 9,
+            "Nível": 4,
+            "EXP": 12,
+            "Intimidação": 3,
+            "Sobrevivência*": 3,
+            "Combate": 3,
+            "Impulso": 3,
+            "Instinto": 3,
+            "Percepção": 3,
+            "Pontaria": 3
+          },
+          "resources": {
+            "hp": 60,
+            "hp_max": 60,
+            "sc": 10,
+            "sc_max": 10,
+            "pa": 12,
+            "pa_max": 12
+          },
+          "toggles": {},
+          "fields": {
+            "categoria_especie": "Inimigo Comum · Mercenário",
+            "fraquezas_tekar": "",
+            "notas_taticas": ""
+          },
+          "powers": [
+            {
+              "id": "bst-a69",
+              "name": "Espada Curta",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 11",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+4 crit 11",
+              "damage_formula": "1d6",
+              "description": "+4 para acertar · 1d6 Cortante"
+            },
+            {
+              "id": "bst-a70",
+              "name": "Arco Curto",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Curto",
+              "duration": "Crítico 12",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+5",
+              "damage_formula": "1d6+3",
+              "description": "+5 para acertar · 1d6+3 Perfurante"
+            },
+            {
+              "id": "bst-h4",
+              "name": "Couro Batido",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 AA e +2 contra Perfurante."
+            },
+            {
+              "id": "bst-h71",
+              "name": "Ataque Improvisado",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Arma improvisada causa 1d6 Cortante."
+            },
+            {
+              "id": "bst-h72",
+              "name": "Ação Rápida",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "2º ataque do turno vira Ação Simples (1 PA)."
+            }
+          ],
+          "notes": "PV 60 · AA 7 · MP 13 · TR 9 · 12 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-merc-encarregado",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Mercenário Encarregado",
+    "summary": "Nv. 5 · PV 75 · AA 5 · MP 13 · TR 9 · Espada Curta Melhorada 1d6",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 1,
+            "AGI": 5,
+            "VIG": 3,
+            "INT": 2,
+            "SAN": 1,
+            "AA": 5,
+            "MP": 13,
+            "TR": 9,
+            "Nível": 5,
+            "EXP": 20
+          },
+          "resources": {
+            "hp": 75,
+            "hp_max": 75,
+            "sc": 10,
+            "sc_max": 10,
+            "pa": 14,
+            "pa_max": 14
+          },
+          "toggles": {},
+          "fields": {
+            "categoria_especie": "Inimigo Comum · Mercenário",
+            "fraquezas_tekar": "",
+            "notas_taticas": "Causa sangramento até estancar."
+          },
+          "powers": [
+            {
+              "id": "bst-a73",
+              "name": "Espada Curta Melhorada",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 11",
+              "extras": "Cortante · Sangramento 1d6+3/rodada",
+              "flaws": "",
+              "formula": "bh+6 crit 11",
+              "damage_formula": "1d6",
+              "description": "+6 para acertar · 1d6 Cortante · Sangramento 1d6+3/rodada"
+            },
+            {
+              "id": "bst-a74",
+              "name": "Arco Curto",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Curto",
+              "duration": "Crítico 12",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+5",
+              "damage_formula": "1d6+3",
+              "description": "+5 para acertar · 1d6+3 Perfurante"
+            },
+            {
+              "id": "bst-h5",
+              "name": "Couro Escamado",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 AA e +2 contra Cortante."
+            }
+          ],
+          "notes": "PV 75 · AA 5 · MP 13 · TR 9 · 20 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-ladrao-silencioso",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Ladrão Silencioso",
+    "summary": "Nv. 2 · PV 20 · AA 5 · MP 10 · TR 10 · Adaga 1d2",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 1,
+            "AGI": 2,
+            "VIG": 1,
+            "INT": 2,
+            "SAN": 1,
+            "AA": 5,
+            "MP": 10,
+            "TR": 10,
+            "Nível": 2,
+            "EXP": 2,
+            "Combate": 3,
+            "Pontaria": 3,
+            "Percepção": 3,
+            "Instinto": 3
+          },
+          "resources": {
+            "hp": 20,
+            "hp_max": 20,
+            "sc": 13,
+            "sc_max": 13,
+            "pa": 12,
+            "pa_max": 12
+          },
+          "toggles": {},
+          "fields": {
+            "categoria_especie": "Inimigo Comum · Ladrão",
+            "fraquezas_tekar": "",
+            "notas_taticas": ""
+          },
+          "powers": [
+            {
+              "id": "bst-a75",
+              "name": "Adaga",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12 (3x)",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+2",
+              "damage_formula": "1d2",
+              "description": "+2 para acertar · 1d2 Perfurante"
+            },
+            {
+              "id": "bst-a76",
+              "name": "Espada Curta",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 11",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+2 crit 11",
+              "damage_formula": "1d6",
+              "description": "+2 para acertar · 1d6 Cortante"
+            },
+            {
+              "id": "bst-a77",
+              "name": "Besta de Mão",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Curto",
+              "duration": "Crítico 12",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+1",
+              "damage_formula": "1d6+3",
+              "description": "+1 para acertar · 1d6+3 Perfurante"
+            },
+            {
+              "id": "bst-h3",
+              "name": "Capa de Peles",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+2 AA e +2 contra Perfurante."
+            },
+            {
+              "id": "bst-h78",
+              "name": "Mão Leve",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "3x/dia vantagem em Prestidigitação, Diplomacia ou Percepção."
+            },
+            {
+              "id": "bst-h79",
+              "name": "Ataque Sorrateiro",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 PA adiciona crítico com adaga/espada curta; furtivo = crítico automático."
+            },
+            {
+              "id": "bst-h80",
+              "name": "Fuga Sagaz",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Vantagem em Furtividade/Impulso/Diplomacia em desvantagem numérica."
+            }
+          ],
+          "notes": "PV 20 · AA 5 · MP 10 · TR 10 · 2 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-ladrao-especialista",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Ladrão Especialista",
+    "summary": "Nv. 4 · PV 45 · AA 5 · MP 12 · TR 12 · Adaga 1d2",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 1,
+            "AGI": 4,
+            "VIG": 2,
+            "INT": 2,
+            "SAN": 1,
+            "AA": 5,
+            "MP": 12,
+            "TR": 12,
+            "Nível": 4,
+            "EXP": 4,
+            "Combate": 3,
+            "Pontaria": 3,
+            "Percepção": 3,
+            "Instinto": 3
+          },
+          "resources": {
+            "hp": 45,
+            "hp_max": 45,
+            "sc": 15,
+            "sc_max": 15,
+            "pa": 12,
+            "pa_max": 12
+          },
+          "toggles": {},
+          "fields": {
+            "categoria_especie": "Inimigo Comum · Ladrão",
+            "fraquezas_tekar": "",
+            "notas_taticas": ""
+          },
+          "powers": [
+            {
+              "id": "bst-a81",
+              "name": "Adaga",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12 (3x)",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+2",
+              "damage_formula": "1d2",
+              "description": "+2 para acertar · 1d2 Perfurante"
+            },
+            {
+              "id": "bst-a82",
+              "name": "Espada Curta",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 11",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+2 crit 11",
+              "damage_formula": "1d6",
+              "description": "+2 para acertar · 1d6 Cortante"
+            },
+            {
+              "id": "bst-a83",
+              "name": "Besta de Mão",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Curto",
+              "duration": "Crítico 12",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+1",
+              "damage_formula": "1d6+3",
+              "description": "+1 para acertar · 1d6+3 Perfurante"
+            },
+            {
+              "id": "bst-h3",
+              "name": "Capa de Peles",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+2 AA e +2 contra Perfurante."
+            },
+            {
+              "id": "bst-h84",
+              "name": "Mão Leve",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "3x/dia vantagem em Prestidigitação, Diplomacia ou Percepção."
+            },
+            {
+              "id": "bst-h85",
+              "name": "Ataque Improvisado",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Em ambiente urbano movimentado, convoca 1d6 aliados da multidão."
+            }
+          ],
+          "notes": "PV 45 · AA 5 · MP 12 · TR 12 · 4 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-eco-halts-sinder",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Dr. Halts Sinder, \"O Magnata\"",
+    "summary": "Nv. 10 · PV 69 · AA 8 · MP 11 · TR 12 · Pistola de Repetição 2d2+3",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 0,
+            "AGI": 1,
+            "VIG": 3,
+            "INT": 4,
+            "SAN": 4,
+            "AA": 8,
+            "MP": 11,
+            "TR": 12,
+            "Nível": 10,
+            "EXP": 10
+          },
+          "resources": {
+            "hp": 69,
+            "hp_max": 69,
+            "sc": 25,
+            "sc_max": 25,
+            "pa": 12,
+            "pa_max": 12
+          },
+          "toggles": {
+            "Eco": true,
+            "Notívago": true
+          },
+          "fields": {
+            "categoria_especie": "Eco · Felídeo Notívago",
+            "fraquezas_tekar": "",
+            "notas_taticas": "Contrata o grupo; oculta intenções com runa primordial."
+          },
+          "powers": [
+            {
+              "id": "bst-a86",
+              "name": "Pistola de Repetição",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Curto",
+              "duration": "Crítico 12",
+              "extras": "Balístico · 2 atq/turno",
+              "flaws": "",
+              "formula": "bh+4",
+              "damage_formula": "2d2+3",
+              "description": "+4 para acertar · 2d2+3 Balístico · 2 atq/turno"
+            },
+            {
+              "id": "bst-h5",
+              "name": "Couro Escamado",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 AA e +2 contra Cortante."
+            },
+            {
+              "id": "bst-h6",
+              "name": "Resistência Rúnica Notívaga",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Todo dano/efeito em sanidade é reduzido pela metade."
+            },
+            {
+              "id": "bst-h87",
+              "name": "Acadêmico – Analista (Nv. 10)",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Todas as habilidades da classe até o Nv. 10."
+            }
+          ],
+          "notes": "PV 69 · AA 8 · MP 11 · TR 12 · 10 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-eco-gallatus",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Gallatus, \"O Capacho\"",
+    "summary": "Nv. 6 · PV 47 · AA 7 · MP 13 · TR 11 · Espadas Gêmeas 1d6+1d2",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 2,
+            "AGI": 4,
+            "VIG": 2,
+            "INT": 2,
+            "SAN": 1,
+            "AA": 7,
+            "MP": 13,
+            "TR": 11,
+            "Nível": 6,
+            "EXP": 6,
+            "Furtividade": 3,
+            "Percepção": 1,
+            "Combate": 4,
+            "Pontaria": 3,
+            "Vontade": 2
+          },
+          "resources": {
+            "hp": 47,
+            "hp_max": 47,
+            "sc": 13,
+            "sc_max": 13,
+            "pa": 11,
+            "pa_max": 11
+          },
+          "toggles": {
+            "Eco": true
+          },
+          "fields": {
+            "categoria_especie": "Eco · Felídeo Perseguidor",
+            "fraquezas_tekar": "",
+            "notas_taticas": "Executor leal de Halts Sinder. Caçador Feral – Atroz Nv. 6."
+          },
+          "powers": [
+            {
+              "id": "bst-a88",
+              "name": "Espadas Gêmeas",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "2m",
+              "duration": "Crítico 11 (2x)",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+4 crit 11",
+              "damage_formula": "1d6+1d2",
+              "description": "+4 para acertar · 1d6+1d2 Cortante"
+            },
+            {
+              "id": "bst-a89",
+              "name": "Adagas",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12 (3x)",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+2",
+              "damage_formula": "1d2",
+              "description": "+2 para acertar · 1d2 Perfurante"
+            },
+            {
+              "id": "bst-a90",
+              "name": "Espada Curta Vitoriana (Aventura)",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 11",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+4 crit 11",
+              "damage_formula": "1d6+1",
+              "description": "+4 para acertar · 1d6+1 Cortante"
+            },
+            {
+              "id": "bst-h5",
+              "name": "Couro Escamado",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 AA e +2 contra Cortante."
+            },
+            {
+              "id": "bst-h91",
+              "name": "Runomância Iniciante",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Runas Fragmentadas e Menores."
+            },
+            {
+              "id": "bst-h92",
+              "name": "Resistência Rúnica",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Metade do dano em sanidade."
+            },
+            {
+              "id": "bst-h93",
+              "name": "Reação Calculada",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "1 reação gratuita por turno."
+            }
+          ],
+          "notes": "PA 11 (Bestiário) / 12 (Aventura)."
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-eco-branwen",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Barão Branwen, \"O Barão\"",
+    "summary": "Nv. 10 · PV 75 · AA 5 · MP 11 · TR 10 · Pistola de Repetição 2d2+3",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 2,
+            "AGI": 0,
+            "VIG": 4,
+            "INT": 4,
+            "SAN": 5,
+            "AA": 5,
+            "MP": 11,
+            "TR": 10,
+            "Nível": 10,
+            "EXP": 10,
+            "Runomância*": 6,
+            "Vontade": 4,
+            "Resistência Oculta": 4,
+            "Fortitude": 2,
+            "Pontaria": 1,
+            "Combate": 1
+          },
+          "resources": {
+            "hp": 75,
+            "hp_max": 75,
+            "sc": 25,
+            "sc_max": 25,
+            "pa": 14,
+            "pa_max": 14
+          },
+          "toggles": {
+            "Eco": true,
+            "Notívago": true
+          },
+          "fields": {
+            "categoria_especie": "Eco · Suidae Notívago",
+            "fraquezas_tekar": "",
+            "notas_taticas": "Controla as docas de Três Rios (mercenários BW)."
+          },
+          "powers": [
+            {
+              "id": "bst-a94",
+              "name": "Pistola de Repetição",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Curto",
+              "duration": "Crítico 12",
+              "extras": "Balístico · 2 atq/turno",
+              "flaws": "",
+              "formula": "bh+5",
+              "damage_formula": "2d2+3",
+              "description": "+5 para acertar · 2d2+3 Balístico · 2 atq/turno"
+            },
+            {
+              "id": "bst-a95",
+              "name": "Espadas Gêmeas",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "2m",
+              "duration": "Crítico 11 (2x)",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+4 crit 11",
+              "damage_formula": "1d6+1d2",
+              "description": "+4 para acertar · 1d6+1d2 Cortante"
+            },
+            {
+              "id": "bst-a96",
+              "name": "Bengala-Adaga (Aventura)",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "1m",
+              "duration": "Crítico 12 (3x)",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+5",
+              "damage_formula": "1d2",
+              "description": "+5 para acertar · 1d2 Perfurante"
+            },
+            {
+              "id": "bst-h5",
+              "name": "Couro Escamado",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 AA e +2 contra Cortante."
+            },
+            {
+              "id": "bst-h6",
+              "name": "Resistência Rúnica Notívaga",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Todo dano/efeito em sanidade é reduzido pela metade."
+            },
+            {
+              "id": "bst-h97",
+              "name": "Presença Carismática",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "1x/descanso longo vantagem social vs não hostil."
+            },
+            {
+              "id": "bst-h98",
+              "name": "Interferência Diplomática",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "3x/dia sucesso automático em Diplomacia até GD III."
+            },
+            {
+              "id": "bst-h99",
+              "name": "Convocação",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Convoca até 10 perseguidores/caídos/flagelados em 10m."
+            },
+            {
+              "id": "bst-h100",
+              "name": "Implosão",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "1x a cada 2 turnos absorve objeto e arremessa (Ação Livre), 1d6 sanidade."
+            },
+            {
+              "id": "bst-h101",
+              "name": "Vida Dupla",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Em 1/4 PV vira massa de corrupção."
+            },
+            {
+              "id": "bst-h102",
+              "name": "Runomância",
+              "category": "Runa",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Runas Fragmentadas, Menores e Maiores."
+            }
+          ],
+          "notes": "Versão Bestiário. Aventura: AA 8, TR 12, PA 12, VIG 3, INT 2."
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-eco-alfredo",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Guardião Alfredo",
+    "summary": "Nv. 7 · PV 120 · AA 10 · MP 7 · TR 12 · Espada Bastarda Vitoriana 4d6+1",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 4,
+            "AGI": 2,
+            "VIG": 4,
+            "INT": 2,
+            "SAN": 1,
+            "AA": 10,
+            "MP": 7,
+            "TR": 12,
+            "Nível": 7,
+            "EXP": 7
+          },
+          "resources": {
+            "hp": 120,
+            "hp_max": 120,
+            "sc": 16,
+            "sc_max": 16,
+            "pa": 12,
+            "pa_max": 12
+          },
+          "toggles": {
+            "Eco": true
+          },
+          "fields": {
+            "categoria_especie": "Eco · Canídeo (Alabai)",
+            "fraquezas_tekar": "",
+            "notas_taticas": "Protege a ponte/muralha de Três Rios. Aliado em potencial."
+          },
+          "powers": [
+            {
+              "id": "bst-a103",
+              "name": "Espada Bastarda Vitoriana",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "2m",
+              "duration": "Crítico 11",
+              "extras": "Cortante",
+              "flaws": "",
+              "formula": "bh+8 crit 11",
+              "damage_formula": "4d6+1",
+              "description": "+8 para acertar · 4d6+1 Cortante"
+            },
+            {
+              "id": "bst-h104",
+              "name": "Conjunto de Aço Reforçado",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+4 contra Concussão e Cortante."
+            },
+            {
+              "id": "bst-h105",
+              "name": "Alto Guardião – Defensor (Nv. 7)",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Todas as habilidades da classe até o Nv. 7."
+            }
+          ],
+          "notes": "PV 120 · AA 10 · MP 7 · TR 12 · 7 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-eco-bartolomeu",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Bartolomeu, \"O Taverneiro\"",
+    "summary": "Nv. 10 · PV 71 · AA 5 · MP 21 · TR 11 · Bacamarte 2d6+3",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 2,
+            "AGI": 6,
+            "VIG": 2,
+            "INT": 0,
+            "SAN": 2,
+            "AA": 5,
+            "MP": 21,
+            "TR": 11,
+            "Nível": 10,
+            "EXP": 10,
+            "Pontaria": 6,
+            "Combate": 3,
+            "Fortitude": 3,
+            "Furtividade": 2
+          },
+          "resources": {
+            "hp": 71,
+            "hp_max": 71,
+            "sc": 13,
+            "sc_max": 13,
+            "pa": 12,
+            "pa_max": 12
+          },
+          "toggles": {
+            "Eco": true
+          },
+          "fields": {
+            "categoria_especie": "Eco · Canídeo",
+            "fraquezas_tekar": "",
+            "notas_taticas": ""
+          },
+          "powers": [
+            {
+              "id": "bst-a106",
+              "name": "Bacamarte",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Médio",
+              "duration": "Crítico 12",
+              "extras": "Balístico",
+              "flaws": "",
+              "formula": "bh+6",
+              "damage_formula": "2d6+3",
+              "description": "+6 para acertar · 2d6+3 Balístico"
+            },
+            {
+              "id": "bst-a107",
+              "name": "Besta Longa",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Longo",
+              "duration": "Crítico 12",
+              "extras": "Perfurante",
+              "flaws": "",
+              "formula": "bh+6",
+              "damage_formula": "1d6+3",
+              "description": "+6 para acertar · 1d6+3 Perfurante"
+            },
+            {
+              "id": "bst-h4",
+              "name": "Couro Batido",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 AA e +2 contra Perfurante."
+            },
+            {
+              "id": "bst-h108",
+              "name": "Conjunto de Aço Reforçado",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+4 contra Concussão e Cortante."
+            },
+            {
+              "id": "bst-h109",
+              "name": "Caçador Feral – Rastreador (Nv. 10)",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Todas as habilidades da classe até o Nv. 10."
+            }
+          ],
+          "notes": "PV 71 · AA 5 · MP 21 · TR 11 · 10 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-eco-heather",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Heather Bruss",
+    "summary": "Nv. 3 · PV 32 · AA 4 · MP 11 · TR 9 · Estilingue 1d3+3",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 1,
+            "AGI": 1,
+            "VIG": 2,
+            "INT": 3,
+            "SAN": 1,
+            "AA": 4,
+            "MP": 11,
+            "TR": 9,
+            "Nível": 3,
+            "EXP": 3
+          },
+          "resources": {
+            "hp": 32,
+            "hp_max": 32,
+            "sc": 10,
+            "sc_max": 10,
+            "pa": 10,
+            "pa_max": 10
+          },
+          "toggles": {
+            "Eco": true
+          },
+          "fields": {
+            "categoria_especie": "Eco · Reptilia (tartaruga)",
+            "fraquezas_tekar": "",
+            "notas_taticas": "Civil resgatada na ponte de Três Rios."
+          },
+          "powers": [
+            {
+              "id": "bst-a110",
+              "name": "Estilingue",
+              "category": "Ataque",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "5 PA",
+              "range": "Médio",
+              "duration": "Crítico 12",
+              "extras": "Contundente",
+              "flaws": "",
+              "formula": "bh+4",
+              "damage_formula": "1d3+3",
+              "description": "+4 para acertar · 1d3+3 Contundente"
+            },
+            {
+              "id": "bst-h5",
+              "name": "Couro Escamado",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "+3 AA e +2 contra Cortante."
+            },
+            {
+              "id": "bst-h111",
+              "name": "Kit de Reparo e Manutenção",
+              "category": "Fraqueza / Loot",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Carrega kit de reparo."
+            },
+            {
+              "id": "bst-h112",
+              "name": "Inventora Armeira – Ferreira (Nv. 3)",
+              "category": "Habilidade",
+              "active": true,
+              "rank": 1,
+              "cost": 0,
+              "action": "-",
+              "range": "-",
+              "duration": "-",
+              "extras": "",
+              "flaws": "",
+              "formula": "",
+              "description": "Todas as habilidades da classe até o Nv. 3."
+            }
+          ],
+          "notes": "PV 32 · AA 4 · MP 11 · TR 9 · 3 EXP"
+        }
+      }
+    }
+  },
+  {
+    "id": "bst-lore-barao-noite",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Barão da Noite (Bestial)",
+    "summary": "Lore · Alce cinzento de 5m com galhada massiva; invisível exceto sob lua cheia. Sem stat block no livro.",
+    "data": {
+      "lore_only": true
+    }
+  },
+  {
+    "id": "bst-lore-rei-ratos",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Rei dos Ratos (Bestial)",
+    "summary": "Lore · Massa de 3m com 8 cabeças, múltiplos membros e odor de putrefação. Sem stat block no livro.",
+    "data": {
+      "lore_only": true
+    }
+  },
+  {
+    "id": "bst-lore-pena-prata",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Pena de Prata (Bestial)",
+    "summary": "Lore · Águia prateada de 4m, face corroída; arremessa as próprias penas. Sem stat block no livro.",
+    "data": {
+      "lore_only": true
+    }
+  },
+  {
+    "id": "bst-lore-feral-nebuloso",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Feral Nebuloso",
+    "summary": "Lore · Rosto aviário com dentes; manipula mentes, rouba sanidade e guarda Tékar potente. Sem stat block.",
+    "data": {
+      "lore_only": true
+    }
+  },
+  {
+    "id": "bst-lore-feral-titanico",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Feral Titânico",
+    "summary": "Lore · Placas ósseas que defletem projéteis (ricas em Tékar). Sem stat block.",
+    "data": {
+      "lore_only": true
+    }
+  },
+  {
+    "id": "bst-lore-flagelado-necrofago",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Flagelado Necrófago",
+    "summary": "Lore · Altíssimo; mandíbula se divide para engolir cadáveres de Flagelados. Sem stat block.",
+    "data": {
+      "lore_only": true
     }
   }
 ]

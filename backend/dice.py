@@ -12,6 +12,7 @@ _BH_RE = re.compile(
     r"^\s*bh((?:\s*[+-]?\s*\d+)?(?:\s*[+-]\s*\d+)*)(?:\s+(adv|dis|zero))?(?:\s+crit\s*(\d+))?(?:\s+fumble\s*(\d+))?(?:\s+(?:gd|cd|vs)\s*(\d+))?\s*$",
     re.IGNORECASE,
 )
+_SUM_RE = re.compile(r"^\s*(?:\d*d\d+|\d+)(?:\s*[+-]\s*(?:\d*d\d+|\d+))+\s*$", re.IGNORECASE)
 _COC_RE = re.compile(r"^\s*(?:coc|1d100\s*<=)\s*(\d+)(?:\s*([+-]\s*\d+|[bp]\s*\d+))?\s*$", re.IGNORECASE)
 
 
@@ -239,6 +240,32 @@ def roll_expression(expr: str) -> dict[str, Any]:
             "total": total,
             "tag": tag,
             "detail": roll_txt + (f" {mod:+d}" if mod else "") + dc_txt,
+        }
+
+    if _SUM_RE.match(text):  # dano composto, ex: 1d6+1d2+3
+        total, rolls, parts = 0, [], []
+        for sign, term in re.findall(r"([+-]?)\s*(\d*d\d+|\d+)", text, re.IGNORECASE):
+            mult = -1 if sign == "-" else 1
+            if "d" in term.lower():
+                n_raw, s_raw = term.lower().split("d")
+                count, sides = int(n_raw or 1), int(s_raw)
+                if count < 1 or count > 100 or sides < 2 or sides > 1000:
+                    raise ValueError("Quantidade (1-100) ou lados (2-1000) fora do limite.")
+                r = [random.randint(1, sides) for _ in range(count)]
+                rolls += r
+                total += mult * sum(r)
+                parts.append(f"{sign or '+'}{count}d{sides}{r}")
+            else:
+                total += mult * int(term)
+                parts.append(f"{sign or '+'}{term}")
+        return {
+            "mode": "standard",
+            "formula": text,
+            "rolls": rolls,
+            "modifier": 0,
+            "total": total,
+            "tag": None,
+            "detail": " ".join(parts).lstrip("+"),
         }
 
     raise ValueError(f"Expressão inválida: {expr!r}. Exemplos: 1d20+5, bh+2 gd 8, dh+2, coc 65")
