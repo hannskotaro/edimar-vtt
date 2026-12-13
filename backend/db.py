@@ -56,6 +56,15 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 key TEXT PRIMARY KEY,
                 value_json TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS compendium_items (
+                id TEXT PRIMARY KEY,
+                system_id TEXT NOT NULL,
+                category TEXT NOT NULL,
+                name TEXT NOT NULL,
+                summary TEXT NOT NULL DEFAULT '',
+                data_json TEXT NOT NULL DEFAULT '{}',
+                source TEXT NOT NULL DEFAULT 'builtin'
+            );
             """
         )
 
@@ -70,9 +79,36 @@ def init_db(db_path: Path = DB_PATH) -> None:
 
     existing = conn.execute("SELECT COUNT(*) FROM systems").fetchone()[0]
     _sync_default_systems(conn)
+    _sync_compendiums(conn)
     if existing == 0:
         _seed_defaults(conn)
     conn.close()
+
+
+def _sync_compendiums(conn: sqlite3.Connection) -> None:
+    comp_dir = Path(__file__).parent / "compendiums"
+    if not comp_dir.exists():
+        return
+    with conn:
+        for path in sorted(comp_dir.glob("*.json")):
+            items = json.loads(path.read_text(encoding="utf-8"))
+            for item in items:
+                conn.execute(
+                    "INSERT INTO compendium_items (id, system_id, category, name, summary, data_json, source) "
+                    "VALUES (?, ?, ?, ?, ?, ?, 'builtin') "
+                    "ON CONFLICT(id) DO UPDATE SET "
+                    "system_id=excluded.system_id, category=excluded.category, name=excluded.name, "
+                    "summary=excluded.summary, data_json=excluded.data_json "
+                    "WHERE compendium_items.source = 'builtin'",
+                    (
+                        item["id"],
+                        item["system_id"],
+                        item["category"],
+                        item["name"],
+                        item.get("summary", ""),
+                        json.dumps(item.get("data", {})),
+                    ),
+                )
 
 
 def _bloodhound_schemas() -> tuple[dict[str, Any], dict[str, Any]]:
@@ -939,12 +975,25 @@ def fetch_state(conn: sqlite3.Connection) -> dict[str, Any]:
         for r in conn.execute("SELECT * FROM roll_logs ORDER BY created_at DESC LIMIT 50").fetchall()
     ]
     logs.reverse()
+    compendium = [
+        {
+            "id": r["id"],
+            "system_id": r["system_id"],
+            "category": r["category"],
+            "name": r["name"],
+            "summary": r["summary"],
+            "data": json.loads(r["data_json"]),
+            "source": r["source"],
+        }
+        for r in conn.execute("SELECT * FROM compendium_items ORDER BY category, name").fetchall()
+    ]
     t_rows = {r["key"]: json.loads(r["value_json"]) for r in conn.execute("SELECT * FROM trackers").fetchall()}
     return {
         "systems": systems,
         "entities": entities,
         "scenes": scenes,
         "roll_logs": logs,
+        "compendium": compendium,
         "fear_pool": t_rows.get("fear_pool", 3),
         "countdowns": t_rows.get("countdowns", []),
         "active_system": t_rows.get("active_system", None),

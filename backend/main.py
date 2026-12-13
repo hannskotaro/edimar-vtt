@@ -169,6 +169,15 @@ class CombatIn(BaseModel):
     init: int | None = None
 
 
+class CompendiumIn(BaseModel):
+    id: str | None = None
+    system_id: str = "bloodhound"
+    category: str = "arma"
+    name: str
+    summary: str = ""
+    data: dict[str, Any] = Field(default_factory=dict)
+
+
 def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: int = 0) -> str:
     flat: dict[str, Any] = {}
     attrs = entity_data.get("attributes", {})
@@ -351,6 +360,38 @@ async def upsert_system(body: SystemIn) -> dict[str, Any]:
         conn.close()
     await broadcast_state()
     return {"ok": True, "id": body.id}
+
+
+@app.post("/api/compendium")
+async def upsert_compendium(body: CompendiumIn) -> dict[str, Any]:
+    cid = body.id or f"hb-{uuid.uuid4().hex[:8]}"
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute(
+                "INSERT INTO compendium_items (id, system_id, category, name, summary, data_json, source) "
+                "VALUES (?, ?, ?, ?, ?, ?, 'homebrew') "
+                "ON CONFLICT(id) DO UPDATE SET "
+                "system_id=excluded.system_id, category=excluded.category, name=excluded.name, "
+                "summary=excluded.summary, data_json=excluded.data_json, source='homebrew'",
+                (cid, body.system_id, body.category, body.name.strip(), body.summary.strip(), json.dumps(body.data)),
+            )
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True, "id": cid}
+
+
+@app.delete("/api/compendium/{item_id}")
+async def delete_compendium(item_id: str) -> dict[str, Any]:
+    conn = get_conn()
+    try:
+        with conn:
+            conn.execute("DELETE FROM compendium_items WHERE id = ?", (item_id,))
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True}
 
 
 @app.post("/api/entities")

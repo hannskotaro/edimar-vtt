@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { BloodhoundWizardModal } from "./BloodhoundWizardModal";
 import { IconChat, IconDice, IconLock, IconMap, IconPause, IconPlay, IconShield, IconUsers } from "./Icons";
 import { MapStage } from "./MapStage";
 import { SheetModal } from "./SheetModal";
-import { Entity, VttState } from "./types";
+import { CompendiumItem, Entity, VttState } from "./types";
 
-type Tab = "chat" | "actors" | "scenes";
+type Tab = "chat" | "actors" | "scenes" | "compendium";
 
 interface UserProfile {
   name: string;
@@ -51,6 +52,16 @@ export default function App() {
   const [showCombat, setShowCombat] = useState(false);
   const [combatName, setCombatName] = useState("");
   const [combatInit, setCombatInit] = useState(10);
+  const [showWizard, setShowWizard] = useState(false);
+  const [compSearch, setCompSearch] = useState("");
+  const [compCat, setCompCat] = useState("Todos");
+  const [compTargetId, setCompTargetId] = useState("");
+  const [showNewHb, setShowNewHb] = useState(false);
+  const [hbName, setHbName] = useState("");
+  const [hbCat, setHbCat] = useState("arma");
+  const [hbSummary, setHbSummary] = useState("");
+  const [hbFormula, setHbFormula] = useState("");
+  const [hbDamage, setHbDamage] = useState("");
   const [wsConnected, setWsConnected] = useState(false);
   const [highlightedRollId, setHighlightedRollId] = useState<string | null>(null);
   const prevRollCountRef = useRef<number | null>(null);
@@ -431,6 +442,10 @@ export default function App() {
               <IconMap />
               <span>Cenas ({state.scenes.length})</span>
             </button>
+            <button className={`tab-btn ${tab === "compendium" ? "active" : ""}`} onClick={() => setTab("compendium")}>
+              <IconShield />
+              <span>Compêndio</span>
+            </button>
           </div>
 
           {tab === "chat" && (
@@ -561,6 +576,15 @@ export default function App() {
 
           {tab === "actors" && (
             <div className="tab-body">
+              {activeSystem === "bloodhound" && (
+                <button
+                  className="primary"
+                  style={{ width: "100%", justifyContent: "center" }}
+                  onClick={() => setShowWizard(true)}
+                >
+                  + Criar Personagem (Wizard Bloodhound)
+                </button>
+              )}
               {isGm && (
                 <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   <input
@@ -710,8 +734,203 @@ export default function App() {
               ))}
             </div>
           )}
+
+          {tab === "compendium" && (() => {
+            const allComp = (state.compendium ?? []).filter(
+              (c) => visibleSystemIds.includes(c.system_id) && (isGm || c.category !== "inimigo")
+            );
+            const cats = ["Todos", ...Array.from(new Set(allComp.map((c) => c.category)))];
+            const filtered = allComp.filter(
+              (c) =>
+                (compCat === "Todos" || c.category === compCat) &&
+                (!compSearch.trim() ||
+                  c.name.toLowerCase().includes(compSearch.toLowerCase()) ||
+                  c.summary.toLowerCase().includes(compSearch.toLowerCase()))
+            );
+            const targetEnt = visibleEntities.find((e) => e.id === compTargetId) ?? visibleEntities[0];
+
+            const applyToSheet = async (item: CompendiumItem) => {
+              if (!targetEnt || !item.data?.power) return;
+              const nextPowers = [
+                ...(targetEnt.data.powers ?? []),
+                { ...item.data.power, id: `cmp-${Date.now()}` },
+              ];
+              await api("/api/entities", "POST", {
+                ...targetEnt,
+                data: { ...targetEnt.data, powers: nextPowers },
+              });
+              setOpenEntityId(targetEnt.id);
+            };
+
+            return (
+              <div className="tab-body">
+                <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <input
+                    placeholder="Buscar no compêndio..."
+                    value={compSearch}
+                    onChange={(e) => setCompSearch(e.target.value)}
+                  />
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <select style={{ flex: 1 }} value={compCat} onChange={(e) => setCompCat(e.target.value)}>
+                      {cats.map((c) => (
+                        <option key={c} value={c}>{c === "Todos" ? "Todas categorias" : c}</option>
+                      ))}
+                    </select>
+                    {isGm && (
+                      <button className="primary" onClick={() => setShowNewHb((v) => !v)}>
+                        {showNewHb ? "Cancelar" : "+ Homebrew"}
+                      </button>
+                    )}
+                  </div>
+                  {visibleEntities.length > 0 && (
+                    <select
+                      value={targetEnt?.id ?? ""}
+                      onChange={(e) => setCompTargetId(e.target.value)}
+                      title="Ficha alvo para '+ Ficha'"
+                    >
+                      {visibleEntities.map((e) => (
+                        <option key={e.id} value={e.id}>Aplicar em: {e.name}</option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+
+                {isGm && showNewHb && (
+                  <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <input placeholder="Nome do item..." value={hbName} onChange={(e) => setHbName(e.target.value)} />
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <select style={{ flex: 1 }} value={hbCat} onChange={(e) => setHbCat(e.target.value)}>
+                        <option value="arma">arma</option>
+                        <option value="armadura">armadura</option>
+                        <option value="runa">runa</option>
+                        <option value="item">item</option>
+                      </select>
+                      <input
+                        style={{ flex: 1 }}
+                        placeholder="Resumo (ex: 1d6 Cortante)"
+                        value={hbSummary}
+                        onChange={(e) => setHbSummary(e.target.value)}
+                      />
+                    </div>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <input
+                        style={{ flex: 1 }}
+                        placeholder="Fórmula ataque (opcional)"
+                        value={hbFormula}
+                        onChange={(e) => setHbFormula(e.target.value)}
+                      />
+                      <input
+                        style={{ width: 90 }}
+                        placeholder="Dano (1d6)"
+                        value={hbDamage}
+                        onChange={(e) => setHbDamage(e.target.value)}
+                      />
+                    </div>
+                    <button
+                      className="primary"
+                      onClick={async () => {
+                        if (!hbName.trim()) return;
+                        await api("/api/compendium", "POST", {
+                          system_id: activeSystem,
+                          category: hbCat,
+                          name: hbName.trim(),
+                          summary: hbSummary.trim(),
+                          data: {
+                            power: {
+                              name: hbName.trim(),
+                              category: hbCat === "armadura" ? "Armadura / Escudo" : "Arma",
+                              active: true,
+                              rank: 1,
+                              cost: 0,
+                              action: "-",
+                              range: "-",
+                              duration: "-",
+                              extras: hbSummary.trim(),
+                              flaws: "",
+                              formula: hbFormula.trim(),
+                              damage_formula: hbDamage.trim() || undefined,
+                              description: hbSummary.trim(),
+                            },
+                          },
+                        });
+                        setHbName("");
+                        setHbSummary("");
+                        setHbFormula("");
+                        setHbDamage("");
+                        setShowNewHb(false);
+                      }}
+                    >
+                      Salvar Homebrew
+                    </button>
+                  </div>
+                )}
+
+                {filtered.length === 0 && (
+                  <div className="card" style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                    Nenhum item encontrado para este sistema.
+                  </div>
+                )}
+
+                {filtered.map((item) => (
+                  <div key={item.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    <div className="row-between">
+                      <strong>{item.name}</strong>
+                      <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                        <span className="badge">{item.category}</span>
+                        {item.source === "homebrew" && <span className="badge">HB</span>}
+                      </div>
+                    </div>
+                    {item.summary && (
+                      <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{item.summary}</div>
+                    )}
+                    <div style={{ display: "flex", gap: 6, marginTop: 2 }}>
+                      {item.data?.power && targetEnt && (
+                        <button className="primary" onClick={() => applyToSheet(item)}>
+                          + Ficha
+                        </button>
+                      )}
+                      {isGm && item.data?.entity && (
+                        <button
+                          className="primary"
+                          onClick={() =>
+                            api("/api/entities", "POST", {
+                              ...item.data.entity,
+                              name: item.name,
+                            })
+                          }
+                        >
+                          + Atores
+                        </button>
+                      )}
+                      {isGm && item.source === "homebrew" && (
+                        <button onClick={() => api(`/api/compendium/${item.id}`, "DELETE")}>
+                          Excluir
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </aside>
       </div>
+
+      {showWizard && (
+        <BloodhoundWizardModal
+          compendium={state.compendium ?? []}
+          onClose={() => setShowWizard(false)}
+          onCreate={async (ent) => {
+            const res = await fetch("/api/entities", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(ent),
+            });
+            const created = await res.json();
+            if (created?.id) setOpenEntityId(created.id);
+          }}
+        />
+      )}
 
       {openEntity && (
         <SheetModal

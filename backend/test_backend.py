@@ -115,6 +115,16 @@ with tempfile.TemporaryDirectory() as tmp:
 
             st = client.get("/api/state").json()
             assert any(l["result"]["mode"] == "chat" and l["result"]["detail"] == "Teste de mesa" for l in st["roll_logs"])
+            assert any(c["id"] == "bh-sp-felideo" for c in st["compendium"])
+
+            r_hb = client.post(
+                "/api/compendium",
+                json={"system_id": "bloodhound", "category": "arma", "name": "Lâmina Teste", "summary": "1d6"},
+            )
+            assert r_hb.status_code == 200
+            hb_id = r_hb.json()["id"]
+            assert any(c["id"] == hb_id and c["source"] == "homebrew" for c in client.get("/api/state").json()["compendium"])
+            assert client.delete(f"/api/compendium/{hb_id}").status_code == 200
     finally:
         main.get_conn, main.init_db = orig_get_conn, orig_init_db
 

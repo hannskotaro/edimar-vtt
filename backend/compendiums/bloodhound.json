@@ -1,0 +1,362 @@
+[
+  {
+    "id": "bh-sp-canideo",
+    "system_id": "bloodhound",
+    "category": "especie",
+    "name": "Canídeos",
+    "summary": "+1 VIG, +1 FOR · DV 12 · RN Força · Foco de Matilha",
+    "data": {
+      "attr_bonus": {"VIG": 1, "FOR": 1},
+      "dv_base": 12,
+      "dv_label": "DV 12 (+1d6/nível)",
+      "rn_attr": "FOR",
+      "idiomas": "Comum, Garuun",
+      "skills": ["Sobrevivência*", "Instinto", "Fortitude", "Postura*", "Intimidação", "Presença"],
+      "trait": "Foco de Matilha: 1x/descanso curto, +2 em teste envolvendo proteção ou auxílio a aliado próximo."
+    }
+  },
+  {
+    "id": "bh-sp-felideo",
+    "system_id": "bloodhound",
+    "category": "especie",
+    "name": "Felídeos",
+    "summary": "+1 AGI, +1 INT · DV 3 · RN Agilidade · Graciosidade Natural",
+    "data": {
+      "attr_bonus": {"AGI": 1, "INT": 1},
+      "dv_base": 3,
+      "dv_label": "DV 3 (+2d2/nível)",
+      "rn_attr": "AGI",
+      "idiomas": "Comum, Velkhara",
+      "skills": ["Furtividade", "Diplomacia", "Reflexos", "Intimidação", "Instinto", "Percepção"],
+      "trait": "Graciosidade Natural: sem dano de queda até 6m; vantagem em Furtividade descalço/desarmado."
+    }
+  },
+  {
+    "id": "bh-sp-rodentia",
+    "system_id": "bloodhound",
+    "category": "especie",
+    "name": "Rodentia",
+    "summary": "+1 INT, +1 AGI · DV 6 · RN Intelecto · Passos Elusivos",
+    "data": {
+      "attr_bonus": {"INT": 1, "AGI": 1},
+      "dv_base": 6,
+      "dv_label": "DV 6 (+1d3/nível)",
+      "rn_attr": "INT",
+      "idiomas": "Comum, Thirrek",
+      "skills": ["Furtividade", "Percepção", "Pontaria", "Sobrevivência*", "Diplomacia", "Medicina*"],
+      "trait": "Passos Elusivos: após sucesso em Agilidade, atravessa espaço de criatura maior."
+    }
+  },
+  {
+    "id": "bh-sp-aviale",
+    "system_id": "bloodhound",
+    "category": "especie",
+    "name": "Aviale",
+    "summary": "+1 VIG, +1 AGI · DV 6 · RN Vigor · Nas Alturas I",
+    "data": {
+      "attr_bonus": {"VIG": 1, "AGI": 1},
+      "dv_base": 6,
+      "dv_label": "DV 6 (+1d3/nível)",
+      "rn_attr": "VIG",
+      "idiomas": "Comum, Aereth",
+      "skills": ["Runomância*", "Fortitude", "Presença", "Reflexos", "Pontaria", "Religião"],
+      "trait": "Nas Alturas I: Ação de Movimento para voar/planar por 2m (ou 9m no Fastplay)."
+    }
+  },
+  {
+    "id": "bh-sp-reptilia",
+    "system_id": "bloodhound",
+    "category": "especie",
+    "name": "Reptilia",
+    "summary": "+1 AGI, +1 FOR · DV 12 · RN Agilidade · Couraça de Escamas",
+    "data": {
+      "attr_bonus": {"AGI": 1, "FOR": 1},
+      "dv_base": 12,
+      "dv_label": "DV 12 (+1d6/nível)",
+      "rn_attr": "AGI",
+      "idiomas": "Comum, Thassil",
+      "skills": ["Postura*", "Sobrevivência*", "Reflexos", "Intimidação", "Instinto", "Percepção"],
+      "trait": "Couraça de Escamas: +2 AA contra dano perfurante e cortante."
+    }
+  },
+  {
+    "id": "bh-sp-amphibia",
+    "system_id": "bloodhound",
+    "category": "especie",
+    "name": "Amphibia",
+    "summary": "+1 SAN, +1 AGI · DV 3 · RN Sanidade · Pele Venenosa",
+    "data": {
+      "attr_bonus": {"SAN": 1, "AGI": 1},
+      "dv_base": 3,
+      "dv_label": "DV 3 (+2d2/nível)",
+      "rn_attr": "SAN",
+      "idiomas": "Comum, Nahlaë",
+      "skills": ["Reflexos", "Acrobacia", "Intimidação", "Resistência Oculta", "Ciência*", "Medicina*"],
+      "trait": "Pele Venenosa: ao sofrer agarrão/derrubada, oponente sofre 1d3 Tóxico por 3 turnos."
+    }
+  },
+  {
+    "id": "bh-cl-academico",
+    "system_id": "bloodhound",
+    "category": "classe",
+    "name": "Acadêmico",
+    "summary": "PV: VIG×2 + DV · TR: 6 + INT + Mod.SAN · Surto de Informação (SI)",
+    "data": {
+      "hp_vig_mult": 2,
+      "hp_for_mod_mult": 0,
+      "tr_val": "INT",
+      "tr_mod": "SAN",
+      "skills": ["Medicina*", "Ciência*", "Diplomacia", "Runomância*", "Instinto", "Percepção"],
+      "kits": ["Kit Médico", "Kit de Documentação", "Kit de Alquimia"],
+      "ability": "Surto de Informação (1 SI): Historiador, Cartografia Mental, Ponto Fraco (2 SI)."
+    }
+  },
+  {
+    "id": "bh-cl-inventor",
+    "system_id": "bloodhound",
+    "category": "classe",
+    "name": "Inventor",
+    "summary": "PV: VIG×3 + DV · TR: 6 + INT + Mod.AGI · Fabricar",
+    "data": {
+      "hp_vig_mult": 3,
+      "hp_for_mod_mult": 0,
+      "tr_val": "INT",
+      "tr_mod": "AGI",
+      "skills": ["Ciência*", "Pontaria", "Percepção", "Reflexos", "Sobrevivência*"],
+      "kits": ["Kit de Armoaria", "Kit de Reparo e Manutenção", "Kit de Fabricação de Munições"],
+      "ability": "Fabricar: metade do custo para fabricar itens com kit e -2 espaços de kit na mochila."
+    }
+  },
+  {
+    "id": "bh-cl-cacador",
+    "system_id": "bloodhound",
+    "category": "classe",
+    "name": "Caçador",
+    "summary": "PV: VIG×4 + DV · TR: 6 + AGI + Mod.INT · Corte Profundo (+1d2)",
+    "data": {
+      "hp_vig_mult": 4,
+      "hp_for_mod_mult": 0,
+      "tr_val": "AGI",
+      "tr_mod": "INT",
+      "skills": ["Furtividade", "Reflexos", "Instinto", "Pontaria", "Combate"],
+      "kits": ["Kit de Entalhe", "Kit de Costura", "Kit de Fabricação de Munições"],
+      "ability": "Corte Profundo: +1d2 de dano quando o ataque superar o MP do alvo em 3+."
+    }
+  },
+  {
+    "id": "bh-cl-guardiao",
+    "system_id": "bloodhound",
+    "category": "classe",
+    "name": "Guardião",
+    "summary": "PV: VIG×3 + Mod.FOR×3 + DV · TR: 6 + FOR + Mod.VIG · Pressão Guardiã",
+    "data": {
+      "hp_vig_mult": 3,
+      "hp_for_mod_mult": 3,
+      "tr_val": "FOR",
+      "tr_mod": "VIG",
+      "skills": ["Atletismo", "Combate", "Fortitude", "Intimidação", "Postura*", "Percepção"],
+      "kits": ["Kit de Armoraria", "Ferramenta de Marcação", "Kit de Reparo e Manutenção"],
+      "ability": "Pressão Guardiã (2m): força inimigo próximo a testar Vontade."
+    }
+  },
+  {
+    "id": "bh-wp-cutelo",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Cutelo",
+    "summary": "Simples · 1d3 Cortante · Crítico 3x · 4 Td",
+    "data": {
+      "power": {
+        "name": "Cutelo", "category": "Arma", "active": true, "rank": 1, "cost": 4,
+        "action": "5 PA", "range": "1m", "duration": "Crítico 12 (3x)",
+        "extras": "Cortante", "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "1d3",
+        "description": "Simples · 1d3 Cortante · Crítico 3x · 4 Td."
+      }
+    }
+  },
+  {
+    "id": "bh-wp-adaga",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Adaga",
+    "summary": "Simples · 1d3 Perfurante · Crítico 3x · 4 Td",
+    "data": {
+      "power": {
+        "name": "Adaga", "category": "Arma", "active": true, "rank": 1, "cost": 4,
+        "action": "5 PA", "range": "1m", "duration": "Crítico 12 (3x)",
+        "extras": "Perfurante", "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "1d3",
+        "description": "Simples · 1d3 Perfurante · Crítico 3x · 4 Td."
+      }
+    }
+  },
+  {
+    "id": "bh-wp-espada-curta",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Espada Curta",
+    "summary": "Simples · 1d6 Cortante · Crítico 11 · 6 Td",
+    "data": {
+      "power": {
+        "name": "Espada Curta", "category": "Arma", "active": true, "rank": 1, "cost": 6,
+        "action": "5 PA", "range": "1m", "duration": "Crítico 11",
+        "extras": "Cortante", "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d6",
+        "description": "Simples · 1d6 Cortante · Crítico 11 · 6 Td."
+      }
+    }
+  },
+  {
+    "id": "bh-wp-maca",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Maça",
+    "summary": "Simples · 1d6 Contundente · Crítico 11 · 6 Td",
+    "data": {
+      "power": {
+        "name": "Maça", "category": "Arma", "active": true, "rank": 1, "cost": 6,
+        "action": "5 PA", "range": "1m", "duration": "Crítico 11",
+        "extras": "Contundente", "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR} crit 11", "damage_formula": "1d6",
+        "description": "Simples · 1d6 Contundente · Crítico 11 · 6 Td."
+      }
+    }
+  },
+  {
+    "id": "bh-wp-machado-guerra",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Machado de Guerra",
+    "summary": "Pesado · 2d6 Cortante · Crítico 3x · 30 Td",
+    "data": {
+      "power": {
+        "name": "Machado de Guerra", "category": "Arma", "active": true, "rank": 1, "cost": 30,
+        "action": "5 PA", "range": "2m", "duration": "Crítico 12 (3x)",
+        "extras": "Cortante · Pesado", "flaws": "Falha 2",
+        "formula": "bh+{Combate}+{mod:FOR}{zero:FOR}", "damage_formula": "2d6",
+        "description": "Pesado (2 mãos) · 2d6 Cortante · Crítico 3x · 30 Td."
+      }
+    }
+  },
+  {
+    "id": "bh-wp-arco-curto",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Arco Curto",
+    "summary": "Distância · 1d3 Perfurante · Curto (5–9m) · 25 Td",
+    "data": {
+      "power": {
+        "name": "Arco Curto", "category": "Arma", "active": true, "rank": 1, "cost": 25,
+        "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12",
+        "extras": "Perfurante", "flaws": "Falha 2",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "1d3",
+        "description": "Munição: Flecha · Recarga 2 PA · 25 Td."
+      }
+    }
+  },
+  {
+    "id": "bh-wp-pistola",
+    "system_id": "bloodhound",
+    "category": "arma",
+    "name": "Pistola",
+    "summary": "Fogo · 2d2 Balístico · Curto (5–9m) · 25 Td",
+    "data": {
+      "power": {
+        "name": "Pistola", "category": "Arma", "active": true, "rank": 1, "cost": 25,
+        "action": "5 PA", "range": "Curto (5–9m)", "duration": "Crítico 12",
+        "extras": "Balístico (3 tiros)", "flaws": "Falha 2 · Recarga 4 PA",
+        "formula": "bh+{Pontaria}+{mod:AGI}{zero:AGI}", "damage_formula": "2d2",
+        "description": "Arma de Fogo Leve · 3 disparos antes de recarregar (4 PA)."
+      }
+    }
+  },
+  {
+    "id": "bh-ar-couro-leve",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Conjunto de Couro Leve",
+    "summary": "Leve · +2 AA · +2 vs Cortante · 2 esp. · 145 Td",
+    "data": {
+      "aa_bonus": 2,
+      "mp_type": "leve",
+      "power": {
+        "name": "Conjunto de Couro Leve", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 145,
+        "action": "-", "range": "-", "duration": "Falha 10",
+        "extras": "+2 AA · +2 vs Cortante", "flaws": "2 espaços",
+        "formula": "", "description": "Armadura Leve: MP = 9 + (Mod.AGI × 2)."
+      }
+    }
+  },
+  {
+    "id": "bh-ar-gambeson",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Gambeson",
+    "summary": "Média · +3 AA · Vantagem +2 vs Concussão · 4 esp. · 220 Td",
+    "data": {
+      "aa_bonus": 3,
+      "mp_type": "media",
+      "power": {
+        "name": "Gambeson", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 220,
+        "action": "-", "range": "-", "duration": "Falha 11",
+        "extras": "+3 AA · +2 vs Concussão", "flaws": "4 espaços",
+        "formula": "", "description": "Armadura Média: MP = 7 + (Mod.AGI × 2)."
+      }
+    }
+  },
+  {
+    "id": "bh-ar-broquel",
+    "system_id": "bloodhound",
+    "category": "armadura",
+    "name": "Broquel",
+    "summary": "Escudo · +2 AA · 90 Td",
+    "data": {
+      "aa_bonus": 2,
+      "mp_type": "escudo",
+      "power": {
+        "name": "Broquel", "category": "Armadura / Escudo", "active": true, "rank": 1, "cost": 90,
+        "action": "-", "range": "-", "duration": "-",
+        "extras": "+2 AA", "flaws": "Escudo",
+        "formula": "", "description": "Escudo leve (+2 AA)."
+      }
+    }
+  },
+  {
+    "id": "bh-npc-cao-esfolado",
+    "system_id": "bloodhound_adv",
+    "category": "inimigo",
+    "name": "Cão Esfolado do Flagelo",
+    "summary": "PV 8 · MP 10 · AA 1 · Mordida 1d4+1",
+    "data": {
+      "entity": {
+        "system_id": "bloodhound_adv",
+        "role": "npc",
+        "data": {
+          "attributes": {
+            "FOR": 2, "AGI": 2, "VIG": 2, "INT": 0, "SAN": 1,
+            "AA": 1, "MP": 10, "TR": 9, "Nível": 1, "EXP": 2,
+            "Combate": 1, "Furtividade": 1, "Percepção": 2
+          },
+          "resources": {"hp": 8, "hp_max": 8, "sc": 6, "sc_max": 6, "pa": 11, "pa_max": 11},
+          "toggles": {"Flagelo": true},
+          "fields": {
+            "categoria_especie": "Criatura do Flagelo · Besta",
+            "fraquezas_tekar": "Sensível a fogo e armas rúnicas.",
+            "notas_taticas": "Investe gastando PA de movimento e tenta 2 mordidas (5 PA cada)."
+          },
+          "powers": [
+            {
+              "id": "bh-a1", "name": "Mordida Esfolada", "category": "Ataque", "active": true,
+              "rank": 1, "cost": 0, "action": "5 PA", "range": "1m", "duration": "Crítico 12",
+              "extras": "Perfurante", "flaws": "",
+              "formula": "bh+{Combate}+{mod:FOR}", "damage_formula": "1d4+1",
+              "description": "Mordida feroz do Flagelo."
+            }
+          ],
+          "notes": "PV 8 · MP 10 · AA 1."
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,499 @@
+import { useMemo, useState } from "react";
+import { CompendiumItem, Entity, PowerItem } from "./types";
+
+interface Props {
+  compendium: CompendiumItem[];
+  onClose: () => void;
+  onCreate: (entity: Partial<Entity>) => Promise<void>;
+}
+
+const ATTRS = ["FOR", "AGI", "VIG", "INT", "SAN"] as const;
+const ALL_SKILLS = [
+  "Atletismo", "Combate", "Intimidação", "Presença", "Tenacidade",
+  "Acrobacia", "Furtividade", "Pontaria", "Reflexos", "Prestidigitação*",
+  "Fortitude", "Sobrevivência*", "Resistência Oculta", "Postura*", "Impulso",
+  "Ciência*", "Diplomacia", "Percepção", "Medicina*", "História",
+  "Runomância*", "Religião", "Vontade", "Instinto", "Investigação",
+];
+
+const modOf = (v: number) => (v <= 0 ? -1 : Math.floor(v / 2));
+
+export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) {
+  const speciesList = useMemo(
+    () => compendium.filter((c) => c.system_id === "bloodhound" && c.category === "especie"),
+    [compendium]
+  );
+  const classList = useMemo(
+    () => compendium.filter((c) => c.system_id === "bloodhound" && c.category === "classe"),
+    [compendium]
+  );
+  const weaponList = useMemo(
+    () => compendium.filter((c) => c.system_id === "bloodhound" && c.category === "arma"),
+    [compendium]
+  );
+  const armorList = useMemo(
+    () => compendium.filter((c) => c.system_id === "bloodhound" && c.category === "armadura"),
+    [compendium]
+  );
+
+  const [step, setStep] = useState(1);
+  const [name, setName] = useState("");
+  const [origin, setOrigin] = useState("");
+  const [speciesId, setSpeciesId] = useState(speciesList[0]?.id ?? "");
+  const [classId, setClassId] = useState(classList[0]?.id ?? "");
+  const [zeroAttr, setZeroAttr] = useState<string>("");
+  const [baseAttrs, setBaseAttrs] = useState<Record<string, number>>({
+    FOR: 1, AGI: 2, VIG: 1, INT: 1, SAN: 1,
+  });
+  const [stBase, setStBase] = useState<"VIG" | "INT">("VIG");
+  const [spSkills, setSpSkills] = useState<string[]>([]);
+  const [clSkills, setClSkills] = useState<string[]>([]);
+  const [freeSkills, setFreeSkills] = useState<Record<string, number>>({});
+  const [kitName, setKitName] = useState("");
+  const [weaponId, setWeaponId] = useState(weaponList[0]?.id ?? "");
+  const [armorId, setArmorId] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const species = speciesList.find((s) => s.id === speciesId) ?? speciesList[0];
+  const cls = classList.find((c) => c.id === classId) ?? classList[0];
+  const spBonus: Record<string, number> = species?.data?.attr_bonus ?? {};
+
+  const maxAttrPts = zeroAttr ? 7 : 6;
+  const usedAttrPts = ATTRS.reduce((acc, k) => acc + (zeroAttr === k ? 0 : (baseAttrs[k] ?? 0)), 0);
+  const finalAttrs = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const k of ATTRS) {
+      const base = zeroAttr === k ? 0 : (baseAttrs[k] ?? 0);
+      out[k] = base + (spBonus[k] ?? 0);
+    }
+    return out;
+  }, [baseAttrs, zeroAttr, spBonus]);
+
+  const freeSkillPtsUsed = Object.values(freeSkills).reduce((a, b) => a + b, 0);
+  const totalSkillPts = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const sk of ALL_SKILLS) out[sk] = freeSkills[sk] ?? 0;
+    for (const sk of spSkills) out[sk] = (out[sk] ?? 0) + 2;
+    for (const sk of clSkills) out[sk] = (out[sk] ?? 0) + 2;
+    return out;
+  }, [spSkills, clSkills, freeSkills]);
+
+  const armorItem = armorList.find((a) => a.id === armorId);
+  const weaponItem = weaponList.find((w) => w.id === weaponId);
+
+  const rnAttr: string = species?.data?.rn_attr ?? "FOR";
+  const rnVal = finalAttrs[rnAttr] ?? 0;
+  const aaTotal = rnVal + (armorItem?.data?.aa_bonus ?? 0);
+  const mpType = armorItem?.data?.mp_type ?? "leve";
+  const mpTotal =
+    mpType === "pesada"
+      ? 5 + modOf(finalAttrs.VIG)
+      : mpType === "media"
+        ? 7 + modOf(finalAttrs.AGI) * 2
+        : 9 + modOf(finalAttrs.AGI) * 2;
+  const paTotal = 10 + Math.floor(finalAttrs.AGI / 2) + Math.floor(finalAttrs.SAN / 2);
+  const hpTotal = Math.max(
+    1,
+    finalAttrs.VIG * (cls?.data?.hp_vig_mult ?? 2) +
+      modOf(finalAttrs.FOR) * (cls?.data?.hp_for_mod_mult ?? 0) +
+      (species?.data?.dv_base ?? 6)
+  );
+  const stTotal = 1 + (finalAttrs.SAN + finalAttrs[stBase]) * 3;
+  const trValKey: string = cls?.data?.tr_val ?? "INT";
+  const trModKey: string = cls?.data?.tr_mod ?? "SAN";
+  const trTotal = 6 + (finalAttrs[trValKey] ?? 0) + modOf(finalAttrs[trModKey] ?? 0);
+
+  const togglePick = (list: string[], setList: (v: string[]) => void, sk: string, max: number) => {
+    if (list.includes(sk)) setList(list.filter((x) => x !== sk));
+    else if (list.length < max) setList([...list, sk]);
+  };
+
+  const handleCreate = async () => {
+    if (!name.trim() || saving) return;
+    setSaving(true);
+    const powers: PowerItem[] = [];
+    if (weaponItem?.data?.power) {
+      powers.push({ ...weaponItem.data.power, id: `bh-w-${Date.now()}` });
+    }
+    if (armorItem?.data?.power) {
+      powers.push({ ...armorItem.data.power, id: `bh-a-${Date.now() + 1}` });
+    }
+    const chosenKit = kitName || (cls?.data?.kits?.[0] ?? "");
+    if (chosenKit) {
+      powers.push({
+        id: `bh-k-${Date.now() + 2}`,
+        name: chosenKit,
+        category: "Kit / Consumível",
+        active: true,
+        rank: 1,
+        cost: 0,
+        action: "-",
+        range: "-",
+        duration: "-",
+        extras: "",
+        flaws: "",
+        formula: "",
+        description: "Kit inicial de classe.",
+      });
+    }
+
+    const attributes: Record<string, number> = {
+      ...finalAttrs,
+      MP: mpTotal,
+      AA: aaTotal,
+      TR: trTotal,
+      RN: rnVal,
+      Nível: 1,
+      EXP: 0,
+      "Deslocamento (m)": 3,
+      ...totalSkillPts,
+    };
+
+    await onCreate({
+      system_id: "bloodhound",
+      name: name.trim(),
+      role: "pc",
+      data: {
+        attributes,
+        resources: {
+          hp: hpTotal, hp_max: hpTotal,
+          sc: stTotal, sc_max: stTotal,
+          st: stTotal, st_max: stTotal,
+          pa: paTotal, pa_max: paTotal,
+          pi: 1, pi_max: 1,
+        },
+        toggles: {},
+        fields: {
+          especie_rn: `${species?.name ?? "Espécie"} (RN = ${rnAttr} ${rnVal}) · ${species?.data?.dv_label ?? ""}`,
+          classe_prof_spec: `${cls?.name ?? "Classe"} (Nv. 1)`,
+          origem_idiomas: `${origin.trim() || "Sobrevivente"} · ${species?.data?.idiomas ?? "Comum"}`,
+          dv_info: species?.data?.dv_label ?? "",
+          armadura_mp_rule: armorItem ? `${armorItem.name} (+${armorItem.data?.aa_bonus ?? 0} AA)` : "Sem armadura",
+          carga_mochila: `0 / ${finalAttrs.FOR + finalAttrs.VIG} espaços (FOR + VIG)`,
+          cunhagem: "0 Td · 0 Tp · 0 Tc · 0 Tk",
+          tracos_habilidades: `${species?.data?.trait ?? ""}\n${cls?.data?.ability ?? ""}`.trim(),
+          cicatrizes_anotacoes: "",
+        },
+        powers,
+        notes: `Criado pelo Wizard Bloodhound · ST baseada em SAN + ${stBase}.`,
+      },
+    });
+    setSaving(false);
+    onClose();
+  };
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" style={{ width: 680, maxWidth: "95vw" }} onClick={(e) => e.stopPropagation()}>
+        <div className="row-between">
+          <div>
+            <strong style={{ fontSize: 16 }}>Criador de Ficha · Bloodhound RPG</strong>
+            <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Passo {step} de 4</div>
+          </div>
+          <button onClick={onClose}>Fechar</button>
+        </div>
+
+        <div className="sheet-tabs">
+          {[
+            [1, "1. Identidade & Espécie"],
+            [2, "2. Atributos"],
+            [3, "3. Classe & Perícias"],
+            [4, "4. Equipamento & Resumo"],
+          ].map(([n, label]) => (
+            <button
+              key={n}
+              className={`sheet-tab-btn ${step === n ? "active" : ""}`}
+              onClick={() => setStep(Number(n))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {step === 1 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="grid-2">
+              <div>
+                <div className="section-label">Nome do Personagem *</div>
+                <input
+                  style={{ width: "100%" }}
+                  placeholder="Ex: Vesper"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </div>
+              <div>
+                <div className="section-label">Origem / Conceito</div>
+                <input
+                  style={{ width: "100%" }}
+                  placeholder="Ex: Caçador da Capela Submersa"
+                  value={origin}
+                  onChange={(e) => setOrigin(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="section-label">Espécie</div>
+            <div className="grid-2">
+              {speciesList.map((sp) => (
+                <button
+                  key={sp.id}
+                  className={species?.id === sp.id ? "primary" : ""}
+                  style={{ flexDirection: "column", alignItems: "flex-start", textAlign: "left", padding: 10 }}
+                  onClick={() => {
+                    setSpeciesId(sp.id);
+                    setSpSkills([]);
+                  }}
+                >
+                  <strong>{sp.name}</strong>
+                  <span style={{ fontSize: 11, opacity: 0.85 }}>{sp.summary}</span>
+                </button>
+              ))}
+            </div>
+            {species && (
+              <div className="card" style={{ fontSize: 12 }}>
+                <strong>Traço Nv. 1:</strong> {species.data?.trait} · <strong>Idiomas:</strong> {species.data?.idiomas}
+              </div>
+            )}
+          </div>
+        )}
+
+        {step === 2 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="row-between" style={{ fontSize: 12 }}>
+              <span>
+                Pontos distribuídos:{" "}
+                <strong style={{ color: usedAttrPts === maxAttrPts ? "var(--accent)" : "#f59e0b" }}>
+                  {usedAttrPts} / {maxAttrPts}
+                </strong>{" "}
+                (máx. 3 por atributo antes da espécie)
+              </span>
+              <select
+                value={zeroAttr}
+                onChange={(e) => setZeroAttr(e.target.value)}
+                title="Zerar 1 atributo dá +1 ponto extra, mas rola 1d6 nele"
+              >
+                <option value="">Sem atributo zerado (6 pts)</option>
+                {ATTRS.map((k) => (
+                  <option key={k} value={k}>Zerar {k} (+1 pt → 7 pts)</option>
+                ))}
+              </select>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {ATTRS.map((k) => {
+                const isZero = zeroAttr === k;
+                const base = isZero ? 0 : (baseAttrs[k] ?? 0);
+                const bonus = spBonus[k] ?? 0;
+                const tot = finalAttrs[k];
+                return (
+                  <div key={k} className="card row-between">
+                    <div>
+                      <strong>{k}</strong>
+                      <span style={{ fontSize: 11.5, color: "var(--text-muted)", marginLeft: 8 }}>
+                        Base {base} {bonus ? `+ ${bonus} (${species?.name})` : ""} ={" "}
+                        <strong style={{ color: "var(--accent)" }}>{tot}</strong> (Mod{" "}
+                        {modOf(tot) >= 0 ? `+${modOf(tot)}` : modOf(tot)})
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                      <button
+                        disabled={isZero || base <= 0}
+                        onClick={() => setBaseAttrs((a) => ({ ...a, [k]: Math.max(0, base - 1) }))}
+                      >
+                        -
+                      </button>
+                      <span style={{ width: 22, textAlign: "center", fontFamily: "var(--mono)" }}>{base}</span>
+                      <button
+                        disabled={isZero || base >= 3 || usedAttrPts >= maxAttrPts}
+                        onClick={() => setBaseAttrs((a) => ({ ...a, [k]: Math.min(3, base + 1) }))}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="grid-2">
+              {classList.map((c) => (
+                <button
+                  key={c.id}
+                  className={cls?.id === c.id ? "primary" : ""}
+                  style={{ flexDirection: "column", alignItems: "flex-start", textAlign: "left", padding: 10 }}
+                  onClick={() => {
+                    setClassId(c.id);
+                    setClSkills([]);
+                    setKitName(c.data?.kits?.[0] ?? "");
+                  }}
+                >
+                  <strong>{c.name}</strong>
+                  <span style={{ fontSize: 11, opacity: 0.85 }}>{c.summary}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="row-between" style={{ fontSize: 12 }}>
+              <span>Base de Sanidade Total (ST):</span>
+              <div style={{ display: "flex", gap: 6 }}>
+                {(["VIG", "INT"] as const).map((b) => (
+                  <button
+                    key={b}
+                    className={stBase === b ? "primary" : ""}
+                    onClick={() => setStBase(b)}
+                  >
+                    SAN + {b} ({1 + (finalAttrs.SAN + finalAttrs[b]) * 3})
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid-2">
+              <div className="card">
+                <div className="section-label">Perícias da Espécie ({spSkills.length}/3 · +2 pts)</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                  {(species?.data?.skills ?? []).map((sk: string) => (
+                    <button
+                      key={sk}
+                      className={`chip-toggle ${spSkills.includes(sk) ? "active" : ""}`}
+                      onClick={() => togglePick(spSkills, setSpSkills, sk, 3)}
+                    >
+                      {sk}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="card">
+                <div className="section-label">Perícias da Classe ({clSkills.length}/3 · +2 pts)</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                  {(cls?.data?.skills ?? []).map((sk: string) => (
+                    <button
+                      key={sk}
+                      className={`chip-toggle ${clSkills.includes(sk) ? "active" : ""}`}
+                      onClick={() => togglePick(clSkills, setClSkills, sk, 3)}
+                    >
+                      {sk}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="row-between" style={{ marginBottom: 4 }}>
+                <span className="section-label" style={{ margin: 0 }}>
+                  Pontos Livres de Perícia: {freeSkillPtsUsed} / 22 (* exige mín. 4 pts)
+                </span>
+              </div>
+              <div className="grid-3" style={{ maxHeight: 170, overflowY: "auto" }}>
+                {ALL_SKILLS.map((sk) => {
+                  const tot = totalSkillPts[sk] ?? 0;
+                  const starWarn = sk.endsWith("*") && tot > 0 && tot < 4;
+                  return (
+                    <div key={sk} className="card row-between" style={{ padding: "4px 6px", fontSize: 11.5 }}>
+                      <span style={{ color: starWarn ? "#f59e0b" : undefined }}>{sk}</span>
+                      <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
+                        <button
+                          style={{ padding: "1px 6px" }}
+                          disabled={(freeSkills[sk] ?? 0) <= 0}
+                          onClick={() =>
+                            setFreeSkills((f) => ({ ...f, [sk]: Math.max(0, (f[sk] ?? 0) - 1) }))
+                          }
+                        >
+                          -
+                        </button>
+                        <span style={{ width: 16, textAlign: "center", fontFamily: "var(--mono)" }}>{tot}</span>
+                        <button
+                          style={{ padding: "1px 6px" }}
+                          disabled={freeSkillPtsUsed >= 22}
+                          onClick={() => setFreeSkills((f) => ({ ...f, [sk]: (f[sk] ?? 0) + 1 }))}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {step === 4 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="grid-2">
+              <div>
+                <div className="section-label">Arma Inicial</div>
+                <select style={{ width: "100%" }} value={weaponId} onChange={(e) => setWeaponId(e.target.value)}>
+                  <option value="">Nenhuma (Desarmado)</option>
+                  {weaponList.map((w) => (
+                    <option key={w.id} value={w.id}>{w.name} — {w.summary}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <div className="section-label">Armadura / Escudo</div>
+                <select style={{ width: "100%" }} value={armorId} onChange={(e) => setArmorId(e.target.value)}>
+                  <option value="">Sem armadura</option>
+                  {armorList.map((a) => (
+                    <option key={a.id} value={a.id}>{a.name} — {a.summary}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div className="section-label">Kit Inicial de Classe</div>
+              <select
+                style={{ width: "100%" }}
+                value={kitName || (cls?.data?.kits?.[0] ?? "")}
+                onChange={(e) => setKitName(e.target.value)}
+              >
+                {(cls?.data?.kits ?? ["Kit Básico"]).map((k: string) => (
+                  <option key={k} value={k}>{k}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div className="section-label">Resumo Calculado da Ficha</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, fontFamily: "var(--mono)", fontSize: 12 }}>
+                <span className="badge">PV: {hpTotal}</span>
+                <span className="badge">SC/ST: {stTotal}</span>
+                <span className="badge">PA: {paTotal}</span>
+                <span className="badge">MP: {mpTotal}</span>
+                <span className="badge">AA: {aaTotal}</span>
+                <span className="badge">TR: {trTotal}</span>
+                <span className="badge">RN ({rnAttr}): {rnVal}</span>
+                <span className="badge">Carga: {finalAttrs.FOR + finalAttrs.VIG}</span>
+              </div>
+              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                {name.trim() || "Sem nome"} · {species?.name} · {cls?.name} (Nv. 1)
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="row-between" style={{ marginTop: 4 }}>
+          <button disabled={step === 1} onClick={() => setStep((s) => Math.max(1, s - 1))}>
+            ← Voltar
+          </button>
+          <div style={{ display: "flex", gap: 8 }}>
+            {step < 4 ? (
+              <button className="primary" onClick={() => setStep((s) => Math.min(4, s + 1))}>
+                Próximo →
+              </button>
+            ) : (
+              <button className="primary" disabled={!name.trim() || saving} onClick={handleCreate}>
+                {saving ? "Criando..." : "Criar Ficha"}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

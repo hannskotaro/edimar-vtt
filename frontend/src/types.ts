@@ -138,11 +138,22 @@ export interface CombatState {
   entries: CombatEntry[];
 }
 
+export interface CompendiumItem {
+  id: string;
+  system_id: string;
+  category: string;
+  name: string;
+  summary: string;
+  data: Record<string, any>;
+  source: "builtin" | "homebrew";
+}
+
 export interface VttState {
   systems: VttSystem[];
   entities: Entity[];
   scenes: Scene[];
   roll_logs: RollLog[];
+  compendium?: CompendiumItem[];
   handout_url?: string | null;
   fear_pool?: number;
   countdowns?: CountdownItem[];
