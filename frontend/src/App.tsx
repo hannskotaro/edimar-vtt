@@ -53,6 +53,7 @@ export default function App() {
   const [combatName, setCombatName] = useState("");
   const [combatInit, setCombatInit] = useState(10);
   const [showWizard, setShowWizard] = useState(false);
+  const [dismissedOnboarding, setDismissedOnboarding] = useState(false);
   const [compSearch, setCompSearch] = useState("");
   const [compCat, setCompCat] = useState("Todos");
   const [compTargetId, setCompTargetId] = useState("");
@@ -452,11 +453,20 @@ export default function App() {
           {tab === "chat" && (
             <>
               <div ref={chatBodyRef} className="tab-body">
-                {activeSystem === "bloodhound" && !isGm && visibleEntities.length === 0 && (
+                {activeSystem === "bloodhound" && !isGm && !dismissedOnboarding && (
                   <div className="card" style={{ borderColor: "var(--accent)", display: "flex", flexDirection: "column", gap: 6 }}>
-                    <strong style={{ fontSize: 12.5 }}>Bem-vindo a Bloodhound RPG!</strong>
+                    <div className="row-between">
+                      <strong style={{ fontSize: 12.5 }}>Bem-vindo a Bloodhound RPG!</strong>
+                      <button
+                        style={{ padding: "1px 6px", fontSize: 11 }}
+                        onClick={() => setDismissedOnboarding(true)}
+                        title="Ocultar aviso"
+                      >
+                        ×
+                      </button>
+                    </div>
                     <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
-                      Ainda não há nenhum sobrevivente criado nesta mesa. Monte sua ficha passo a passo:
+                      Crie seu sobrevivente passo a passo ou abra uma ficha existente na aba <strong>Atores</strong>.
                     </div>
                     <button className="primary" onClick={() => setShowWizard(true)}>
                       + Criar Personagem (Wizard)
@@ -950,7 +960,10 @@ export default function App() {
               body: JSON.stringify(ent),
             });
             const created = await res.json();
-            if (created?.id) setOpenEntityId(created.id);
+            if (created?.id) {
+              setDismissedOnboarding(true);
+              setOpenEntityId(created.id);
+            }
           }}
         />
       )}

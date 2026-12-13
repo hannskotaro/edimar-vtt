@@ -435,6 +435,11 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
               ))}
             </div>
 
+            <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+              Siglas: <strong>PV</strong> = Pontos de Vida · <strong>DV</strong> = Dado de Vida da Espécie ·{" "}
+              <strong>TR</strong> = Teste de Resistência · <strong>SI</strong> = Surto de Informação.
+            </div>
+
             <div className="row-between" style={{ fontSize: 12, flexWrap: "wrap", gap: 6 }}>
               <div>
                 <span>Base de Sanidade Total (<strong>ST</strong>):</span>
