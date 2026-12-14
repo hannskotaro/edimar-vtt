@@ -258,7 +258,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
   return (
     <>
       <div
-        className="modal"
+        className="modal sheet-modal"
         style={{
           position: "fixed",
           left: winPos.x,
@@ -521,6 +521,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
           </button>
         </div>
 
+        <div className="sheet-modal-body">
         {currentTab && (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {currentTab.groups?.map(renderStatGroup)}
@@ -783,6 +784,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {pendingRoll && (() => {

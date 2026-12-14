@@ -231,6 +231,9 @@ export function MapStage({
       <div className="scene-pill" onPointerDown={(e) => e.stopPropagation()} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <strong>{scene.name}</strong>
         {scene.notes && <span style={{ color: "var(--text-muted)" }}>{scene.notes}</span>}
+      </div>
+
+      <div className="stage-controls-bar" onPointerDown={(e) => e.stopPropagation()}>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
           <button
             onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.15).toFixed(2))))}

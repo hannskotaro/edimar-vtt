@@ -834,12 +834,12 @@ export default function App() {
               )}
 
               {visibleEntities.map((ent) => (
-                <div key={ent.id} className="card row-between">
-                  <div>
-                    <strong>{ent.name}</strong>
+                <div key={ent.id} className="card row-between" style={{ gap: 8 }}>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <strong style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ent.name}</strong>
                     <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{ent.system_id} · {ent.role}</div>
                   </div>
-                  <div style={{ display: "flex", gap: 4 }}>
+                  <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
                     <button onClick={() => openSheet(ent.id)}>Ficha</button>
                     {isGm && activeScene && (
                       <button
@@ -1124,12 +1124,23 @@ export default function App() {
         />
       )}
 
+      {(showCountdowns || showCombat || showAudio) && (
+        <div
+          style={{ position: "fixed", inset: 0, zIndex: 38 }}
+          onClick={() => {
+            setShowCountdowns(false);
+            setShowCombat(false);
+            setShowAudio(false);
+          }}
+        />
+      )}
+
       {showCountdowns && (
         <div
           style={{
             position: "fixed",
             top: 64,
-            right: 366,
+            right: 376,
             width: 310,
             maxWidth: "calc(100vw - 32px)",
             zIndex: 40,
@@ -1203,7 +1214,7 @@ export default function App() {
             style={{
               position: "fixed",
               top: 64,
-              right: 366,
+              right: 376,
               width: 320,
               maxWidth: "calc(100vw - 32px)",
               zIndex: 40,
@@ -1485,7 +1496,7 @@ export default function App() {
             style={{
               position: "fixed",
               top: 64,
-              right: 366,
+              right: 376,
               width: 330,
               maxWidth: "calc(100vw - 32px)",
               zIndex: 40,
