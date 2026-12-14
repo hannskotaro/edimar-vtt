@@ -229,37 +229,42 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
       ...totalSkillPts,
     };
 
-    await onCreate({
-      system_id: "bloodhound",
-      name: name.trim(),
-      role: "pc",
-      data: {
-        attributes,
-        resources: {
-          hp: hpTotal, hp_max: hpTotal,
-          sc: stTotal, sc_max: stTotal,
-          st: stTotal, st_max: stTotal,
-          pa: paTotal, pa_max: paTotal,
-          pi: 1, pi_max: 1,
+    try {
+      await onCreate({
+        system_id: "bloodhound",
+        name: name.trim(),
+        role: "pc",
+        data: {
+          attributes,
+          resources: {
+            hp: hpTotal, hp_max: hpTotal,
+            sc: stTotal, sc_max: stTotal,
+            st: stTotal, st_max: stTotal,
+            pa: paTotal, pa_max: paTotal,
+            pi: 1, pi_max: 1,
+          },
+          toggles: {},
+          fields: {
+            especie_rn: `${species?.name ?? "Espécie"} (RN = ${rnAttr} ${rnVal}) · ${species?.data?.dv_label ?? ""}`,
+            classe_prof_spec: `${cls?.name ?? "Classe"} (Nv. 1)`,
+            origem_idiomas: `${origin.trim() || "Sobrevivente"} · ${species?.data?.idiomas ?? "Comum"}`,
+            dv_info: species?.data?.dv_label ?? "",
+            armadura_mp_rule: armorItem ? `${armorItem.name} (+${armorItem.data?.aa_bonus ?? 0} AA)` : "Sem armadura",
+            carga_mochila: `0 / ${finalAttrs.FOR + finalAttrs.VIG} espaços (FOR + VIG)`,
+            cunhagem: `${Math.max(0, remainingTd)} Td · 0 Tp · 0 Tc · 0 Tk`,
+            tracos_habilidades: `${species?.data?.trait ?? ""}\n${cls?.data?.ability ?? ""}`.trim(),
+            cicatrizes_anotacoes: "",
+          },
+          powers,
+          notes: `Criado pelo Wizard Bloodhound · ST baseada em SAN + ${stBase}.`,
         },
-        toggles: {},
-        fields: {
-          especie_rn: `${species?.name ?? "Espécie"} (RN = ${rnAttr} ${rnVal}) · ${species?.data?.dv_label ?? ""}`,
-          classe_prof_spec: `${cls?.name ?? "Classe"} (Nv. 1)`,
-          origem_idiomas: `${origin.trim() || "Sobrevivente"} · ${species?.data?.idiomas ?? "Comum"}`,
-          dv_info: species?.data?.dv_label ?? "",
-          armadura_mp_rule: armorItem ? `${armorItem.name} (+${armorItem.data?.aa_bonus ?? 0} AA)` : "Sem armadura",
-          carga_mochila: `0 / ${finalAttrs.FOR + finalAttrs.VIG} espaços (FOR + VIG)`,
-          cunhagem: `${Math.max(0, remainingTd)} Td · 0 Tp · 0 Tc · 0 Tk`,
-          tracos_habilidades: `${species?.data?.trait ?? ""}\n${cls?.data?.ability ?? ""}`.trim(),
-          cicatrizes_anotacoes: "",
-        },
-        powers,
-        notes: `Criado pelo Wizard Bloodhound · ST baseada em SAN + ${stBase}.`,
-      },
-    });
-    setSaving(false);
-    onClose();
+      });
+      onClose();
+    } catch {
+      // erro exibido pelo toast em App.tsx
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

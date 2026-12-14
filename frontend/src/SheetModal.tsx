@@ -24,9 +24,11 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
     vis: "public" | "gm";
   } | null>(null);
   const [locked, setLocked] = useState(true);
+  const [saving, setSaving] = useState(false);
   useEffect(() => {
     if (locked) setDraft(structuredClone(entity));
   }, [entity, locked]);
+  const isDirty = !locked && JSON.stringify(draft) !== JSON.stringify(entity);
   const [dragOverItem, setDragOverItem] = useState(false);
   const [winPos, setWinPos] = useState(() => ({
     x: Math.max(16, Math.round((window.innerWidth - 360) / 2 - 330)),
@@ -45,11 +47,19 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
     const onUp = () => {
       dragWinRef.current = null;
     };
+    const onResize = () => {
+      setWinPos((p) => ({
+        x: Math.max(0, Math.min(window.innerWidth - 180, p.x)),
+        y: Math.max(0, Math.min(window.innerHeight - 60, p.y)),
+      }));
+    };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
   const [powerFilter, setPowerFilter] = useState<string>("Todos");
@@ -273,10 +283,15 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
             <strong style={{ fontSize: 18 }}>{draft.name}</strong>
             <span className="badge">{system?.name ?? draft.system_id}</span>
           </div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
             <button
               className={locked ? "" : "primary"}
-              onClick={() => setLocked((v) => !v)}
+              onClick={() => {
+                if (!locked && isDirty && !window.confirm("Há alterações não salvas na ficha. Descartar?")) {
+                  return;
+                }
+                setLocked((v) => !v);
+              }}
               title={locked ? "Desbloquear edição da ficha" : "Travar edição da ficha"}
             >
               {locked ? <IconLock /> : <IconUnlock />}
@@ -285,27 +300,42 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
             {!locked && (
               <button
                 className="primary"
+                disabled={saving}
                 onClick={async () => {
-                  if (activeTab === "json") {
-                    try {
-                      const parsed = JSON.parse(jsonText);
+                  setSaving(true);
+                  try {
+                    if (activeTab === "json") {
+                      let parsed;
+                      try {
+                        parsed = JSON.parse(jsonText);
+                      } catch {
+                        setJsonError("JSON inválido. Corrija a sintaxe antes de salvar.");
+                        return;
+                      }
                       await onSave({ ...draft, data: parsed });
-                      setLocked(true);
-                    } catch {
-                      setJsonError("JSON inválido. Corrija a sintaxe antes de salvar.");
-                      return;
+                    } else {
+                      await onSave(draft);
                     }
-                  } else {
-                    await onSave(draft);
                     setLocked(true);
+                  } finally {
+                    setSaving(false);
                   }
                 }}
               >
-                Salvar
+                {saving ? "Salvando..." : isDirty ? "Salvar *" : "Salvar"}
               </button>
             )}
             <button onClick={() => setMinimized(true)}>Minimizar</button>
-            <button onClick={onClose}>Fechar</button>
+            <button
+              onClick={() => {
+                if (isDirty && !window.confirm("Há alterações não salvas na ficha. Fechar mesmo assim?")) {
+                  return;
+                }
+                onClose();
+              }}
+            >
+              Fechar
+            </button>
           </div>
         </div>
 

@@ -71,6 +71,7 @@ export default function App() {
   const [hbFormula, setHbFormula] = useState("");
   const [hbDamage, setHbDamage] = useState("");
   const [wsConnected, setWsConnected] = useState(false);
+  const [toastError, setToastError] = useState<string | null>(null);
   const [dice3d, setDice3d] = useState(() => localStorage.getItem("edimar_vtt_3d") !== "0");
   const [showAudio, setShowAudio] = useState(false);
   const [localVol, setLocalVol] = useState(() => Number(localStorage.getItem("edimar_vtt_vol") ?? "1"));
@@ -205,12 +206,28 @@ export default function App() {
     setOpenEntityId(null);
   };
 
-  const api = async (url: string, method = "POST", body?: unknown) => {
-    await fetch(url, {
-      method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    });
+  const showError = (msg: string) => {
+    setToastError(msg);
+    window.setTimeout(() => setToastError((cur) => (cur === msg ? null : cur)), 5000);
+  };
+
+  const api = async (url: string, method = "POST", body?: unknown): Promise<boolean> => {
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: body ? { "Content-Type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        showError(err?.detail ?? `Erro HTTP ${res.status} ao comunicar com o servidor.`);
+        return false;
+      }
+      return true;
+    } catch {
+      showError("Falha de conexão com o servidor VTT.");
+      return false;
+    }
   };
 
   if (!currentUser || (currentUser.isGm && !state.active_system)) {
@@ -351,11 +368,20 @@ export default function App() {
 
   const handleUploadMap = async (file: File) => {
     if (!activeScene) return;
-    const form = new FormData();
-    form.append("file", file);
-    const res = await fetch("/api/upload", { method: "POST", body: form });
-    const { url } = await res.json();
-    await api(`/api/scenes/${activeScene.id}`, "PATCH", { background_url: url });
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        showError(err?.detail ?? "Falha ao enviar imagem do mapa.");
+        return;
+      }
+      const { url } = await res.json();
+      await api(`/api/scenes/${activeScene.id}`, "PATCH", { background_url: url });
+    } catch {
+      showError("Erro de rede ao enviar mapa.");
+    }
   };
 
   const handleDropHandout = async (fileOrUrl: File | string) => {
@@ -363,11 +389,21 @@ export default function App() {
     if (typeof fileOrUrl === "string") {
       url = fileOrUrl;
     } else {
-      const form = new FormData();
-      form.append("file", fileOrUrl);
-      const res = await fetch("/api/upload", { method: "POST", body: form });
-      const data = await res.json();
-      url = data.url;
+      try {
+        const form = new FormData();
+        form.append("file", fileOrUrl);
+        const res = await fetch("/api/upload", { method: "POST", body: form });
+        if (!res.ok) {
+          const err = await res.json().catch(() => null);
+          showError(err?.detail ?? "Falha ao enviar imagem do Handout.");
+          return;
+        }
+        const data = await res.json();
+        url = data.url;
+      } catch {
+        showError("Erro de rede ao enviar Handout.");
+        return;
+      }
     }
     setDismissedHandout(null);
     setHandoutError(false);
@@ -486,7 +522,12 @@ export default function App() {
           {isGm ? (
             <select
               value={activeSystem}
-              onChange={(e) => api("/api/trackers/system", "POST", { system_id: e.target.value })}
+              onChange={(e) => {
+                const nextSys = e.target.value;
+                if (nextSys === activeSystem) return;
+                if (!window.confirm("Trocar o sistema ativo da mesa? Fichas abertas serão fechadas.")) return;
+                api("/api/trackers/system", "POST", { system_id: nextSys });
+              }}
               title="Sistema ativo da sessão"
             >
               {playableSystems.map((s) => (
@@ -518,15 +559,15 @@ export default function App() {
           scene={activeScene}
           entities={state.entities}
           isGm={isGm}
-          onMoveToken={(sid, tid, x, y) =>
-            api(`/api/scenes/${sid}/tokens/${tid}`, "PATCH", { x, y })
-          }
-          onToggleHidden={(sid, tid, hidden) =>
-            api(`/api/scenes/${sid}/tokens/${tid}`, "PATCH", { hidden })
-          }
-          onDeleteToken={(sid, tid) =>
-            api(`/api/scenes/${sid}/tokens/${tid}`, "DELETE")
-          }
+          onMoveToken={async (sid, tid, x, y) => {
+            await api(`/api/scenes/${sid}/tokens/${tid}`, "PATCH", { x, y });
+          }}
+          onToggleHidden={async (sid, tid, hidden) => {
+            await api(`/api/scenes/${sid}/tokens/${tid}`, "PATCH", { hidden });
+          }}
+          onDeleteToken={async (sid, tid) => {
+            await api(`/api/scenes/${sid}/tokens/${tid}`, "DELETE");
+          }}
           onDropHandout={handleDropHandout}
           onOpenEntity={openSheet}
         />
@@ -977,7 +1018,13 @@ export default function App() {
                         </button>
                       )}
                       {isGm && item.source === "homebrew" && (
-                        <button onClick={() => api(`/api/compendium/${item.id}`, "DELETE")}>
+                        <button
+                          onClick={() => {
+                            if (window.confirm(`Excluir item homebrew "${item.name}"?`)) {
+                              api(`/api/compendium/${item.id}`, "DELETE");
+                            }
+                          }}
+                        >
                           Excluir
                         </button>
                       )}
@@ -1000,6 +1047,10 @@ export default function App() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(ent),
             });
+            if (!res.ok) {
+              showError("Erro ao criar ficha no servidor.");
+              throw new Error("create failed");
+            }
             const created = await res.json();
             if (created?.id) {
               setDismissedOnboarding(true);
@@ -1217,7 +1268,13 @@ export default function App() {
                   </button>
                 </div>
                 {combat.entries.length > 0 && (
-                  <button onClick={() => api("/api/trackers/combat", "POST", { action: "reset" })}>
+                  <button
+                    onClick={() => {
+                      if (window.confirm("Encerrar o combate e limpar a ordem de iniciativa?")) {
+                        api("/api/trackers/combat", "POST", { action: "reset" });
+                      }
+                    }}
+                  >
                     Encerrar Combate
                   </button>
                 )}
@@ -1502,14 +1559,23 @@ export default function App() {
                     onChange={async (e) => {
                       const f = e.target.files?.[0];
                       if (!f) return;
-                      const form = new FormData();
-                      form.append("file", f);
-                      const res = await fetch("/api/upload", { method: "POST", body: form });
-                      if (!res.ok) return;
-                      const { url } = await res.json();
-                      const title = f.name.replace(/\.[^.]+$/, "");
-                      await api("/api/trackers/audio", "POST", { action: "add_track", title, url });
-                      e.target.value = "";
+                      try {
+                        const form = new FormData();
+                        form.append("file", f);
+                        const res = await fetch("/api/upload", { method: "POST", body: form });
+                        if (!res.ok) {
+                          const err = await res.json().catch(() => null);
+                          showError(err?.detail ?? "Falha ao enviar áudio.");
+                          return;
+                        }
+                        const { url } = await res.json();
+                        const title = f.name.replace(/\.[^.]+$/, "");
+                        await api("/api/trackers/audio", "POST", { action: "add_track", title, url });
+                      } catch {
+                        showError("Erro de rede ao enviar áudio.");
+                      } finally {
+                        e.target.value = "";
+                      }
                     }}
                   />
                   <div style={{ display: "flex", gap: 4 }}>
@@ -1569,6 +1635,30 @@ export default function App() {
           }
         }}
       />
+      {toastError && (
+        <div
+          role="alert"
+          style={{
+            position: "fixed",
+            bottom: 14,
+            right: 366,
+            zIndex: 90,
+            background: "#7f1d1d",
+            border: "1px solid #f87171",
+            color: "#fee2e2",
+            padding: "8px 12px",
+            borderRadius: 6,
+            fontSize: 12.5,
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            boxShadow: "0 10px 28px rgba(0,0,0,0.7)",
+          }}
+        >
+          <span>{toastError}</span>
+          <button style={{ padding: "2px 6px" }} onClick={() => setToastError(null)}>×</button>
+        </div>
+      )}
       <div id="dice-box-overlay" />
     </div>
   );
