@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { BloodhoundWizardModal } from "./BloodhoundWizardModal";
+import { roll3DForExpression } from "./dice3d";
 import { IconChat, IconDice, IconLock, IconMap, IconPause, IconPlay, IconShield, IconUsers } from "./Icons";
 import { MapStage } from "./MapStage";
 import { SheetModal } from "./SheetModal";
@@ -65,6 +66,7 @@ export default function App() {
   const [hbFormula, setHbFormula] = useState("");
   const [hbDamage, setHbDamage] = useState("");
   const [wsConnected, setWsConnected] = useState(false);
+  const [dice3d, setDice3d] = useState(() => localStorage.getItem("edimar_vtt_3d") !== "0");
   const [highlightedRollId, setHighlightedRollId] = useState<string | null>(null);
   const prevRollCountRef = useRef<number | null>(null);
   const chatBodyRef = useRef<HTMLDivElement>(null);
@@ -268,6 +270,11 @@ export default function App() {
     entityId?: string
   ) => {
     setRollError(null);
+    let forced: { forced_rolls: number[]; forced_bonus_rolls: number[] } | null = null;
+    if (dice3d) {
+      const attrs = entityId ? state.entities.find((e) => e.id === entityId)?.data.attributes : undefined;
+      forced = await roll3DForExpression(formula, modifier, attrs);
+    }
     const res = await fetch("/api/roll", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -278,6 +285,8 @@ export default function App() {
         modifier,
         visibility,
         entity_id: entityId ?? null,
+        forced_rolls: forced?.forced_rolls ?? null,
+        forced_bonus_rolls: forced?.forced_bonus_rolls ?? null,
       }),
     });
     if (!res.ok) {
@@ -407,6 +416,18 @@ export default function App() {
           ) : (
             <span className="badge">{activeSystemObj?.name ?? activeSystem}</span>
           )}
+          <button
+            className={dice3d ? "primary" : ""}
+            onClick={() => {
+              const next = !dice3d;
+              localStorage.setItem("edimar_vtt_3d", next ? "1" : "0");
+              setDice3d(next);
+            }}
+            title="Ativar ou desativar dados 3D com física"
+          >
+            <IconDice size={13} />
+            <span>3D: {dice3d ? "ON" : "OFF"}</span>
+          </button>
           <span className="badge">{currentUser.name}{isGm ? " (GM)" : ""}</span>
           <button onClick={logoutUser}>Trocar Perfil</button>
         </div>
@@ -1266,6 +1287,7 @@ export default function App() {
           </div>
         </div>
       )}
+      <div id="dice-box-overlay" />
     </div>
   );
 }

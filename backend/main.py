@@ -132,6 +132,8 @@ class RollIn(BaseModel):
     modifier: int | str = 0
     visibility: str = "public"  # public | gm
     entity_id: str | None = None
+    forced_rolls: list[int] | None = None
+    forced_bonus_rolls: list[int] | None = None
 
 
 class HandoutIn(BaseModel):
@@ -607,7 +609,7 @@ async def do_roll(body: RollIn) -> dict[str, Any]:
     conn = get_conn()
     try:
         try:
-            extra_mod, bonus_detail = eval_bonus_modifier(body.modifier)
+            extra_mod, bonus_detail = eval_bonus_modifier(body.modifier, body.forced_bonus_rolls)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
 
@@ -620,7 +622,7 @@ async def do_roll(body: RollIn) -> dict[str, Any]:
             formula = f"{formula}{extra_mod:+d}"
 
         try:
-            result = roll_expression(formula)
+            result = roll_expression(formula, body.forced_rolls)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
 

@@ -102,8 +102,22 @@ with tempfile.TemporaryDirectory() as tmp:
 
             r_roll = client.post("/api/roll", json={"actor": "Johann (GM)", "label": "FOR", "formula": "bh+{mod:FOR}{zero:FOR}", "entity_id": "pc-vesper"})
             assert r_roll.status_code == 200
-            r_bonus_die = client.post("/api/roll", json={"actor": "Johann (GM)", "label": "FOR", "formula": "bh+{mod:FOR}{zero:FOR}", "modifier": "+1d4", "entity_id": "pc-vesper"})
-            assert r_bonus_die.status_code == 200 and "Bônus +1d4" in r_bonus_die.json()["result"]["detail"]
+            r_bonus_die = client.post(
+                "/api/roll",
+                json={
+                    "actor": "Johann (GM)",
+                    "label": "FOR",
+                    "formula": "bh+{mod:FOR}{zero:FOR}",
+                    "modifier": "+1d4",
+                    "entity_id": "pc-vesper",
+                    "forced_rolls": [5, 6],
+                    "forced_bonus_rolls": [3],
+                },
+            )
+            assert r_bonus_die.status_code == 200
+            assert r_bonus_die.json()["result"]["rolls"] == [5, 6]
+            assert r_bonus_die.json()["result"]["total"] == 14
+            assert "Bônus +1d4[3]" in r_bonus_die.json()["result"]["detail"]
             r_bad = client.post("/api/roll", json={"actor": "Johann (GM)", "formula": "invalido"})
             assert r_bad.status_code == 400 and "Expressão inválida" in r_bad.json()["detail"]
 

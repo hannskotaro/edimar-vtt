@@ -292,6 +292,22 @@ body {
   background: rgba(11, 19, 43, 0.45);
 }
 
+#dice-box-overlay {
+  position: fixed;
+  top: 48px;
+  left: 0;
+  right: 350px;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 80;
+}
+
+#dice-box-overlay canvas {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .tab-body {
   flex: 1;
   overflow-y: auto;

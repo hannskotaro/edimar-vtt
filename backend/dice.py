@@ -34,10 +34,22 @@ def _parse_coc_bonus(raw: str | None) -> int:
     return max(-2, min(2, int(s)))
 
 
-def _roll_coc_d100(bonus_dice: int) -> tuple[int, list[int]]:
-    units = random.randint(0, 9)
-    tens_pool = [random.randint(0, 9) for _ in range(1 + abs(bonus_dice))]
-    candidates = [100 if (t == 0 and units == 0) else (t * 10 + units) for t in tens_pool]
+def _take_rolls(n: int, sides: int, forced: list[int] | None) -> list[int]:
+    if forced and len(forced) >= n and all(1 <= int(v) <= sides for v in forced[:n]):
+        vals = [int(v) for v in forced[:n]]
+        del forced[:n]
+        return vals
+    return [random.randint(1, sides) for _ in range(n)]
+
+
+def _roll_coc_d100(bonus_dice: int, forced: list[int] | None = None) -> tuple[int, list[int]]:
+    need = 1 + abs(bonus_dice)
+    if forced and len(forced) >= need and all(1 <= int(v) <= 100 for v in forced[:need]):
+        candidates = [int(v) for v in forced[:need]]
+    else:
+        units = random.randint(0, 9)
+        tens_pool = [random.randint(0, 9) for _ in range(need)]
+        candidates = [100 if (t == 0 and units == 0) else (t * 10 + units) for t in tens_pool]
     if bonus_dice > 0:
         return min(candidates), candidates
     if bonus_dice < 0:
@@ -45,7 +57,7 @@ def _roll_coc_d100(bonus_dice: int) -> tuple[int, list[int]]:
     return candidates[0], candidates
 
 
-def eval_bonus_modifier(raw: int | str) -> tuple[int, str]:
+def eval_bonus_modifier(raw: int | str, forced_rolls: list[int] | None = None) -> tuple[int, str]:
     """Parse an integer or dice-expression modifier (e.g. 2, '+1d4', '-1d2+1')."""
     if isinstance(raw, int):
         return raw, ""
@@ -56,6 +68,7 @@ def eval_bonus_modifier(raw: int | str) -> tuple[int, str]:
         return int(text.replace(" ", "")), ""
     if not _BONUS_RE.match(text):
         raise ValueError(f"Modificador inválido: {raw!r}. Use número ou dado (ex: +1d4, -1d2).")
+    pool = list(forced_rolls) if forced_rolls else None
     total, parts = 0, []
     for sign, term in re.findall(r"([+-]?)\s*(\d*d\d+|\d+)", text, re.IGNORECASE):
         mult = -1 if sign == "-" else 1
@@ -64,7 +77,7 @@ def eval_bonus_modifier(raw: int | str) -> tuple[int, str]:
             count, sides = int(n_raw or 1), int(s_raw)
             if count < 1 or count > 100 or sides < 2 or sides > 1000:
                 raise ValueError("Quantidade (1-100) ou lados (2-1000) fora do limite.")
-            r = [random.randint(1, sides) for _ in range(count)]
+            r = _take_rolls(count, sides, pool)
             total += mult * sum(r)
             parts.append(f"{sign or '+'}{count}d{sides}{r}")
         else:
@@ -73,9 +86,10 @@ def eval_bonus_modifier(raw: int | str) -> tuple[int, str]:
     return total, " ".join(parts)
 
 
-def roll_expression(expr: str) -> dict[str, Any]:
+def roll_expression(expr: str, forced_rolls: list[int] | None = None) -> dict[str, Any]:
     """Evaluate TTRPG roll expressions for standard, M&M 3E, Daggerheart, and CoC 7e."""
     text = expr.strip()
+    pool = list(forced_rolls) if forced_rolls else None
 
     if m := _BH_RE.match(text):
         mod = _parse_mod(m.group(1))
@@ -85,19 +99,19 @@ def roll_expression(expr: str) -> dict[str, Any]:
         gd = int(m.group(5)) if m.group(5) else None
 
         if flag == "adv":
-            raw = [random.randint(1, 6) for _ in range(3)]
+            raw = _take_rolls(3, 6, pool)
             kept = sorted(raw)[1:]
             mode_txt = f"3d6(Vantagem): {raw} → {kept}"
         elif flag == "dis":
-            raw = [random.randint(1, 6) for _ in range(3)]
+            raw = _take_rolls(3, 6, pool)
             kept = sorted(raw)[:2]
             mode_txt = f"3d6(Desvantagem): {raw} → {kept}"
         elif flag == "zero":
-            raw = [random.randint(1, 6)]
+            raw = _take_rolls(1, 6, pool)
             kept = raw
             mode_txt = f"1d6(Atributo 0): {raw}"
         else:
-            raw = [random.randint(1, 6), random.randint(1, 6)]
+            raw = _take_rolls(2, 6, pool)
             kept = raw
             mode_txt = f"2d6: {raw}"
 
@@ -129,9 +143,8 @@ def roll_expression(expr: str) -> dict[str, Any]:
         is_reaction = m.group(1).lower() == "dhr"
         mod = _parse_mod(m.group(2))
         adv_mode = (m.group(3) or "").lower()
-        hope = random.randint(1, 12)
-        fear = random.randint(1, 12)
-        adv_roll = random.randint(1, 6) if adv_mode in {"adv", "dis"} else 0
+        hope, fear = _take_rolls(2, 12, pool)
+        adv_roll = _take_rolls(1, 6, pool)[0] if adv_mode in {"adv", "dis"} else 0
         adv_delta = adv_roll if adv_mode == "adv" else (-adv_roll if adv_mode == "dis" else 0)
         total = hope + fear + mod + adv_delta
         if is_reaction:
@@ -159,7 +172,7 @@ def roll_expression(expr: str) -> dict[str, Any]:
     if m := _COC_RE.match(text):
         target = int(m.group(1))
         bonus_dice = _parse_coc_bonus(m.group(2))
-        val, candidates = _roll_coc_d100(bonus_dice)
+        val, candidates = _roll_coc_d100(bonus_dice, pool)
         if val == 1:
             tag = "Critical"
         elif val == 100 or (target < 50 and val >= 96):
@@ -187,7 +200,7 @@ def roll_expression(expr: str) -> dict[str, Any]:
     if m := _MMRES_RE.match(text):
         mod = _parse_mod(m.group(1))
         dc = int(m.group(2)) if m.group(2) else 23
-        die = random.randint(1, 20)
+        die = _take_rolls(1, 20, pool)[0]
         total = die + mod
         diff = total - dc
         if die == 20 and diff < 0:
@@ -222,23 +235,23 @@ def roll_expression(expr: str) -> dict[str, Any]:
             raise ValueError("Quantidade (1-100) ou lados (2-1000) fora do limite.")
 
         if flag in {"adv", "dis"} and count == 1:
-            rolls = [random.randint(1, sides), random.randint(1, sides)]
+            rolls = _take_rolls(2, sides, pool)
             chosen = max(rolls) if flag == "adv" else min(rolls)
             total = chosen + mod
             roll_txt = f"2d{sides}({flag.upper()}): {rolls} → {chosen}"
         elif flag == "hero" and count == 1 and sides == 20:
-            raw = random.randint(1, 20)
+            raw = _take_rolls(1, 20, pool)[0]
             chosen = raw + 10 if raw <= 10 else raw
             rolls = [raw]
             total = chosen + mod
             roll_txt = f"1d20(Heróico): [{raw}→{chosen}]"
         elif flag == "imp":
-            rolls = [random.randint(1, sides) for _ in range(count)]
+            rolls = _take_rolls(count, sides, pool)
             total = (count * sides) + sum(rolls) + mod
             chosen = rolls[0]
             roll_txt = f"Empalamento {count}d{sides}: Máx({count * sides}) + {rolls}"
         else:
-            rolls = [random.randint(1, sides) for _ in range(count)]
+            rolls = _take_rolls(count, sides, pool)
             chosen = rolls[0]
             total = sum(rolls) + mod
             roll_txt = f"{count}d{sides}: {rolls}"
@@ -280,7 +293,7 @@ def roll_expression(expr: str) -> dict[str, Any]:
                 count, sides = int(n_raw or 1), int(s_raw)
                 if count < 1 or count > 100 or sides < 2 or sides > 1000:
                     raise ValueError("Quantidade (1-100) ou lados (2-1000) fora do limite.")
-                r = [random.randint(1, sides) for _ in range(count)]
+                r = _take_rolls(count, sides, pool)
                 rolls += r
                 total += mult * sum(r)
                 parts.append(f"{sign or '+'}{count}d{sides}{r}")
