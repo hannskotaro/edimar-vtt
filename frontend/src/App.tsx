@@ -418,7 +418,6 @@ export default function App() {
             <IconShield />
             <span>EDIMAR VTT</span>
           </span>
-          <span className="badge">Foundry-Lite · Python + MCP</span>
           <span
             className="badge"
             style={{ display: "inline-flex", alignItems: "center", gap: 5 }}
@@ -481,7 +480,7 @@ export default function App() {
             </>
           )}
           <button
-            className={state.combat?.entries?.length ? "primary" : ""}
+            className={state.combat?.entries?.length ? "btn-active" : ""}
             onClick={() => { setShowCombat((v) => !v); setShowCountdowns(false); setShowAudio(false); }}
             title="Rastreador de Iniciativa e Turnos"
           >
@@ -490,7 +489,7 @@ export default function App() {
               : "Iniciativa"}
           </button>
           <button
-            className={state.audio?.current?.playing ? "primary" : ""}
+            className={state.audio?.current?.playing ? "btn-active" : ""}
             onClick={() => { setShowAudio((v) => !v); setShowCountdowns(false); setShowCombat(false); }}
             title="Player de música e som ambiente sincronizado"
           >
@@ -498,7 +497,7 @@ export default function App() {
           </button>
           {(state.audio?.current?.playing || localMuted) && (
             <button
-              className={localMuted ? "primary" : ""}
+              className={localMuted ? "btn-active" : ""}
               onClick={() => {
                 const next = !localMuted;
                 localStorage.setItem("edimar_vtt_mute", next ? "1" : "0");
@@ -538,7 +537,7 @@ export default function App() {
             <span className="badge">{activeSystemObj?.name ?? activeSystem}</span>
           )}
           <button
-            className={dice3d ? "primary" : ""}
+            className={dice3d ? "btn-active" : ""}
             onClick={() => {
               const next = !dice3d;
               localStorage.setItem("edimar_vtt_3d", next ? "1" : "0");
@@ -637,7 +636,7 @@ export default function App() {
                       className={`card ${log.visibility === "gm" ? "gm-roll" : ""}`}
                       style={
                         log.id === highlightedRollId
-                          ? { borderColor: "var(--accent)", boxShadow: "0 0 0 1px var(--accent)" }
+                          ? { borderColor: "var(--accent)", background: "rgba(91, 192, 190, 0.08)" }
                           : undefined
                       }
                     >
