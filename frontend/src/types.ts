@@ -148,6 +148,25 @@ export interface CompendiumItem {
   source: "builtin" | "homebrew";
 }
 
+export interface AudioTrack {
+  id: string;
+  title: string;
+  url: string;
+}
+
+export interface AudioState {
+  tracks: AudioTrack[];
+  current: {
+    url: string;
+    title: string;
+    playing: boolean;
+    loop: boolean;
+    volume: number;
+    started_at?: number | null;
+    offset: number;
+  };
+}
+
 export interface VttState {
   systems: VttSystem[];
   entities: Entity[];
@@ -159,4 +178,5 @@ export interface VttState {
   countdowns?: CountdownItem[];
   active_system?: string | null;
   combat?: CombatState;
+  audio?: AudioState;
 }

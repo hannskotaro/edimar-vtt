@@ -148,6 +148,14 @@ with tempfile.TemporaryDirectory() as tmp:
             hb_id = r_hb.json()["id"]
             assert any(c["id"] == hb_id and c["source"] == "homebrew" for c in client.get("/api/state").json()["compendium"])
             assert client.delete(f"/api/compendium/{hb_id}").status_code == 200
+
+            client.post("/api/trackers/audio", json={"action": "add_track", "title": "Taverna", "url": "/uploads/taverna.mp3"})
+            r_play = client.post("/api/trackers/audio", json={"action": "play", "title": "Taverna", "url": "/uploads/taverna.mp3", "loop": True, "volume": 0.4})
+            assert r_play.status_code == 200 and r_play.json()["audio"]["current"]["playing"] is True
+            r_pause = client.post("/api/trackers/audio", json={"action": "pause"})
+            assert r_pause.json()["audio"]["current"]["playing"] is False
+            r_stop = client.post("/api/trackers/audio", json={"action": "stop"})
+            assert r_stop.json()["audio"]["current"]["offset"] == 0.0
     finally:
         main.get_conn, main.init_db = orig_get_conn, orig_init_db
 

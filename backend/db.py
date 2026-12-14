@@ -76,6 +76,10 @@ def init_db(db_path: Path = DB_PATH) -> None:
             "INSERT OR IGNORE INTO trackers (key, value_json) VALUES ('combat', ?)",
             (json.dumps({"active": False, "round": 1, "turn_index": 0, "entries": []}),),
         )
+        conn.execute(
+            "INSERT OR IGNORE INTO trackers (key, value_json) VALUES ('audio', ?)",
+            (json.dumps({"tracks": [], "current": {"url": "", "title": "", "playing": False, "loop": True, "volume": 0.5, "started_at": None, "offset": 0.0}}),),
+        )
 
     existing = conn.execute("SELECT COUNT(*) FROM systems").fetchone()[0]
     _sync_default_systems(conn)
@@ -1006,4 +1010,5 @@ def fetch_state(conn: sqlite3.Connection) -> dict[str, Any]:
         "countdowns": t_rows.get("countdowns", []),
         "active_system": t_rows.get("active_system", None),
         "combat": t_rows.get("combat", {"active": False, "round": 1, "turn_index": 0, "entries": []}),
+        "audio": t_rows.get("audio", {"tracks": [], "current": {"url": "", "title": "", "playing": False, "loop": True, "volume": 0.5, "started_at": None, "offset": 0.0}}),
     }

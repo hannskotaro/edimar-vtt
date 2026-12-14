@@ -72,6 +72,13 @@ export default function App() {
   const [hbDamage, setHbDamage] = useState("");
   const [wsConnected, setWsConnected] = useState(false);
   const [dice3d, setDice3d] = useState(() => localStorage.getItem("edimar_vtt_3d") !== "0");
+  const [showAudio, setShowAudio] = useState(false);
+  const [localVol, setLocalVol] = useState(() => Number(localStorage.getItem("edimar_vtt_vol") ?? "1"));
+  const [localMuted, setLocalMuted] = useState(() => localStorage.getItem("edimar_vtt_mute") === "1");
+  const [audioBlocked, setAudioBlocked] = useState(false);
+  const [newTrackTitle, setNewTrackTitle] = useState("");
+  const [newTrackUrl, setNewTrackUrl] = useState("");
+  const audioRef = useRef<HTMLAudioElement>(null);
   const [highlightedRollId, setHighlightedRollId] = useState<string | null>(null);
   const prevRollCountRef = useRef<number | null>(null);
   const chatBodyRef = useRef<HTMLDivElement>(null);
@@ -140,6 +147,44 @@ export default function App() {
     setRollText("");
     setOpenEntityId(null);
   }, [state?.active_system]);
+
+  useEffect(() => {
+    const el = audioRef.current;
+    const cur = state?.audio?.current;
+    if (!el || !cur) return;
+    el.loop = cur.loop;
+    el.volume = localMuted ? 0 : Math.max(0, Math.min(1, (cur.volume ?? 0.5) * localVol));
+    if (!cur.url) {
+      el.pause();
+      if (el.getAttribute("src")) el.removeAttribute("src");
+      setAudioBlocked(false);
+      return;
+    }
+    if (el.getAttribute("src") !== cur.url) {
+      el.src = cur.url;
+    }
+    if (!cur.playing) {
+      el.pause();
+      if (cur.offset === 0) el.currentTime = 0;
+      setAudioBlocked(false);
+      return;
+    }
+    const elapsed = cur.started_at ? Math.max(0, Date.now() / 1000 - cur.started_at) : 0;
+    let target = (cur.offset ?? 0) + elapsed;
+    if (cur.loop && el.duration && Number.isFinite(el.duration) && el.duration > 0) {
+      target = target % el.duration;
+    }
+    if (Math.abs(el.currentTime - target) > 2.5) {
+      try {
+        el.currentTime = target;
+      } catch {
+        // ignore seek before metadata load
+      }
+    }
+    el.play()
+      .then(() => setAudioBlocked(false))
+      .catch(() => setAudioBlocked(true));
+  }, [state?.audio?.current, localVol, localMuted, currentUser, state?.active_system]);
 
   if (!state) {
     return <div style={{ padding: 24 }}>Conectando ao Edimar VTT...</div>;
@@ -394,20 +439,37 @@ export default function App() {
                   </>
                 )}
               </span>
-              <button onClick={() => { setShowCountdowns((v) => !v); setShowCombat(false); }}>
+              <button onClick={() => { setShowCountdowns((v) => !v); setShowCombat(false); setShowAudio(false); }}>
                 Contadores ({(state.countdowns ?? []).length})
               </button>
             </>
           )}
           <button
             className={state.combat?.entries?.length ? "primary" : ""}
-            onClick={() => { setShowCombat((v) => !v); setShowCountdowns(false); }}
+            onClick={() => { setShowCombat((v) => !v); setShowCountdowns(false); setShowAudio(false); }}
             title="Rastreador de Iniciativa e Turnos"
           >
             {state.combat?.entries?.length
               ? `Turno: ${state.combat.entries[state.combat.turn_index]?.name ?? "-"} (R${state.combat.round})`
               : "Iniciativa"}
           </button>
+          <button
+            className={state.audio?.current?.playing ? "primary" : ""}
+            onClick={() => { setShowAudio((v) => !v); setShowCountdowns(false); setShowCombat(false); }}
+            title="Player de música e som ambiente sincronizado"
+          >
+            {state.audio?.current?.playing ? `Som: ${state.audio.current.title}` : "Áudio"}
+          </button>
+          {audioBlocked && (
+            <button
+              className="primary"
+              onClick={() => {
+                audioRef.current?.play().then(() => setAudioBlocked(false)).catch(() => {});
+              }}
+            >
+              Ativar Áudio
+            </button>
+          )}
           {isGm ? (
             <select
               value={activeSystem}
@@ -1294,6 +1356,206 @@ export default function App() {
           </div>
         </div>
       )}
+      {showAudio && (() => {
+        const audio = state.audio ?? {
+          tracks: [],
+          current: { url: "", title: "", playing: false, loop: true, volume: 0.5, offset: 0 },
+        };
+        const cur = audio.current;
+        return (
+          <div
+            style={{
+              position: "fixed",
+              top: 64,
+              right: 16,
+              width: 330,
+              maxWidth: "calc(100vw - 32px)",
+              zIndex: 40,
+              background: "var(--bg-surface)",
+              border: "1px solid var(--slate)",
+              borderRadius: 8,
+              padding: 12,
+              display: "flex",
+              flexDirection: "column",
+              gap: 8,
+              boxShadow: "0 12px 30px rgba(0,0,0,0.65)",
+            }}
+          >
+            <div className="row-between">
+              <strong style={{ fontSize: 13 }}>Áudio da Mesa</strong>
+              <button onClick={() => setShowAudio(false)}>Fechar</button>
+            </div>
+
+            <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div className="row-between" style={{ fontSize: 12 }}>
+                <span>Meu Volume ({localMuted ? "Mudo" : `${Math.round(localVol * 100)}%`})</span>
+                <button
+                  onClick={() => {
+                    const next = !localMuted;
+                    localStorage.setItem("edimar_vtt_mute", next ? "1" : "0");
+                    setLocalMuted(next);
+                  }}
+                >
+                  {localMuted ? "Desmutar" : "Mutar"}
+                </button>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={localVol}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  localStorage.setItem("edimar_vtt_vol", String(v));
+                  setLocalVol(v);
+                }}
+              />
+            </div>
+
+            {cur.url && (
+              <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <div className="row-between">
+                  <strong style={{ fontSize: 12 }}>{cur.title || "Faixa"}</strong>
+                  <span className="badge">{cur.playing ? "Tocando" : "Pausado"}</span>
+                </div>
+                {isGm && (
+                  <>
+                    <div className="row-between" style={{ gap: 6 }}>
+                      <button
+                        className="primary"
+                        onClick={() => api("/api/trackers/audio", "POST", { action: cur.playing ? "pause" : "resume" })}
+                      >
+                        {cur.playing ? "Pausar" : "Retomar"}
+                      </button>
+                      <button onClick={() => api("/api/trackers/audio", "POST", { action: "stop" })}>Parar</button>
+                      <label style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5 }}>
+                        <input
+                          type="checkbox"
+                          checked={cur.loop}
+                          onChange={(e) => api("/api/trackers/audio", "POST", { action: "set", loop: e.target.checked })}
+                        />
+                        Loop
+                      </label>
+                    </div>
+                    <div className="row-between" style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+                      <span>Volume Mestre: {Math.round((cur.volume ?? 0.5) * 100)}%</span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        style={{ width: 140 }}
+                        value={cur.volume ?? 0.5}
+                        onChange={(e) =>
+                          api("/api/trackers/audio", "POST", { action: "set", volume: Number(e.target.value) })
+                        }
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {isGm && (
+              <>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 160, overflowY: "auto" }}>
+                  {audio.tracks.map((tr) => (
+                    <div key={tr.id} className="card row-between">
+                      <span style={{ fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {tr.title}
+                      </span>
+                      <div style={{ display: "flex", gap: 4 }}>
+                        <button
+                          className="primary"
+                          onClick={() => api("/api/trackers/audio", "POST", { action: "play", url: tr.url, title: tr.title })}
+                        >
+                          ▶
+                        </button>
+                        <button
+                          onClick={() => api("/api/trackers/audio", "POST", { action: "remove_track", track_id: tr.id })}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div className="section-label" style={{ marginBottom: 0 }}>Subir MP3 / OGG / WAV</div>
+                  <input
+                    type="file"
+                    accept="audio/*"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      const form = new FormData();
+                      form.append("file", f);
+                      const res = await fetch("/api/upload", { method: "POST", body: form });
+                      if (!res.ok) return;
+                      const { url } = await res.json();
+                      const title = f.name.replace(/\.[^.]+$/, "");
+                      await api("/api/trackers/audio", "POST", { action: "add_track", title, url });
+                      await api("/api/trackers/audio", "POST", { action: "play", title, url });
+                    }}
+                  />
+                  <div style={{ display: "flex", gap: 4 }}>
+                    <input
+                      style={{ flex: 1, minWidth: 0 }}
+                      placeholder="Nome..."
+                      value={newTrackTitle}
+                      onChange={(e) => setNewTrackTitle(e.target.value)}
+                    />
+                    <input
+                      style={{ flex: 1, minWidth: 0 }}
+                      placeholder="URL MP3..."
+                      value={newTrackUrl}
+                      onChange={(e) => setNewTrackUrl(e.target.value)}
+                    />
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        if (!newTrackUrl.trim()) return;
+                        api("/api/trackers/audio", "POST", {
+                          action: "add_track",
+                          title: newTrackTitle.trim() || "Faixa",
+                          url: newTrackUrl.trim(),
+                        });
+                        setNewTrackTitle("");
+                        setNewTrackUrl("");
+                      }}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        );
+      })()}
+
+      <audio
+        ref={audioRef}
+        style={{ display: "none" }}
+        onLoadedMetadata={() => {
+          const el = audioRef.current;
+          const cur = state?.audio?.current;
+          if (!el || !cur || !cur.playing) return;
+          const elapsed = cur.started_at ? Math.max(0, Date.now() / 1000 - cur.started_at) : 0;
+          let target = (cur.offset ?? 0) + elapsed;
+          if (cur.loop && el.duration && Number.isFinite(el.duration) && el.duration > 0) {
+            target = target % el.duration;
+          }
+          if (Math.abs(el.currentTime - target) > 2.5) {
+            try {
+              el.currentTime = target;
+            } catch {
+              // ignore seek error
+            }
+          }
+        }}
+      />
       <div id="dice-box-overlay" />
     </div>
   );

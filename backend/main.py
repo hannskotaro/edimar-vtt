@@ -1,5 +1,6 @@
 import json
 import re
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -178,6 +179,15 @@ class CompendiumIn(BaseModel):
     name: str
     summary: str = ""
     data: dict[str, Any] = Field(default_factory=dict)
+
+
+class AudioIn(BaseModel):
+    action: str  # add_track | remove_track | play | pause | resume | stop | set
+    track_id: str | None = None
+    url: str | None = None
+    title: str | None = None
+    loop: bool | None = None
+    volume: float | None = None
 
 
 def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: int = 0) -> str:
@@ -362,6 +372,61 @@ async def upsert_system(body: SystemIn) -> dict[str, Any]:
         conn.close()
     await broadcast_state()
     return {"ok": True, "id": body.id}
+
+
+@app.post("/api/trackers/audio")
+async def update_audio(body: AudioIn) -> dict[str, Any]:
+    default_audio = {
+        "tracks": [],
+        "current": {"url": "", "title": "", "playing": False, "loop": True, "volume": 0.5, "started_at": None, "offset": 0.0},
+    }
+    conn = get_conn()
+    try:
+        row = conn.execute("SELECT value_json FROM trackers WHERE key = 'audio'").fetchone()
+        audio = json.loads(row["value_json"]) if row else default_audio
+        tracks: list[dict[str, Any]] = audio.get("tracks", [])
+        cur: dict[str, Any] = audio.get("current", default_audio["current"])
+        now = time.time()
+
+        if body.action == "add_track" and body.url:
+            tracks.append({
+                "id": f"trk-{uuid.uuid4().hex[:6]}",
+                "title": (body.title or "Faixa").strip(),
+                "url": body.url.strip(),
+            })
+        elif body.action == "remove_track" and body.track_id:
+            tracks = [t for t in tracks if t["id"] != body.track_id]
+        elif body.action == "play" and body.url:
+            cur.update({
+                "url": body.url.strip(),
+                "title": (body.title or cur.get("title") or "Faixa").strip(),
+                "playing": True,
+                "started_at": now,
+                "offset": 0.0,
+            })
+        elif body.action == "pause" and cur.get("playing"):
+            elapsed = (now - cur["started_at"]) if cur.get("started_at") else 0.0
+            cur["offset"] = float(cur.get("offset", 0.0)) + max(0.0, elapsed)
+            cur["started_at"] = None
+            cur["playing"] = False
+        elif body.action == "resume" and cur.get("url"):
+            cur["started_at"] = now
+            cur["playing"] = True
+        elif body.action == "stop":
+            cur.update({"playing": False, "started_at": None, "offset": 0.0})
+
+        if body.loop is not None:
+            cur["loop"] = body.loop
+        if body.volume is not None:
+            cur["volume"] = max(0.0, min(1.0, float(body.volume)))
+
+        audio = {"tracks": tracks, "current": cur}
+        with conn:
+            conn.execute("INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('audio', ?)", (json.dumps(audio),))
+    finally:
+        conn.close()
+    await broadcast_state()
+    return {"ok": True, "audio": audio}
 
 
 @app.post("/api/compendium")
@@ -677,8 +742,8 @@ async def clear_rolls() -> dict[str, Any]:
 @app.post("/api/upload")
 async def upload_file(file: UploadFile = File(...)) -> dict[str, str]:
     suffix = (Path(file.filename or "map.png").suffix or ".png").lower()
-    if suffix not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
-        raise HTTPException(400, "Formato de imagem inválido (use PNG, JPG, WEBP ou GIF).")
+    if suffix not in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp3", ".ogg", ".wav", ".m4a"}:
+        raise HTTPException(400, "Formato inválido (use PNG/JPG/WEBP/GIF ou MP3/OGG/WAV/M4A).")
     filename = f"{uuid.uuid4().hex[:10]}{suffix}"
     dest = UPLOADS_DIR / filename
     dest.write_bytes(await file.read())
