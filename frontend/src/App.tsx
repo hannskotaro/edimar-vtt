@@ -263,7 +263,7 @@ export default function App() {
   const handleRoll = async (
     formula: string,
     label = "",
-    modifier = 0,
+    modifier: number | string = 0,
     visibility: "public" | "gm" = chatVis,
     entityId?: string
   ) => {
@@ -905,7 +905,17 @@ export default function App() {
                 )}
 
                 {filtered.map((item) => (
-                  <div key={item.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  <div
+                    key={item.id}
+                    className="card"
+                    draggable={!!item.data?.power}
+                    onDragStart={(e) => {
+                      if (!item.data?.power) return;
+                      e.dataTransfer.setData("application/x-vtt-compendium", JSON.stringify(item));
+                    }}
+                    title={item.data?.power ? "Arraste para uma ficha aberta ou clique + Ficha" : undefined}
+                    style={{ display: "flex", flexDirection: "column", gap: 4, cursor: item.data?.power ? "grab" : undefined }}
+                  >
                     <div className="row-between">
                       <strong>{item.name}</strong>
                       <div style={{ display: "flex", gap: 4, alignItems: "center" }}>

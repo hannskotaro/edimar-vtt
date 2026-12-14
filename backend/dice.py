@@ -13,6 +13,7 @@ _BH_RE = re.compile(
     re.IGNORECASE,
 )
 _SUM_RE = re.compile(r"^\s*(?:\d*d\d+|\d+)(?:\s*[+-]\s*(?:\d*d\d+|\d+))+\s*$", re.IGNORECASE)
+_BONUS_RE = re.compile(r"^\s*(?:[+-]?\s*(?:\d*d\d+|\d+))+\s*$", re.IGNORECASE)
 _COC_RE = re.compile(r"^\s*(?:coc|1d100\s*<=)\s*(\d+)(?:\s*([+-]\s*\d+|[bp]\s*\d+))?\s*$", re.IGNORECASE)
 
 
@@ -42,6 +43,34 @@ def _roll_coc_d100(bonus_dice: int) -> tuple[int, list[int]]:
     if bonus_dice < 0:
         return max(candidates), candidates
     return candidates[0], candidates
+
+
+def eval_bonus_modifier(raw: int | str) -> tuple[int, str]:
+    """Parse an integer or dice-expression modifier (e.g. 2, '+1d4', '-1d2+1')."""
+    if isinstance(raw, int):
+        return raw, ""
+    text = str(raw).strip()
+    if not text:
+        return 0, ""
+    if re.fullmatch(r"[+-]?\s*\d+", text):
+        return int(text.replace(" ", "")), ""
+    if not _BONUS_RE.match(text):
+        raise ValueError(f"Modificador inválido: {raw!r}. Use número ou dado (ex: +1d4, -1d2).")
+    total, parts = 0, []
+    for sign, term in re.findall(r"([+-]?)\s*(\d*d\d+|\d+)", text, re.IGNORECASE):
+        mult = -1 if sign == "-" else 1
+        if "d" in term.lower():
+            n_raw, s_raw = term.lower().split("d")
+            count, sides = int(n_raw or 1), int(s_raw)
+            if count < 1 or count > 100 or sides < 2 or sides > 1000:
+                raise ValueError("Quantidade (1-100) ou lados (2-1000) fora do limite.")
+            r = [random.randint(1, sides) for _ in range(count)]
+            total += mult * sum(r)
+            parts.append(f"{sign or '+'}{count}d{sides}{r}")
+        else:
+            total += mult * int(term)
+            parts.append(f"{sign or '+'}{term}")
+    return total, " ".join(parts)
 
 
 def roll_expression(expr: str) -> dict[str, Any]:

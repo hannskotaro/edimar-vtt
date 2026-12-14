@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconDice, IconLock, IconUnlock } from "./Icons";
-import { Entity, PowerItem, StatGroup, SystemTab, VttSystem } from "./types";
+import { CompendiumItem, Entity, PowerItem, StatGroup, SystemTab, VttSystem } from "./types";
 
 interface Props {
   entity: Entity;
@@ -8,7 +8,7 @@ interface Props {
   isGm: boolean;
   onClose: () => void;
   onSave: (updated: Entity) => Promise<void>;
-  onRoll: (formula: string, label: string, modifier: number, visibility: "public" | "gm", entityId: string) => Promise<void>;
+  onRoll: (formula: string, label: string, modifier: number | string, visibility: "public" | "gm", entityId: string) => Promise<void>;
 }
 
 export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Props) {
@@ -17,7 +17,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
     formula: string;
     label: string;
     mode: "normal" | "adv" | "dis";
-    mod: number;
+    mod: string;
     dc: string;
     vis: "public" | "gm";
   } | null>(null);
@@ -26,6 +26,31 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
     if (locked) setDraft(structuredClone(entity));
   }, [entity, locked]);
   const [minimized, setMinimized] = useState(false);
+  const [dragOverItem, setDragOverItem] = useState(false);
+  const [winPos, setWinPos] = useState(() => ({
+    x: Math.max(16, Math.round((window.innerWidth - 360) / 2 - 330)),
+    y: 62,
+  }));
+  const dragWinRef = useRef<{ sx: number; sy: number; wx: number; wy: number } | null>(null);
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const d = dragWinRef.current;
+      if (!d) return;
+      setWinPos({
+        x: Math.max(0, Math.min(window.innerWidth - 180, d.wx + (e.clientX - d.sx))),
+        y: Math.max(0, Math.min(window.innerHeight - 60, d.wy + (e.clientY - d.sy))),
+      });
+    };
+    const onUp = () => {
+      dragWinRef.current = null;
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+  }, []);
   const [powerFilter, setPowerFilter] = useState<string>("Todos");
   const [newPowerName, setNewPowerName] = useState("");
   const [newPowerCat, setNewPowerCat] = useState("Poder");
@@ -88,7 +113,7 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
       formula,
       label,
       mode: "normal",
-      mod: 0,
+      mod: "",
       dc: "",
       vis: "public",
     });
@@ -195,9 +220,54 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="row-between">
+    <>
+      <div
+        className="modal"
+        style={{
+          position: "fixed",
+          left: winPos.x,
+          top: winPos.y,
+          zIndex: 45,
+          boxShadow: "0 18px 48px rgba(0,0,0,0.65)",
+          border: dragOverItem ? "2px dashed var(--accent)" : undefined,
+        }}
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes("application/x-vtt-compendium")) {
+            e.preventDefault();
+            setDragOverItem(true);
+          }
+        }}
+        onDragLeave={() => setDragOverItem(false)}
+        onDrop={async (e) => {
+          const raw = e.dataTransfer.getData("application/x-vtt-compendium");
+          setDragOverItem(false);
+          if (!raw) return;
+          e.preventDefault();
+          try {
+            const item = JSON.parse(raw) as CompendiumItem;
+            if (!item.data?.power) return;
+            const updated: Entity = {
+              ...draft,
+              data: {
+                ...draft.data,
+                powers: [...(draft.data.powers ?? []), { ...item.data.power, id: `cmp-${Date.now()}` }],
+              },
+            };
+            setDraft(updated);
+            await onSave(updated);
+          } catch {
+            // ignore invalid drop payload
+          }
+        }}
+      >
+        <div
+          className="row-between"
+          style={{ cursor: "move", userSelect: "none" }}
+          onPointerDown={(e) => {
+            if ((e.target as HTMLElement).closest("button")) return;
+            dragWinRef.current = { sx: e.clientX, sy: e.clientY, wx: winPos.x, wy: winPos.y };
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <strong style={{ fontSize: 18 }}>{draft.name}</strong>
             <span className="badge">{system?.name ?? draft.system_id}</span>
@@ -668,19 +738,32 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
               <div className="grid-2">
                 <div>
                   <div className="section-label">
-                    {isCoc ? "Dados Bônus/Penalidade (-2 a +2)" : "Modificador"}
+                    {isCoc ? "Dados Bônus/Penalidade (-2 a +2)" : "Modificador (nº ou dado)"}
                   </div>
-                  <input
-                    type="number"
-                    autoFocus
-                    min={isCoc ? -2 : undefined}
-                    max={isCoc ? 2 : undefined}
-                    style={{ width: "100%" }}
-                    value={pendingRoll.mod}
-                    onChange={(e) =>
-                      setPendingRoll((p) => (p ? { ...p, mod: Number(e.target.value) || 0 } : p))
-                    }
-                  />
+                  {isCoc ? (
+                    <input
+                      type="number"
+                      autoFocus
+                      min={-2}
+                      max={2}
+                      style={{ width: "100%" }}
+                      value={Number(pendingRoll.mod) || 0}
+                      onChange={(e) =>
+                        setPendingRoll((p) => (p ? { ...p, mod: e.target.value } : p))
+                      }
+                    />
+                  ) : (
+                    <input
+                      type="text"
+                      autoFocus
+                      placeholder="0, +2 ou +1d4"
+                      style={{ width: "100%" }}
+                      value={pendingRoll.mod}
+                      onChange={(e) =>
+                        setPendingRoll((p) => (p ? { ...p, mod: e.target.value } : p))
+                      }
+                    />
+                  )}
                 </div>
 
                 {!isCoc && !isDh && (
@@ -726,6 +809,6 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
           </div>
         );
       })()}
-    </div>
+    </>
   );
 }

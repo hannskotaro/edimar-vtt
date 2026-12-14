@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from db import fetch_state, get_conn, init_db
-from dice import roll_expression
+from dice import eval_bonus_modifier, roll_expression
 
 UPLOADS_DIR = Path(__file__).parent / "uploads"
 UPLOADS_DIR.mkdir(exist_ok=True)
@@ -129,7 +129,7 @@ class RollIn(BaseModel):
     actor: str = "GM"
     label: str = ""
     formula: str
-    modifier: int = 0
+    modifier: int | str = 0
     visibility: str = "public"  # public | gm
     entity_id: str | None = None
 
@@ -606,18 +606,26 @@ async def do_roll(body: RollIn) -> dict[str, Any]:
     actor = body.actor
     conn = get_conn()
     try:
+        try:
+            extra_mod, bonus_detail = eval_bonus_modifier(body.modifier)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
         if body.entity_id:
             row = conn.execute("SELECT name, data_json FROM entities WHERE id = ?", (body.entity_id,)).fetchone()
             if row:
                 actor = row["name"]
-                formula = _resolve_placeholders(formula, json.loads(row["data_json"]), body.modifier)
-        elif body.modifier and not formula.lower().startswith("coc"):
-            formula = f"{formula}{body.modifier:+d}"
+                formula = _resolve_placeholders(formula, json.loads(row["data_json"]), extra_mod)
+        elif extra_mod and not formula.lower().startswith("coc"):
+            formula = f"{formula}{extra_mod:+d}"
 
         try:
             result = roll_expression(formula)
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
+
+        if bonus_detail:
+            result["detail"] = f"{result['detail']} · Bônus {bonus_detail}"
 
         log_id = uuid.uuid4().hex[:8]
         vis = "gm" if body.visibility == "gm" else "public"
