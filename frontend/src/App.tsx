@@ -792,13 +792,22 @@ export default function App() {
                     <option value="gm">Privada / Cega pro Mestre</option>
                   </select>
                   {isGm && state.roll_logs.length > 0 && (
-                    <button
-                      type="button"
-                      className={confirmKey === "clear-rolls" ? "btn-danger-solid" : "btn-danger"}
-                      onClick={() => confirmAction("clear-rolls", () => api("/api/rolls", "DELETE"))}
-                    >
-                      {confirmKey === "clear-rolls" ? "Confirmar?" : "Limpar"}
-                    </button>
+                    confirmKey === "clear-rolls" ? (
+                      <div style={{ display: "flex", gap: 4 }}>
+                        <button type="button" className="btn-danger-solid" onClick={() => confirmAction("clear-rolls", () => api("/api/rolls", "DELETE"))}>
+                          Confirmar
+                        </button>
+                        <button type="button" onClick={() => setConfirmKey(null)}>Cancelar</button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn-danger"
+                        onClick={() => confirmAction("clear-rolls", () => api("/api/rolls", "DELETE"))}
+                      >
+                        Limpar
+                      </button>
+                    )
                   )}
                 </div>
                 <div className="chat-input-row">
@@ -913,12 +922,21 @@ export default function App() {
                         </button>
                       )}
                       {isGm && (
-                        <button
-                          className={confirmKey === `del-ent-${ent.id}` ? "btn-danger-solid" : "btn-danger"}
-                          onClick={() => confirmAction(`del-ent-${ent.id}`, () => api(`/api/entities/${ent.id}`, "DELETE"))}
-                        >
-                          {confirmKey === `del-ent-${ent.id}` ? "Confirmar?" : "Excluir"}
-                        </button>
+                        confirmKey === `del-ent-${ent.id}` ? (
+                          <>
+                            <button className="btn-danger-solid" onClick={() => confirmAction(`del-ent-${ent.id}`, () => api(`/api/entities/${ent.id}`, "DELETE"))}>
+                              Confirmar
+                            </button>
+                            <button onClick={() => setConfirmKey(null)}>Cancelar</button>
+                          </>
+                        ) : (
+                          <button
+                            className="btn-danger"
+                            onClick={() => confirmAction(`del-ent-${ent.id}`, () => api(`/api/entities/${ent.id}`, "DELETE"))}
+                          >
+                            Excluir
+                          </button>
+                        )
                       )}
                     </div>
                   </div>
@@ -985,12 +1003,21 @@ export default function App() {
                       <button onClick={() => api(`/api/scenes/${sc.id}/activate`)}>Ativar</button>
                     )}
                     {isGm && state.scenes.length > 1 && (
-                      <button
-                        className={confirmKey === `del-scene-${sc.id}` ? "btn-danger-solid" : "btn-danger"}
-                        onClick={() => confirmAction(`del-scene-${sc.id}`, () => api(`/api/scenes/${sc.id}`, "DELETE"))}
-                      >
-                        {confirmKey === `del-scene-${sc.id}` ? "Confirmar?" : "Excluir"}
-                      </button>
+                      confirmKey === `del-scene-${sc.id}` ? (
+                        <>
+                          <button className="btn-danger-solid" onClick={() => confirmAction(`del-scene-${sc.id}`, () => api(`/api/scenes/${sc.id}`, "DELETE"))}>
+                            Confirmar
+                          </button>
+                          <button onClick={() => setConfirmKey(null)}>Cancelar</button>
+                        </>
+                      ) : (
+                        <button
+                          className="btn-danger"
+                          onClick={() => confirmAction(`del-scene-${sc.id}`, () => api(`/api/scenes/${sc.id}`, "DELETE"))}
+                        >
+                          Excluir
+                        </button>
+                      )
                     )}
                   </div>
                 </div>
@@ -1121,12 +1148,21 @@ export default function App() {
                         </button>
                       )}
                       {isGm && item.source === "homebrew" && (
-                        <button
-                          className={confirmKey === `del-hb-${item.id}` ? "btn-danger-solid" : "btn-danger"}
-                          onClick={() => confirmAction(`del-hb-${item.id}`, () => api(`/api/compendium/${item.id}`, "DELETE"))}
-                        >
-                          {confirmKey === `del-hb-${item.id}` ? "Confirmar?" : "Excluir"}
-                        </button>
+                        confirmKey === `del-hb-${item.id}` ? (
+                          <>
+                            <button className="btn-danger-solid" onClick={() => confirmAction(`del-hb-${item.id}`, () => api(`/api/compendium/${item.id}`, "DELETE"))}>
+                              Confirmar
+                            </button>
+                            <button onClick={() => setConfirmKey(null)}>Cancelar</button>
+                          </>
+                        ) : (
+                          <button
+                            className="btn-danger"
+                            onClick={() => confirmAction(`del-hb-${item.id}`, () => api(`/api/compendium/${item.id}`, "DELETE"))}
+                          >
+                            Excluir
+                          </button>
+                        )
                       )}
                     </div>
                   </div>
@@ -1188,24 +1224,7 @@ export default function App() {
       )}
 
       {showCountdowns && (
-        <div
-          style={{
-            position: "fixed",
-            top: 64,
-            right: 392,
-            width: 310,
-            maxWidth: "calc(100vw - 32px)",
-            zIndex: 40,
-            background: "var(--bg-surface)",
-            border: "1px solid var(--slate)",
-            borderRadius: 8,
-            padding: 12,
-            display: "flex",
-            flexDirection: "column",
-            gap: 8,
-            boxShadow: "0 12px 30px rgba(0,0,0,0.65)",
-          }}
-        >
+        <div className="topbar-popover" style={{ width: 310 }}>
           <div className="row-between">
             <strong style={{ fontSize: 13 }}>Contadores (Countdowns)</strong>
             <button onClick={() => setShowCountdowns(false)}>Fechar</button>
@@ -1262,24 +1281,7 @@ export default function App() {
       {showCombat && (() => {
         const combat = state.combat ?? { active: false, round: 1, turn_index: 0, entries: [] };
         return (
-          <div
-            style={{
-              position: "fixed",
-              top: 64,
-              right: 392,
-              width: 320,
-              maxWidth: "calc(100vw - 32px)",
-              zIndex: 40,
-              background: "var(--bg-surface)",
-              border: "1px solid var(--slate)",
-              borderRadius: 8,
-              padding: 12,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              boxShadow: "0 12px 30px rgba(0,0,0,0.65)",
-            }}
-          >
+          <div className="topbar-popover" style={{ width: 320 }}>
             <div className="row-between">
               <strong style={{ fontSize: 13 }}>Iniciativa · Rodada {combat.round}</strong>
               <button onClick={() => setShowCombat(false)}>Fechar</button>
@@ -1379,12 +1381,21 @@ export default function App() {
                   </button>
                 </div>
                 {combat.entries.length > 0 && (
-                  <button
-                    className={confirmKey === "reset-combat" ? "btn-danger-solid" : "btn-danger"}
-                    onClick={() => confirmAction("reset-combat", () => api("/api/trackers/combat", "POST", { action: "reset" }))}
-                  >
-                    {confirmKey === "reset-combat" ? "Confirmar?" : "Encerrar Combate"}
-                  </button>
+                  confirmKey === "reset-combat" ? (
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <button className="btn-danger-solid" style={{ flex: 1 }} onClick={() => confirmAction("reset-combat", () => api("/api/trackers/combat", "POST", { action: "reset" }))}>
+                        Confirmar Encerramento
+                      </button>
+                      <button onClick={() => setConfirmKey(null)}>Cancelar</button>
+                    </div>
+                  ) : (
+                    <button
+                      className="btn-danger"
+                      onClick={() => confirmAction("reset-combat", () => api("/api/trackers/combat", "POST", { action: "reset" }))}
+                    >
+                      Encerrar Combate
+                    </button>
+                  )
                 )}
               </>
             )}
@@ -1544,24 +1555,7 @@ export default function App() {
         };
         const cur = audio.current;
         return (
-          <div
-            style={{
-              position: "fixed",
-              top: 64,
-              right: 392,
-              width: 330,
-              maxWidth: "calc(100vw - 32px)",
-              zIndex: 40,
-              background: "var(--bg-surface)",
-              border: "1px solid var(--slate)",
-              borderRadius: 8,
-              padding: 12,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              boxShadow: "0 12px 30px rgba(0,0,0,0.65)",
-            }}
-          >
+          <div className="topbar-popover" style={{ width: 330 }}>
             <div className="row-between">
               <strong style={{ fontSize: 13 }}>Áudio da Mesa</strong>
               <button onClick={() => setShowAudio(false)}>Fechar</button>

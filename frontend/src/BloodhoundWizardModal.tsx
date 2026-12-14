@@ -560,6 +560,11 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                   {ATTRS.map((k) => `${k} ${modOf(finalAttrs[k]) >= 0 ? `+${modOf(finalAttrs[k])}` : modOf(finalAttrs[k])}`).join(" · ")}
                 </span>
               </div>
+              {ALL_SKILLS.some((sk) => sk.endsWith("*") && (totalSkillPts[sk] ?? 0) > 0 && (totalSkillPts[sk] ?? 0) < 4) && (
+                <div style={{ marginBottom: 6, fontSize: 11.5, color: "#f59e0b" }}>
+                  Atenção: perícias marcadas com <strong>*</strong> exigem no mínimo <strong>4 pontos</strong> investidos para poderem ser usadas.
+                </div>
+              )}
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {SKILL_GROUPS.map((grp) => (
                   <div key={grp.attr}>
@@ -610,11 +615,6 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                   </div>
                 ))}
               </div>
-              {ALL_SKILLS.some((sk) => sk.endsWith("*") && (totalSkillPts[sk] ?? 0) > 0 && (totalSkillPts[sk] ?? 0) < 4) && (
-                <div style={{ marginTop: 6, fontSize: 11.5, color: "#f59e0b" }}>
-                  Atenção: perícias marcadas com <strong>*</strong> exigem no mínimo <strong>4 pontos</strong> investidos para poderem ser usadas.
-                </div>
-              )}
             </div>
           </div>
         )}

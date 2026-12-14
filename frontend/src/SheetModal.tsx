@@ -27,6 +27,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
   const [autoMinimize, setAutoMinimize] = useState(() => localStorage.getItem("edimar_vtt_automin") !== "0");
   const [saving, setSaving] = useState(false);
   const [confirmAction, setConfirmAction] = useState<"discard" | "close" | null>(null);
+  const [confirmPowerId, setConfirmPowerId] = useState<string | null>(null);
   const [resError, setResError] = useState<string | null>(null);
   useEffect(() => {
     if (locked) setDraft(structuredClone(entity));
@@ -749,17 +750,32 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                           </>
                         )}
                         {!locked && (
-                          <button
-                            className="btn-danger"
-                            onClick={() =>
-                              setDraft((d) => ({
-                                ...d,
-                                data: { ...d.data, powers: (d.data.powers ?? []).filter((x) => x.id !== p.id) },
-                              }))
-                            }
-                          >
-                            Remover
-                          </button>
+                          confirmPowerId === p.id ? (
+                            <>
+                              <button
+                                type="button"
+                                className="btn-danger-solid"
+                                onClick={() => {
+                                  setConfirmPowerId(null);
+                                  setDraft((d) => ({
+                                    ...d,
+                                    data: { ...d.data, powers: (d.data.powers ?? []).filter((x) => x.id !== p.id) },
+                                  }));
+                                }}
+                              >
+                                Confirmar
+                              </button>
+                              <button type="button" onClick={() => setConfirmPowerId(null)}>Cancelar</button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn-danger"
+                              onClick={() => setConfirmPowerId(p.id)}
+                            >
+                              Remover
+                            </button>
+                          )
                         )}
                       </div>
                     </div>
