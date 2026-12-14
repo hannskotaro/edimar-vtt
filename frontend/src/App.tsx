@@ -208,6 +208,8 @@ export default function App() {
       if (openEntityId && !sheetMinimized) return;
       if (showNewHb) { setShowNewHb(false); return; }
       if (showWizard) { setShowWizard(false); return; }
+      if (pendingSystem) { setPendingSystem(null); return; }
+      if (confirmKey) { setConfirmKey(null); return; }
       if (state?.handout_url && state.handout_url !== dismissedHandout) {
         setDismissedHandout(state.handout_url);
         return;
@@ -218,7 +220,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [openEntityId, sheetMinimized, showNewHb, showWizard, state?.handout_url, dismissedHandout, showAudio, showCombat, showCountdowns]);
+  }, [openEntityId, sheetMinimized, showNewHb, showWizard, pendingSystem, confirmKey, state?.handout_url, dismissedHandout, showAudio, showCombat, showCountdowns]);
 
   if (!state) {
     return (
@@ -264,7 +266,6 @@ export default function App() {
       action();
     } else {
       setConfirmKey(key);
-      window.setTimeout(() => setConfirmKey((cur) => (cur === key ? null : cur)), 4000);
     }
   };
 
@@ -556,11 +557,11 @@ export default function App() {
               : "Iniciativa"}
           </button>
           <button
-            className={state.audio?.current?.playing ? "btn-active" : ""}
+            className={audioError ? "btn-danger" : state.audio?.current?.playing ? "btn-active" : ""}
             onClick={() => { setShowAudio((v) => !v); setShowCountdowns(false); setShowCombat(false); }}
-            title="Player de música e som ambiente sincronizado"
+            title={audioError ?? "Player de música e som ambiente sincronizado"}
           >
-            {state.audio?.current?.playing ? `Som: ${state.audio.current.title}` : "Áudio"}
+            {audioError ? "Áudio (!)" : state.audio?.current?.playing ? `Som: ${state.audio.current.title}` : "Áudio"}
           </button>
           {(state.audio?.current?.playing || localMuted) && (
             <button
@@ -591,7 +592,7 @@ export default function App() {
               <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5 }}>
                 <span>Trocar sistema?</span>
                 <button
-                  className="btn-danger"
+                  className="btn-danger-solid"
                   onClick={() => {
                     const nextSys = pendingSystem;
                     setPendingSystem(null);
@@ -682,6 +683,7 @@ export default function App() {
                     <div className="row-between">
                       <strong style={{ fontSize: 12.5 }}>Bem-vindo a Bloodhound RPG!</strong>
                       <button
+                        aria-label="Ocultar aviso"
                         style={{ padding: "1px 6px", fontSize: 11 }}
                         onClick={() => setDismissedOnboarding(true)}
                         title="Ocultar aviso"
@@ -791,7 +793,7 @@ export default function App() {
                   {isGm && state.roll_logs.length > 0 && (
                     <button
                       type="button"
-                      className="btn-danger"
+                      className={confirmKey === "clear-rolls" ? "btn-danger-solid" : "btn-danger"}
                       onClick={() => confirmAction("clear-rolls", () => api("/api/rolls", "DELETE"))}
                     >
                       {confirmKey === "clear-rolls" ? "Confirmar?" : "Limpar"}
@@ -911,7 +913,7 @@ export default function App() {
                       )}
                       {isGm && (
                         <button
-                          className="btn-danger"
+                          className={confirmKey === `del-ent-${ent.id}` ? "btn-danger-solid" : "btn-danger"}
                           onClick={() => confirmAction(`del-ent-${ent.id}`, () => api(`/api/entities/${ent.id}`, "DELETE"))}
                         >
                           {confirmKey === `del-ent-${ent.id}` ? "Confirmar?" : "Excluir"}
@@ -983,7 +985,7 @@ export default function App() {
                     )}
                     {isGm && state.scenes.length > 1 && (
                       <button
-                        className="btn-danger"
+                        className={confirmKey === `del-scene-${sc.id}` ? "btn-danger-solid" : "btn-danger"}
                         onClick={() => confirmAction(`del-scene-${sc.id}`, () => api(`/api/scenes/${sc.id}`, "DELETE"))}
                       >
                         {confirmKey === `del-scene-${sc.id}` ? "Confirmar?" : "Excluir"}
@@ -1119,7 +1121,7 @@ export default function App() {
                       )}
                       {isGm && item.source === "homebrew" && (
                         <button
-                          className="btn-danger"
+                          className={confirmKey === `del-hb-${item.id}` ? "btn-danger-solid" : "btn-danger"}
                           onClick={() => confirmAction(`del-hb-${item.id}`, () => api(`/api/compendium/${item.id}`, "DELETE"))}
                         >
                           {confirmKey === `del-hb-${item.id}` ? "Confirmar?" : "Excluir"}
@@ -1377,7 +1379,7 @@ export default function App() {
                 </div>
                 {combat.entries.length > 0 && (
                   <button
-                    className="btn-danger"
+                    className={confirmKey === "reset-combat" ? "btn-danger-solid" : "btn-danger"}
                     onClick={() => confirmAction("reset-combat", () => api("/api/trackers/combat", "POST", { action: "reset" }))}
                   >
                     {confirmKey === "reset-combat" ? "Confirmar?" : "Encerrar Combate"}

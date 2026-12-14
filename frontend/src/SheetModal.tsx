@@ -394,12 +394,17 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
             <div style={{ display: "flex", gap: 6 }}>
               <button
                 type="button"
-                className="btn-danger"
+                className="btn-danger-solid"
                 onClick={() => {
                   const act = confirmAction;
                   setConfirmAction(null);
-                  if (act === "discard") setLocked(true);
-                  else onClose();
+                  if (act === "discard") {
+                    setLocked(true);
+                    setJsonText(JSON.stringify(entity.data, null, 2));
+                    setJsonError(null);
+                  } else {
+                    onClose();
+                  }
                 }}
               >
                 Confirmar
@@ -410,7 +415,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
         )}
 
         {resDefs.length > 0 && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(148px, 1fr))", gap: 6 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(185px, 1fr))", gap: 6 }}>
             {resDefs.map((r) => {
               const curVal = resources[r.key] ?? 0;
               const adjustRes = async (delta: number) => {
@@ -438,20 +443,21 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                 <div key={r.key} className="card" style={{ minWidth: 0, padding: "6px 8px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 4 }}>
                   <div className="section-label" style={{ marginBottom: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.label}</div>
                   <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
-                    <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving} style={{ padding: "2px 6px" }} title={`Reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
+                    <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving} style={{ padding: "2px 6px" }} title={`Ajuste rápido: reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
                     <input
                       type="number"
                       aria-label={`${r.label} atual`}
-                      style={{ width: 42, minWidth: 0, padding: "3px 4px" }}
+                      style={{ width: 44, minWidth: 0, padding: "3px 4px" }}
                       disabled={locked}
                       value={curVal}
                       onChange={(e) => setRes(r.key, Number(e.target.value))}
                     />
-                    <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving} style={{ padding: "2px 6px" }} title={`Aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
+                    <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving} style={{ padding: "2px 6px" }} title={`Ajuste rápido: aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
                     <span style={{ color: "var(--text-muted)" }}>/</span>
                     <input
                       type="number"
-                      style={{ width: 42, minWidth: 0, padding: "3px 4px" }}
+                      aria-label={`${r.label} máximo`}
+                      style={{ width: 44, minWidth: 0, padding: "3px 4px" }}
                       disabled={locked}
                       value={resources[r.maxKey] ?? 0}
                       onChange={(e) => setRes(r.maxKey, Number(e.target.value))}

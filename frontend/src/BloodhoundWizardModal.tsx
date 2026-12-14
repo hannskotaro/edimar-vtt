@@ -8,13 +8,14 @@ interface Props {
 }
 
 const ATTRS = ["FOR", "AGI", "VIG", "INT", "SAN"] as const;
-const ALL_SKILLS = [
-  "Atletismo", "Combate", "Intimidação", "Presença", "Tenacidade",
-  "Acrobacia", "Furtividade", "Pontaria", "Reflexos", "Prestidigitação*",
-  "Fortitude", "Sobrevivência*", "Resistência Oculta", "Postura*", "Impulso",
-  "Ciência*", "Diplomacia", "Percepção", "Medicina*", "História",
-  "Runomância*", "Religião", "Vontade", "Instinto", "Investigação",
+const SKILL_GROUPS: { attr: (typeof ATTRS)[number]; skills: string[] }[] = [
+  { attr: "FOR", skills: ["Atletismo", "Combate", "Intimidação", "Presença", "Tenacidade"] },
+  { attr: "AGI", skills: ["Acrobacia", "Furtividade", "Pontaria", "Reflexos", "Prestidigitação*"] },
+  { attr: "VIG", skills: ["Fortitude", "Sobrevivência*", "Resistência Oculta", "Postura*", "Impulso"] },
+  { attr: "INT", skills: ["Ciência*", "Diplomacia", "Percepção", "Medicina*", "História"] },
+  { attr: "SAN", skills: ["Runomância*", "Religião", "Vontade", "Instinto", "Investigação"] },
 ];
+const ALL_SKILLS = SKILL_GROUPS.flatMap((g) => g.skills);
 
 const modOf = (v: number) => (v <= 0 ? -1 : Math.floor(v / 2));
 
@@ -417,7 +418,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                     <div>
                       <strong>{k}</strong>
                       <span style={{ fontSize: 11.5, color: "var(--text-muted)", marginLeft: 8 }}>
-                        Base {base} {bonus ? `+ ${bonus} (${species?.name})` : ""} ={" "}
+                        Base {base}{bonus ? ` + ${bonus} (${species?.name})` : ""} ={" "}
                         <strong style={{ color: "var(--accent)" }}>{tot}</strong> (Mod{" "}
                         {modOf(tot) >= 0 ? `+${modOf(tot)}` : modOf(tot)})
                         {isZero && <span style={{ color: "#f59e0b", marginLeft: 6 }}>· Zerado (1d6)</span>}
@@ -425,6 +426,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                     </div>
                     <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
                       <button
+                        aria-label={`Diminuir ${k}`}
                         disabled={isZero || base <= 1}
                         onClick={() => setBaseAttrs((a) => ({ ...a, [k]: Math.max(1, base - 1) }))}
                       >
@@ -432,6 +434,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                       </button>
                       <span style={{ width: 22, textAlign: "center", fontFamily: "var(--mono)" }}>{base}</span>
                       <button
+                        aria-label={`Aumentar ${k}`}
                         disabled={isZero || base >= 3 || usedAttrPts >= maxAttrPts}
                         onClick={() => setBaseAttrs((a) => ({ ...a, [k]: Math.min(3, base + 1) }))}
                       >
@@ -534,43 +537,55 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                   {ATTRS.map((k) => `${k} ${modOf(finalAttrs[k]) >= 0 ? `+${modOf(finalAttrs[k])}` : modOf(finalAttrs[k])}`).join(" · ")}
                 </span>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-                {ALL_SKILLS.map((sk) => {
-                  const tot = totalSkillPts[sk] ?? 0;
-                  const starWarn = sk.endsWith("*") && tot > 0 && tot < 4;
-                  return (
-                    <div key={sk} className="card row-between" style={{ padding: "4px 8px", fontSize: 12 }}>
-                      <span style={{ color: starWarn ? "#f59e0b" : undefined }}>{sk}</span>
-                      <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                        <button
-                          style={{ padding: "1px 6px" }}
-                          disabled={(freeSkills[sk] ?? 0) <= 0}
-                          onClick={() =>
-                            setFreeSkills((f) => ({ ...f, [sk]: Math.max(0, (f[sk] ?? 0) - 1) }))
-                          }
-                        >
-                          -
-                        </button>
-                        <span style={{ width: 18, textAlign: "center", fontFamily: "var(--mono)" }}>{tot}</span>
-                        <button
-                          style={{ padding: "1px 6px" }}
-                          disabled={freeSkillPtsUsed >= 22}
-                          onClick={() => setFreeSkills((f) => ({ ...f, [sk]: (f[sk] ?? 0) + 1 }))}
-                        >
-                          +
-                        </button>
-                        <button
-                          style={{ padding: "1px 5px", fontSize: 10.5 }}
-                          title="Adicionar 4 pontos de uma vez"
-                          disabled={freeSkillPtsUsed + 4 > 22}
-                          onClick={() => setFreeSkills((f) => ({ ...f, [sk]: (f[sk] ?? 0) + 4 }))}
-                        >
-                          +4
-                        </button>
-                      </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {SKILL_GROUPS.map((grp) => (
+                  <div key={grp.attr}>
+                    <div className="section-label" style={{ marginBottom: 4 }}>
+                      {grp.attr} (Mod {modOf(finalAttrs[grp.attr]) >= 0 ? `+${modOf(finalAttrs[grp.attr])}` : modOf(finalAttrs[grp.attr])})
                     </div>
-                  );
-                })}
+                    <div className="grid-2">
+                      {grp.skills.map((sk) => {
+                        const tot = totalSkillPts[sk] ?? 0;
+                        const starWarn = sk.endsWith("*") && tot > 0 && tot < 4;
+                        return (
+                          <div key={sk} className="card row-between" style={{ padding: "4px 8px", fontSize: 12 }}>
+                            <span style={{ color: starWarn ? "#f59e0b" : undefined }}>{sk}</span>
+                            <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                              <button
+                                aria-label={`Diminuir ${sk}`}
+                                style={{ padding: "1px 6px" }}
+                                disabled={(freeSkills[sk] ?? 0) <= 0}
+                                onClick={() =>
+                                  setFreeSkills((f) => ({ ...f, [sk]: Math.max(0, (f[sk] ?? 0) - 1) }))
+                                }
+                              >
+                                -
+                              </button>
+                              <span style={{ width: 18, textAlign: "center", fontFamily: "var(--mono)" }}>{tot}</span>
+                              <button
+                                aria-label={`Aumentar ${sk}`}
+                                style={{ padding: "1px 6px" }}
+                                disabled={freeSkillPtsUsed >= 22}
+                                onClick={() => setFreeSkills((f) => ({ ...f, [sk]: (f[sk] ?? 0) + 1 }))}
+                              >
+                                +
+                              </button>
+                              <button
+                                aria-label={`Adicionar 4 em ${sk}`}
+                                style={{ padding: "1px 5px", fontSize: 10.5 }}
+                                title="Adicionar 4 pontos de uma vez"
+                                disabled={freeSkillPtsUsed + 4 > 22}
+                                onClick={() => setFreeSkills((f) => ({ ...f, [sk]: (f[sk] ?? 0) + 4 }))}
+                              >
+                                +4
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
               {ALL_SKILLS.some((sk) => sk.endsWith("*") && (totalSkillPts[sk] ?? 0) > 0 && (totalSkillPts[sk] ?? 0) < 4) && (
                 <div style={{ marginTop: 6, fontSize: 11.5, color: "#f59e0b" }}>

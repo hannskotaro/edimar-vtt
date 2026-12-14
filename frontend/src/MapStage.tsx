@@ -179,6 +179,7 @@ export function MapStage({
               key={tok.id}
               tabIndex={0}
               role="button"
+              aria-keyshortcuts="Enter Delete"
               aria-label={`Token ${ent?.name ?? "Desconhecido"}${tok.hidden ? " (oculto)" : ""}`}
               className={`token ${tok.hidden ? "hidden-token" : ""}`}
               style={{
@@ -192,6 +193,7 @@ export function MapStage({
               onKeyDown={async (e) => {
                 if (e.key === "Escape") {
                   setSelectedId(null);
+                  setConfirmTokId(null);
                   (e.currentTarget as HTMLElement).blur();
                 } else if (e.key === "Enter" && ent) {
                   e.preventDefault();
@@ -204,7 +206,6 @@ export function MapStage({
                     await onDeleteToken(scene.id, tok.id);
                   } else {
                     setConfirmTokId(tok.id);
-                    window.setTimeout(() => setConfirmTokId((cur) => (cur === tok.id ? null : cur)), 4000);
                   }
                 }
               }}
@@ -303,7 +304,7 @@ export function MapStage({
                     <>
                       <button
                         type="button"
-                        className="btn-danger"
+                        className="btn-danger-solid"
                         style={{ padding: "4px 9px", fontSize: 11 }}
                         onClick={async () => {
                           setConfirmTokId(null);
@@ -326,10 +327,7 @@ export function MapStage({
                       type="button"
                       className="btn-danger"
                       style={{ padding: "4px 9px", fontSize: 11 }}
-                      onClick={() => {
-                        setConfirmTokId(selTok.id);
-                        window.setTimeout(() => setConfirmTokId((cur) => (cur === selTok.id ? null : cur)), 4000);
-                      }}
+                      onClick={() => setConfirmTokId(selTok.id)}
                     >
                       Remover
                     </button>
