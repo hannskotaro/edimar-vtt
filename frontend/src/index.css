@@ -100,7 +100,7 @@ body {
 
 .workspace {
   display: grid;
-  grid-template-columns: 1fr 360px;
+  grid-template-columns: 1fr 376px;
   height: 100%;
   overflow: hidden;
 }
@@ -422,6 +422,10 @@ input:focus, select:focus, textarea:focus {
   border-color: var(--accent);
 }
 
+input[type="checkbox"], input[type="range"] {
+  accent-color: var(--accent);
+}
+
 input::placeholder, textarea::placeholder {
   color: var(--text-muted);
   opacity: 0.68;
@@ -540,6 +544,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 }
 
 .sheet-modal {
+  width: min(820px, 95vw);
   overflow: hidden;
 }
 
@@ -578,7 +583,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 8px;
 }
 

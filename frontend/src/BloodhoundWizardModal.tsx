@@ -83,7 +83,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
   const [classId, setClassId] = useState(classList[0]?.id ?? "");
   const [zeroAttr, setZeroAttr] = useState<string>("");
   const [baseAttrs, setBaseAttrs] = useState<Record<string, number>>({
-    FOR: 1, AGI: 2, VIG: 1, INT: 1, SAN: 1,
+    FOR: 1, AGI: 1, VIG: 1, INT: 1, SAN: 1,
   });
   const [stBase, setStBase] = useState<"VIG" | "INT">("VIG");
   const [spSkills, setSpSkills] = useState<string[]>([]);
@@ -292,16 +292,23 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
             [2, "2. Atributos"],
             [3, "3. Classe & Perícias"],
             [4, "4. Equipamento & Resumo"],
-          ].map(([n, label]) => (
-            <button
-              key={n}
-              className={`sheet-tab-btn ${step === n ? "active" : ""}`}
-              disabled={Number(n) > 1 && !name.trim()}
-              onClick={() => setStep(Number(n))}
-            >
-              {label}
-            </button>
-          ))}
+          ].map(([n, label]) => {
+            const num = Number(n);
+            const tabDisabled =
+              (num > 1 && !name.trim()) ||
+              (num > 2 && usedAttrPts !== maxAttrPts) ||
+              (num > 3 && (spSkills.length < 3 || clSkills.length < 3 || freeSkillPtsUsed < 22));
+            return (
+              <button
+                key={n}
+                className={`sheet-tab-btn ${step === n ? "active" : ""}`}
+                disabled={tabDisabled}
+                onClick={() => setStep(num)}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
 
         <div className="sheet-modal-body">
@@ -382,10 +389,22 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                 ))}
               </select>
             </div>
-            <div className="card" style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
-              <strong>Regra:</strong> cada atributo começa no mínimo em <strong>1</strong> (máx. <strong>3</strong>).
-              Ao escolher <strong>Zerar</strong> um atributo, ele fica em Base <strong>0</strong> (<code>Mod -1</code>)
-              e libera <strong>+1 ponto extra</strong> (7 pts), porém todas as rolagens desse atributo perdem 1 dado (<strong>1d6</strong> em vez de 2d6).
+            <div className="card row-between" style={{ fontSize: 11.5, color: "var(--text-muted)", gap: 8 }}>
+              <div>
+                <strong>Regra:</strong> cada atributo começa no mínimo em <strong>1</strong> (máx. <strong>3</strong>).
+                Ao escolher <strong>Zerar</strong> um atributo, ele fica em Base <strong>0</strong> (<code>Mod -1</code>)
+                e libera <strong>+1 ponto extra</strong> (7 pts), porém todas as rolagens desse atributo perdem 1 dado (<strong>1d6</strong> em vez de 2d6).
+              </div>
+              <button
+                type="button"
+                style={{ flexShrink: 0 }}
+                onClick={() => {
+                  setZeroAttr("");
+                  setBaseAttrs({ FOR: 1, AGI: 1, VIG: 1, INT: 1, SAN: 1 });
+                }}
+              >
+                Resetar
+              </button>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               {ATTRS.map((k) => {
@@ -507,9 +526,12 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
             </div>
 
             <div>
-              <div className="row-between" style={{ marginBottom: 4 }}>
+              <div className="row-between" style={{ marginBottom: 4, flexWrap: "wrap", gap: 6 }}>
                 <span className="section-label" style={{ margin: 0 }}>
                   Pontos Livres de Perícia: {freeSkillPtsUsed} / 22 (* exige mín. 4 pts)
+                </span>
+                <span style={{ fontSize: 11, fontFamily: "var(--mono)", color: "var(--text-muted)" }}>
+                  {ATTRS.map((k) => `${k} ${modOf(finalAttrs[k]) >= 0 ? `+${modOf(finalAttrs[k])}` : modOf(finalAttrs[k])}`).join(" · ")}
                 </span>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
@@ -536,6 +558,14 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                           onClick={() => setFreeSkills((f) => ({ ...f, [sk]: (f[sk] ?? 0) + 1 }))}
                         >
                           +
+                        </button>
+                        <button
+                          style={{ padding: "1px 5px", fontSize: 10.5 }}
+                          title="Adicionar 4 pontos de uma vez"
+                          disabled={freeSkillPtsUsed + 4 > 22}
+                          onClick={() => setFreeSkills((f) => ({ ...f, [sk]: (f[sk] ?? 0) + 4 }))}
+                        >
+                          +4
                         </button>
                       </div>
                     </div>

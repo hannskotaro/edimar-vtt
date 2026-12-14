@@ -74,6 +74,8 @@ export default function App() {
   const [connectError, setConnectError] = useState<string | null>(null);
   const [toastError, setToastError] = useState<string | null>(null);
   const [confirmKey, setConfirmKey] = useState<string | null>(null);
+  const [pendingSystem, setPendingSystem] = useState<string | null>(null);
+  const [showChatHelp, setShowChatHelp] = useState(false);
   const [dice3d, setDice3d] = useState(() => localStorage.getItem("edimar_vtt_3d") !== "0");
   const [showAudio, setShowAudio] = useState(false);
   const [localVol, setLocalVol] = useState(() => Number(localStorage.getItem("edimar_vtt_vol") ?? "1"));
@@ -262,7 +264,7 @@ export default function App() {
       action();
     } else {
       setConfirmKey(key);
-      window.setTimeout(() => setConfirmKey((cur) => (cur === key ? null : cur)), 3000);
+      window.setTimeout(() => setConfirmKey((cur) => (cur === key ? null : cur)), 4000);
     }
   };
 
@@ -325,28 +327,30 @@ export default function App() {
                   Um Mestre (Johann ou Juan) precisa entrar e escolher o sistema primeiro.
                 </div>
               )}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!state.active_system || !guestName.trim()) return;
-                  selectUser({ name: guestName.trim(), isGm: false });
-                }}
-                style={{ borderTop: "1px solid var(--slate)", paddingTop: 10, display: "flex", gap: 6 }}
-              >
-                <input
-                  style={{ flex: 1 }}
-                  placeholder="Outro jogador (nome)..."
-                  disabled={!state.active_system}
-                  value={guestName}
-                  onChange={(e) => setGuestName(e.target.value)}
-                />
-                <button
-                  type="submit"
-                  disabled={!state.active_system || !guestName.trim()}
+              {state.active_system ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!guestName.trim()) return;
+                    selectUser({ name: guestName.trim(), isGm: false });
+                  }}
+                  style={{ borderTop: "1px solid var(--slate)", paddingTop: 10, display: "flex", gap: 6 }}
                 >
-                  Entrar
-                </button>
-              </form>
+                  <input
+                    style={{ flex: 1 }}
+                    placeholder="Outro jogador (nome)..."
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                  />
+                  <button type="submit" disabled={!guestName.trim()}>
+                    Entrar
+                  </button>
+                </form>
+              ) : (
+                <div style={{ borderTop: "1px solid var(--slate)", paddingTop: 10, fontSize: 12, color: "var(--text-muted)" }}>
+                  Aguardando um GM escolher o sistema da sessão...
+                </div>
+              )}
             </>
           ) : (
             <>
@@ -581,21 +585,37 @@ export default function App() {
               Ativar Áudio
             </button>
           )}
+          <span style={{ width: 1, height: 18, background: "var(--slate)" }} />
           {isGm ? (
-            <select
-              value={activeSystem}
-              onChange={(e) => {
-                const nextSys = e.target.value;
-                if (nextSys === activeSystem) return;
-                if (!window.confirm("Trocar o sistema ativo da mesa? Fichas abertas serão fechadas.")) return;
-                api("/api/trackers/system", "POST", { system_id: nextSys });
-              }}
-              title="Sistema ativo da sessão"
-            >
-              {playableSystems.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </select>
+            pendingSystem ? (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5 }}>
+                <span>Trocar sistema?</span>
+                <button
+                  className="btn-danger"
+                  onClick={() => {
+                    const nextSys = pendingSystem;
+                    setPendingSystem(null);
+                    api("/api/trackers/system", "POST", { system_id: nextSys });
+                  }}
+                >
+                  Confirmar
+                </button>
+                <button onClick={() => setPendingSystem(null)}>Cancelar</button>
+              </span>
+            ) : (
+              <select
+                value={activeSystem}
+                onChange={(e) => {
+                  const nextSys = e.target.value;
+                  if (nextSys !== activeSystem) setPendingSystem(nextSys);
+                }}
+                title="Sistema ativo da sessão"
+              >
+                {playableSystems.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+            )
           ) : (
             <span className="badge">{activeSystemObj?.name ?? activeSystem}</span>
           )}
@@ -792,7 +812,22 @@ export default function App() {
                     <IconDice />
                     <span>Enviar</span>
                   </button>
+                  <button
+                    type="button"
+                    aria-label="Ajuda de comandos e atalhos"
+                    title="Comandos /r e atalhos do mapa"
+                    className={showChatHelp ? "btn-active" : undefined}
+                    onClick={() => setShowChatHelp((v) => !v)}
+                  >
+                    ?
+                  </button>
                 </div>
+                {showChatHelp && (
+                  <div className="card" style={{ fontSize: 11, color: "var(--text-muted)", display: "flex", flexDirection: "column", gap: 3 }}>
+                    <div><strong>Dados:</strong> <code>/r d6</code>, <code>/r d20+5</code>, <code>/r d100</code></div>
+                    <div><strong>Tokens:</strong> Duplo-clique abre ficha · Botão direito oculta · <code>Delete</code> remove</div>
+                  </div>
+                )}
                 {rollError && <div style={{ color: "#f87171", fontSize: 11.5 }}>{rollError}</div>}
               </form>
             </>
@@ -855,7 +890,7 @@ export default function App() {
                     <span className="badge" style={{ flexShrink: 0 }}>{roleLabel}</span>
                   </div>
                   <div className="row-between" style={{ gap: 6 }}>
-                    <span style={{ fontSize: 11, color: "var(--text-muted)" }}>{sysLabel}</span>
+                    <span style={{ fontSize: 11, color: "var(--text-muted)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sysLabel}</span>
                     <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
                       <button onClick={() => openSheet(ent.id)}>Ficha</button>
                       {isGm && activeScene && (
@@ -972,7 +1007,11 @@ export default function App() {
                   c.name.toLowerCase().includes(compSearch.toLowerCase()) ||
                   c.summary.toLowerCase().includes(compSearch.toLowerCase()))
             );
-            const targetEnt = visibleEntities.find((e) => e.id === compTargetId) ?? visibleEntities[0];
+            const targetEnt =
+              visibleEntities.find((e) => e.id === compTargetId) ??
+              visibleEntities.find((e) => e.id === openEntityId) ??
+              visibleEntities.find((e) => e.role === "pc") ??
+              visibleEntities[0];
 
             const applyToSheet = async (item: CompendiumItem) => {
               if (!targetEnt || !item.data?.power) return;
@@ -1150,7 +1189,7 @@ export default function App() {
           style={{
             position: "fixed",
             top: 64,
-            right: 376,
+            right: 392,
             width: 310,
             maxWidth: "calc(100vw - 32px)",
             zIndex: 40,
@@ -1224,7 +1263,7 @@ export default function App() {
             style={{
               position: "fixed",
               top: 64,
-              right: 376,
+              right: 392,
               width: 320,
               maxWidth: "calc(100vw - 32px)",
               zIndex: 40,
@@ -1506,7 +1545,7 @@ export default function App() {
             style={{
               position: "fixed",
               top: 64,
-              right: 376,
+              right: 392,
               width: 330,
               maxWidth: "calc(100vw - 32px)",
               zIndex: 40,

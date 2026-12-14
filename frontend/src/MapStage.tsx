@@ -204,7 +204,7 @@ export function MapStage({
                     await onDeleteToken(scene.id, tok.id);
                   } else {
                     setConfirmTokId(tok.id);
-                    window.setTimeout(() => setConfirmTokId((cur) => (cur === tok.id ? null : cur)), 3000);
+                    window.setTimeout(() => setConfirmTokId((cur) => (cur === tok.id ? null : cur)), 4000);
                   }
                 }
               }}
@@ -299,23 +299,41 @@ export function MapStage({
                   >
                     {selTok.hidden ? "Revelar" : "Ocultar"}
                   </button>
-                  <button
-                    type="button"
-                    className="btn-danger"
-                    style={{ padding: "4px 9px", fontSize: 11 }}
-                    onClick={async () => {
-                      if (confirmTokId === selTok.id) {
-                        setConfirmTokId(null);
-                        setSelectedId(null);
-                        await onDeleteToken(scene.id, selTok.id);
-                      } else {
+                  {confirmTokId === selTok.id ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn-danger"
+                        style={{ padding: "4px 9px", fontSize: 11 }}
+                        onClick={async () => {
+                          setConfirmTokId(null);
+                          setSelectedId(null);
+                          await onDeleteToken(scene.id, selTok.id);
+                        }}
+                      >
+                        Confirmar
+                      </button>
+                      <button
+                        type="button"
+                        style={{ padding: "4px 9px", fontSize: 11 }}
+                        onClick={() => setConfirmTokId(null)}
+                      >
+                        Cancelar
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn-danger"
+                      style={{ padding: "4px 9px", fontSize: 11 }}
+                      onClick={() => {
                         setConfirmTokId(selTok.id);
-                        window.setTimeout(() => setConfirmTokId((cur) => (cur === selTok.id ? null : cur)), 6000);
-                      }
-                    }}
-                  >
-                    {confirmTokId === selTok.id ? "Confirmar?" : "Remover"}
-                  </button>
+                        window.setTimeout(() => setConfirmTokId((cur) => (cur === selTok.id ? null : cur)), 4000);
+                      }}
+                    >
+                      Remover
+                    </button>
+                  )}
                 </>
               )}
             </div>

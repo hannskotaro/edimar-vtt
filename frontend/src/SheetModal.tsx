@@ -26,6 +26,8 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
   const [locked, setLocked] = useState(true);
   const [autoMinimize, setAutoMinimize] = useState(() => localStorage.getItem("edimar_vtt_automin") !== "0");
   const [saving, setSaving] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<"discard" | "close" | null>(null);
+  const [resError, setResError] = useState<string | null>(null);
   useEffect(() => {
     if (locked) setDraft(structuredClone(entity));
   }, [entity, locked]);
@@ -72,7 +74,10 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
         return;
       }
       if (!minimized) {
-        if (isDirty && !window.confirm("Há alterações não salvas na ficha. Fechar mesmo assim?")) return;
+        if (isDirty) {
+          setConfirmAction("close");
+          return;
+        }
         onClose();
       }
     };
@@ -193,7 +198,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
   const renderStatGroup = (grp: StatGroup) => (
     <div key={grp.title}>
       <div className="section-label">{grp.title}</div>
-      <div className="grid-2" style={grp.keys.length === 5 ? { gridTemplateColumns: "repeat(auto-fit, minmax(126px, 1fr))" } : undefined}>
+      <div className="grid-2">
         {grp.keys.map((k) => (
           <div key={k} className="card row-between" style={{ padding: "6px 8px" }}>
             {grp.rollFormula ? (
@@ -259,7 +264,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
     <>
       <div
         role="dialog"
-        aria-modal="true"
+        aria-modal="false"
         aria-label={`Ficha de ${draft.name}`}
         className="modal sheet-modal"
         style={{
@@ -315,9 +320,11 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
             <button
               className={locked ? "" : "primary"}
               onClick={() => {
-                if (!locked && isDirty && !window.confirm("Há alterações não salvas na ficha. Descartar?")) {
+                if (!locked && isDirty) {
+                  setConfirmAction("discard");
                   return;
                 }
+                setConfirmAction(null);
                 setLocked((v) => !v);
               }}
               title={locked ? "Desbloquear edição da ficha" : "Travar edição da ficha"}
@@ -369,7 +376,8 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
             <button onClick={() => setMinimized(true)}>Minimizar</button>
             <button
               onClick={() => {
-                if (isDirty && !window.confirm("Há alterações não salvas na ficha. Fechar mesmo assim?")) {
+                if (isDirty) {
+                  setConfirmAction("close");
                   return;
                 }
                 onClose();
@@ -380,44 +388,70 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
           </div>
         </div>
 
+        {confirmAction && (
+          <div className="row-between" style={{ background: "#7f1d1d", border: "1px solid #f87171", color: "#fee2e2", padding: "6px 10px", borderRadius: 6, fontSize: 12 }}>
+            <span>Há alterações não salvas. {confirmAction === "discard" ? "Descartar e travar?" : "Fechar mesmo assim?"}</span>
+            <div style={{ display: "flex", gap: 6 }}>
+              <button
+                type="button"
+                className="btn-danger"
+                onClick={() => {
+                  const act = confirmAction;
+                  setConfirmAction(null);
+                  if (act === "discard") setLocked(true);
+                  else onClose();
+                }}
+              >
+                Confirmar
+              </button>
+              <button type="button" onClick={() => setConfirmAction(null)}>Cancelar</button>
+            </div>
+          </div>
+        )}
+
         {resDefs.length > 0 && (
-          <div className="grid-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(126px, 1fr))", gap: 6 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(148px, 1fr))", gap: 6 }}>
             {resDefs.map((r) => {
               const curVal = resources[r.key] ?? 0;
               const adjustRes = async (delta: number) => {
+                const prevDraft = draft;
                 const nextVal = Math.max(0, curVal + delta);
                 const nextDraft: Entity = {
                   ...draft,
                   data: { ...draft.data, resources: { ...(draft.data.resources ?? {}), [r.key]: nextVal } },
                 };
+                setResError(null);
                 setDraft(nextDraft);
                 if (locked && !saving) {
                   setSaving(true);
                   try {
                     await onSave(nextDraft);
+                  } catch {
+                    setDraft(prevDraft);
+                    setResError(`Erro ao salvar ${r.label}.`);
                   } finally {
                     setSaving(false);
                   }
                 }
               };
               return (
-                <div key={r.key} className="card" style={{ padding: "6px 8px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 4 }}>
-                  <div className="section-label" style={{ marginBottom: 2 }}>{r.label}</div>
+                <div key={r.key} className="card" style={{ minWidth: 0, padding: "6px 8px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 4 }}>
+                  <div className="section-label" style={{ marginBottom: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.label}</div>
                   <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
-                    <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving} style={{ padding: "2px 7px" }} title={`Reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
+                    <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving} style={{ padding: "2px 6px" }} title={`Reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
                     <input
                       type="number"
                       aria-label={`${r.label} atual`}
-                      style={{ width: 44, padding: "3px 5px" }}
+                      style={{ width: 42, minWidth: 0, padding: "3px 4px" }}
                       disabled={locked}
                       value={curVal}
                       onChange={(e) => setRes(r.key, Number(e.target.value))}
                     />
-                    <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving} style={{ padding: "2px 7px" }} title={`Aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
+                    <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving} style={{ padding: "2px 6px" }} title={`Aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
                     <span style={{ color: "var(--text-muted)" }}>/</span>
                     <input
                       type="number"
-                      style={{ width: 44, padding: "3px 5px" }}
+                      style={{ width: 42, minWidth: 0, padding: "3px 4px" }}
                       disabled={locked}
                       value={resources[r.maxKey] ?? 0}
                       onChange={(e) => setRes(r.maxKey, Number(e.target.value))}
@@ -428,6 +462,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
             })}
           </div>
         )}
+        {resError && <div style={{ fontSize: 11.5, color: "#fca5a5" }}>{resError}</div>}
 
         {draft.system_id === "mm3e" && (() => {
           const cap = 2 * (resources.pl ?? 10);
@@ -716,10 +751,12 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
               </div>
             )}
 
-            {currentTab.fields && (
+            {currentTab.fields && (() => {
+              const shortCount = currentTab.fields.filter((x) => !x.multiline).length;
+              return (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 8 }}>
-                {currentTab.fields.map((f) => (
-                  <div key={f.key} className="card" style={f.multiline ? { gridColumn: "1 / -1" } : undefined}>
+                {currentTab.fields.map((f, idx) => (
+                  <div key={f.key} className="card" style={f.multiline || (shortCount % 2 === 1 && idx === shortCount - 1) ? { gridColumn: "1 / -1" } : undefined}>
                     <div className="section-label">{f.label}</div>
                     {f.multiline ? (
                       <textarea
@@ -740,7 +777,8 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                   </div>
                 ))}
               </div>
-            )}
+              );
+            })()}
           </div>
         )}
 
