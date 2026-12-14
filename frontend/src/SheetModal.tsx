@@ -6,12 +6,14 @@ interface Props {
   entity: Entity;
   system?: VttSystem;
   isGm: boolean;
+  minimized: boolean;
+  onMinimizeChange: (minimized: boolean) => void;
   onClose: () => void;
   onSave: (updated: Entity) => Promise<void>;
   onRoll: (formula: string, label: string, modifier: number | string, visibility: "public" | "gm", entityId: string) => Promise<void>;
 }
 
-export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Props) {
+export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: setMinimized, onClose, onSave, onRoll }: Props) {
   const [draft, setDraft] = useState<Entity>(() => structuredClone(entity));
   const [pendingRoll, setPendingRoll] = useState<{
     formula: string;
@@ -25,7 +27,6 @@ export function SheetModal({ entity, system, isGm, onClose, onSave, onRoll }: Pr
   useEffect(() => {
     if (locked) setDraft(structuredClone(entity));
   }, [entity, locked]);
-  const [minimized, setMinimized] = useState(false);
   const [dragOverItem, setDragOverItem] = useState(false);
   const [winPos, setWinPos] = useState(() => ({
     x: Math.max(16, Math.round((window.innerWidth - 360) / 2 - 330)),

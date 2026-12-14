@@ -39,6 +39,11 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(loadSessionUser);
   const [guestName, setGuestName] = useState("");
   const [openEntityId, setOpenEntityId] = useState<string | null>(null);
+  const [sheetMinimized, setSheetMinimized] = useState(false);
+  const openSheet = (id: string) => {
+    setOpenEntityId(id);
+    setSheetMinimized(false);
+  };
   const [rollText, setRollText] = useState("1d20+8");
   const [rollError, setRollError] = useState<string | null>(null);
   const [chatVis, setChatVis] = useState<"public" | "gm">("public");
@@ -448,7 +453,7 @@ export default function App() {
             api(`/api/scenes/${sid}/tokens/${tid}`, "DELETE")
           }
           onDropHandout={handleDropHandout}
-          onOpenEntity={(id) => setOpenEntityId(id)}
+          onOpenEntity={openSheet}
         />
 
         <aside className="sidebar">
@@ -671,7 +676,7 @@ export default function App() {
                     <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{ent.system_id} · {ent.role}</div>
                   </div>
                   <div style={{ display: "flex", gap: 4 }}>
-                    <button onClick={() => setOpenEntityId(ent.id)}>Ficha</button>
+                    <button onClick={() => openSheet(ent.id)}>Ficha</button>
                     {isGm && activeScene && (
                       <button
                         onClick={() => {
@@ -802,7 +807,7 @@ export default function App() {
                 ...targetEnt,
                 data: { ...targetEnt.data, powers: nextPowers },
               });
-              setOpenEntityId(targetEnt.id);
+              openSheet(targetEnt.id);
               setCompNotice(`"${item.name}" adicionado em ${targetEnt.name}.`);
               window.setTimeout(() => setCompNotice(null), 2500);
             };
@@ -923,7 +928,7 @@ export default function App() {
             const created = await res.json();
             if (created?.id) {
               setDismissedOnboarding(true);
-              setOpenEntityId(created.id);
+              openSheet(created.id);
             }
           }}
         />
@@ -934,6 +939,8 @@ export default function App() {
           entity={openEntity}
           system={state.systems.find((s) => s.id === openEntity.system_id)}
           isGm={isGm}
+          minimized={sheetMinimized}
+          onMinimizeChange={setSheetMinimized}
           onClose={() => setOpenEntityId(null)}
           onSave={handleSaveEntity}
           onRoll={async (formula, label, modifier, visibility, eid) => {
