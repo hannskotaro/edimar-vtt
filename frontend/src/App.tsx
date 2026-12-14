@@ -79,6 +79,7 @@ export default function App() {
   const [localVol, setLocalVol] = useState(() => Number(localStorage.getItem("edimar_vtt_vol") ?? "1"));
   const [localMuted, setLocalMuted] = useState(() => localStorage.getItem("edimar_vtt_mute") === "1");
   const [audioBlocked, setAudioBlocked] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const [newTrackTitle, setNewTrackTitle] = useState("");
   const [newTrackUrl, setNewTrackUrl] = useState("");
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -173,6 +174,7 @@ export default function App() {
       return;
     }
     if (el.getAttribute("src") !== cur.url) {
+      setAudioError(null);
       el.src = cur.url;
     }
     if (!cur.playing) {
@@ -1553,6 +1555,7 @@ export default function App() {
                   <strong style={{ fontSize: 12 }}>{cur.title || "Faixa"}</strong>
                   <span className="badge">{cur.playing ? "Tocando" : "Pausado"}</span>
                 </div>
+                {audioError && <div style={{ fontSize: 11.5, color: "#fca5a5" }}>{audioError}</div>}
                 {isGm && (
                   <>
                     <div className="row-between" style={{ gap: 6 }}>
@@ -1685,6 +1688,11 @@ export default function App() {
         ref={audioRef}
         preload="metadata"
         style={{ display: "none" }}
+        onError={() => {
+          if (state?.audio?.current?.url) {
+            setAudioError("Não foi possível carregar esta faixa de áudio.");
+          }
+        }}
         onLoadedMetadata={() => {
           const el = audioRef.current;
           const cur = state?.audio?.current;

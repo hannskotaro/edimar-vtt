@@ -665,6 +665,17 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
           </div>
         )}
 
+        {step === 2 && usedAttrPts !== maxAttrPts && (
+          <div style={{ fontSize: 11.5, color: "#f59e0b" }}>
+            Distribua todos os {maxAttrPts} pontos de atributo antes de avançar ({maxAttrPts - usedAttrPts} restante(s)).
+          </div>
+        )}
+        {step === 3 && (spSkills.length < 3 || clSkills.length < 3 || freeSkillPtsUsed < 22) && (
+          <div style={{ fontSize: 11.5, color: "#f59e0b" }}>
+            Escolha 3 perícias de espécie, 3 de classe e distribua os 22 pontos livres para avançar.
+          </div>
+        )}
+
         <div className="row-between" style={{ marginTop: 4 }}>
           <button disabled={step === 1} onClick={() => setStep((s) => Math.max(1, s - 1))}>
             ← Voltar
@@ -673,7 +684,11 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
             {step < 4 ? (
               <button
                 className="primary"
-                disabled={step === 1 && !name.trim()}
+                disabled={
+                  (step === 1 && !name.trim()) ||
+                  (step === 2 && usedAttrPts !== maxAttrPts) ||
+                  (step === 3 && (spSkills.length < 3 || clSkills.length < 3 || freeSkillPtsUsed < 22))
+                }
                 onClick={() => setStep((s) => Math.min(4, s + 1))}
               >
                 Próximo →

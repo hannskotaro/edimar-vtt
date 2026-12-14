@@ -83,7 +83,9 @@ export function MapStage({
       style={{ cursor: isPanning ? "grabbing" : "grab" }}
       onPointerDown={(e) => {
         if (e.button !== 0 && e.button !== 1) return;
+        if ((e.target as HTMLElement).closest(".stage-controls-bar, .scene-pill, .token")) return;
         setSelectedId(null);
+        setConfirmTokId(null);
         panStartRef.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
         setIsPanning(true);
       }}
@@ -299,19 +301,21 @@ export function MapStage({
             <div style={{ display: "inline-flex", alignItems: "center", gap: 4, borderLeft: "1px solid var(--slate)", paddingLeft: 8 }}>
               <strong style={{ fontSize: 11.5, color: "var(--accent)" }}>{selEnt?.name ?? "Token"}</strong>
               {selEnt && (
-                <button style={{ padding: "1px 6px", fontSize: 11 }} onClick={() => onOpenEntity(selEnt.id)}>
+                <button type="button" style={{ padding: "1px 6px", fontSize: 11 }} onClick={() => onOpenEntity(selEnt.id)}>
                   Ficha
                 </button>
               )}
               {isGm && (
                 <>
                   <button
+                    type="button"
                     style={{ padding: "1px 6px", fontSize: 11 }}
                     onClick={() => onToggleHidden(scene.id, selTok.id, !selTok.hidden)}
                   >
                     {selTok.hidden ? "Revelar" : "Ocultar"}
                   </button>
                   <button
+                    type="button"
                     className="btn-danger"
                     style={{ padding: "1px 6px", fontSize: 11 }}
                     onClick={async () => {
@@ -321,7 +325,7 @@ export function MapStage({
                         await onDeleteToken(scene.id, selTok.id);
                       } else {
                         setConfirmTokId(selTok.id);
-                        window.setTimeout(() => setConfirmTokId((cur) => (cur === selTok.id ? null : cur)), 3000);
+                        window.setTimeout(() => setConfirmTokId((cur) => (cur === selTok.id ? null : cur)), 6000);
                       }
                     }}
                   >
