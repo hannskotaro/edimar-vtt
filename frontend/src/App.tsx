@@ -530,8 +530,8 @@ export default function App() {
                 <span>Medo: {state.fear_pool ?? 0}/12</span>
                 {isGm && (
                   <>
-                    <button style={{ padding: "1px 6px" }} onClick={() => api("/api/trackers/fear", "POST", { delta: -1 })}>-</button>
-                    <button style={{ padding: "1px 6px" }} onClick={() => api("/api/trackers/fear", "POST", { delta: 1 })}>+</button>
+                    <button aria-label="Reduzir Medo" style={{ padding: "3px 9px" }} onClick={() => api("/api/trackers/fear", "POST", { delta: -1 })}>-</button>
+                    <button aria-label="Aumentar Medo" style={{ padding: "3px 9px" }} onClick={() => api("/api/trackers/fear", "POST", { delta: 1 })}>+</button>
                   </>
                 )}
               </span>
@@ -1176,8 +1176,8 @@ export default function App() {
               </div>
               {isGm && (
                 <div style={{ display: "flex", gap: 4 }}>
-                  <button onClick={() => api("/api/trackers/countdowns", "POST", { ...cd, value: cd.value - 1 })}>-</button>
-                  <button onClick={() => api("/api/trackers/countdowns", "POST", { ...cd, value: cd.value + 1 })}>+</button>
+                  <button aria-label={`Reduzir ${cd.name}`} style={{ padding: "3px 9px" }} onClick={() => api("/api/trackers/countdowns", "POST", { ...cd, value: cd.value - 1 })}>-</button>
+                  <button aria-label={`Aumentar ${cd.name}`} style={{ padding: "3px 9px" }} onClick={() => api("/api/trackers/countdowns", "POST", { ...cd, value: cd.value + 1 })}>+</button>
                   <button onClick={() => api(`/api/trackers/countdowns/${cd.id}`, "DELETE")}>×</button>
                 </div>
               )}
@@ -1348,6 +1348,9 @@ export default function App() {
       {isGm && showNewHb && (
         <div className="modal-backdrop" style={{ zIndex: 60 }} onClick={() => setShowNewHb(false)}>
           <form
+            role="dialog"
+            aria-modal="true"
+            aria-label="Novo Item Homebrew"
             className="modal"
             style={{ width: 420, maxWidth: "92vw", gap: 10 }}
             onClick={(e) => e.stopPropagation()}
@@ -1454,7 +1457,7 @@ export default function App() {
           className="modal-backdrop"
           onClick={() => setDismissedHandout(state.handout_url ?? null)}
         >
-          <div className="handout-modal" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label="Imagem Compartilhada (Handout)" className="handout-modal" onClick={(e) => e.stopPropagation()}>
             <div className="row-between">
               <strong style={{ fontSize: 14 }}>Imagem Compartilhada (Handout)</strong>
               <div style={{ display: "flex", gap: 6 }}>
@@ -1599,11 +1602,14 @@ export default function App() {
                       <div style={{ display: "flex", gap: 4 }}>
                         <button
                           className="primary"
+                          aria-label={`Tocar ${tr.title}`}
                           onClick={() => api("/api/trackers/audio", "POST", { action: "play", url: tr.url, title: tr.title })}
                         >
                           ▶
                         </button>
                         <button
+                          className="btn-danger"
+                          aria-label={`Remover faixa ${tr.title}`}
                           onClick={() => api("/api/trackers/audio", "POST", { action: "remove_track", track_id: tr.id })}
                         >
                           ×

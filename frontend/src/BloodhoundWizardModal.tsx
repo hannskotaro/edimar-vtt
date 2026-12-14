@@ -277,7 +277,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" style={{ width: 680, maxWidth: "95vw" }} onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="Criador de Ficha Bloodhound RPG" className="modal" style={{ width: 680, maxWidth: "95vw" }} onClick={(e) => e.stopPropagation()}>
         <div className="row-between">
           <div>
             <strong style={{ fontSize: 16 }}>Criador de Ficha · Bloodhound RPG</strong>

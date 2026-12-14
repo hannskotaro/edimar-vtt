@@ -258,6 +258,9 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
   return (
     <>
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Ficha de ${draft.name}`}
         className="modal sheet-modal"
         style={{
           position: "fixed",
@@ -401,15 +404,16 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                 <div key={r.key} className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                   <div className="section-label">{r.label}</div>
                   <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                    <button type="button" disabled={saving} style={{ padding: "2px 7px" }} title={`Reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
+                    <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving} style={{ padding: "4px 9px" }} title={`Reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
                     <input
                       type="number"
+                      aria-label={`${r.label} atual`}
                       style={{ width: 52 }}
                       disabled={locked}
                       value={curVal}
                       onChange={(e) => setRes(r.key, Number(e.target.value))}
                     />
-                    <button type="button" disabled={saving} style={{ padding: "2px 7px" }} title={`Aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
+                    <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving} style={{ padding: "4px 9px" }} title={`Aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
                     <span style={{ color: "var(--text-muted)" }}>/</span>
                     <input
                       type="number"
@@ -799,6 +803,9 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
         return (
           <div className="modal-backdrop" style={{ zIndex: 60 }} onClick={() => setPendingRoll(null)}>
             <form
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Rolagem: ${pendingRoll.label}`}
               className="modal"
               style={{ width: 380, maxWidth: "92vw", gap: 12 }}
               onClick={(e) => e.stopPropagation()}

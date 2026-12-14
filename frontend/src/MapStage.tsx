@@ -175,6 +175,9 @@ export function MapStage({
           return (
             <div
               key={tok.id}
+              tabIndex={0}
+              role="button"
+              aria-label={`Token ${ent?.name ?? "Desconhecido"}${tok.hidden ? " (oculto)" : ""}`}
               className={`token ${tok.hidden ? "hidden-token" : ""}`}
               style={{
                 left: pos.x,
@@ -183,6 +186,26 @@ export function MapStage({
                 boxShadow: selectedId === tok.id ? "0 0 0 2px rgba(91, 192, 190, 0.45)" : undefined,
               }}
               title="Clique para selecionar · Arraste para mover · Duplo-clique abre ficha · Botão direito oculta/revela"
+              onFocus={() => setSelectedId(tok.id)}
+              onKeyDown={async (e) => {
+                if (e.key === "Escape") {
+                  setSelectedId(null);
+                  (e.currentTarget as HTMLElement).blur();
+                } else if (e.key === "Enter" && ent) {
+                  e.preventDefault();
+                  onOpenEntity(ent.id);
+                } else if ((e.key === "Delete" || e.key === "Backspace") && isGm) {
+                  e.preventDefault();
+                  if (confirmTokId === tok.id) {
+                    setConfirmTokId(null);
+                    setSelectedId(null);
+                    await onDeleteToken(scene.id, tok.id);
+                  } else {
+                    setConfirmTokId(tok.id);
+                    window.setTimeout(() => setConfirmTokId((cur) => (cur === tok.id ? null : cur)), 3000);
+                  }
+                }
+              }}
               onPointerDown={(e) => {
                 if (e.button !== 0) return;
                 e.stopPropagation();
@@ -201,14 +224,13 @@ export function MapStage({
               {isGm && (
                 <button
                   className="token-del-btn"
+                  aria-label={`Remover token ${ent?.name ?? "Token"}`}
                   title="Remover token da cena"
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={async (e) => {
                     e.stopPropagation();
-                    if (window.confirm(`Remover token "${ent?.name ?? "Token"}" da cena?`)) {
-                      if (selectedId === tok.id) setSelectedId(null);
-                      await onDeleteToken(scene.id, tok.id);
-                    }
+                    if (selectedId === tok.id) setSelectedId(null);
+                    await onDeleteToken(scene.id, tok.id);
                   }}
                 >
                   ×
@@ -237,8 +259,9 @@ export function MapStage({
       <div className="stage-controls-bar" onPointerDown={(e) => e.stopPropagation()}>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
           <button
+            aria-label="Diminuir zoom"
             onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.15).toFixed(2))))}
-            style={{ padding: "1px 6px", fontSize: 11 }}
+            style={{ padding: "4px 9px", fontSize: 11 }}
             title="Diminuir zoom"
           >
             -
@@ -247,19 +270,21 @@ export function MapStage({
             {Math.round(zoom * 100)}%
           </span>
           <button
+            aria-label="Aumentar zoom"
             onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.15).toFixed(2))))}
-            style={{ padding: "1px 6px", fontSize: 11 }}
+            style={{ padding: "4px 9px", fontSize: 11 }}
             title="Aumentar zoom"
           >
             +
           </button>
           {(zoom !== 1 || pan.x !== 0 || pan.y !== 0) && (
             <button
+              aria-label="Resetar zoom e posição da câmera"
               onClick={() => {
                 setZoom(1);
                 setPan({ x: 0, y: 0 });
               }}
-              style={{ padding: "1px 6px", fontSize: 11 }}
+              style={{ padding: "4px 9px", fontSize: 11 }}
               title="Resetar zoom e posição da câmera"
             >
               ↺
