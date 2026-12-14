@@ -24,6 +24,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
     vis: "public" | "gm";
   } | null>(null);
   const [locked, setLocked] = useState(true);
+  const [autoMinimize, setAutoMinimize] = useState(() => localStorage.getItem("edimar_vtt_automin") !== "0");
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     if (locked) setDraft(structuredClone(entity));
@@ -94,6 +95,14 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
       ];
 
   const [activeTab, setActiveTab] = useState<string>(tabs[0]?.id ?? "notes");
+  useEffect(() => {
+    setActiveTab(tabs[0]?.id ?? "notes");
+  }, [entity.id]);
+  useEffect(() => {
+    if (activeTab !== "notes" && activeTab !== "json" && !tabs.some((t) => t.id === activeTab)) {
+      setActiveTab(tabs[0]?.id ?? "notes");
+    }
+  }, [activeTab, tabs]);
   const [jsonText, setJsonText] = useState<string>(() => JSON.stringify(entity.data, null, 2));
   const [jsonError, setJsonError] = useState<string | null>(null);
 
@@ -133,7 +142,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
     if (ignoreModifier) {
       if (!locked) await onSave(draft);
       await onRoll(formula, label, 0, "public", draft.id);
-      setMinimized(true);
+      if (autoMinimize) setMinimized(true);
       return;
     }
     setPendingRoll({
@@ -178,7 +187,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
     setPendingRoll(null);
     if (!locked) await onSave(draft);
     await onRoll(rollPayload.formula, rollPayload.label, rollPayload.mod, rollPayload.vis, draft.id);
-    setMinimized(true);
+    if (autoMinimize) setMinimized(true);
   };
 
   const renderStatGroup = (grp: StatGroup) => (
@@ -341,6 +350,19 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                 {saving ? "Salvando..." : isDirty ? "Salvar *" : "Salvar"}
               </button>
             )}
+            <button
+              className={autoMinimize ? "btn-active" : undefined}
+              title="Minimizar ficha automaticamente ao rolar"
+              onClick={() => {
+                setAutoMinimize((v) => {
+                  const next = !v;
+                  localStorage.setItem("edimar_vtt_automin", next ? "1" : "0");
+                  return next;
+                });
+              }}
+            >
+              Auto-min
+            </button>
             <button onClick={() => setMinimized(true)}>Minimizar</button>
             <button
               onClick={() => {
@@ -357,28 +379,49 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
 
         {resDefs.length > 0 && (
           <div className="grid-2">
-            {resDefs.map((r) => (
-              <div key={r.key} className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                <div className="section-label">{r.label}</div>
-                <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                  <input
-                    type="number"
-                    style={{ width: 56 }}
-                    disabled={locked}
-                    value={resources[r.key] ?? 0}
-                    onChange={(e) => setRes(r.key, Number(e.target.value))}
-                  />
-                  <span style={{ color: "var(--text-muted)" }}>/</span>
-                  <input
-                    type="number"
-                    style={{ width: 56 }}
-                    disabled={locked}
-                    value={resources[r.maxKey] ?? 0}
-                    onChange={(e) => setRes(r.maxKey, Number(e.target.value))}
-                  />
+            {resDefs.map((r) => {
+              const curVal = resources[r.key] ?? 0;
+              const adjustRes = async (delta: number) => {
+                const nextVal = Math.max(0, curVal + delta);
+                const nextDraft: Entity = {
+                  ...draft,
+                  data: { ...draft.data, resources: { ...(draft.data.resources ?? {}), [r.key]: nextVal } },
+                };
+                setDraft(nextDraft);
+                if (locked && !saving) {
+                  setSaving(true);
+                  try {
+                    await onSave(nextDraft);
+                  } finally {
+                    setSaving(false);
+                  }
+                }
+              };
+              return (
+                <div key={r.key} className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                  <div className="section-label">{r.label}</div>
+                  <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                    <button type="button" disabled={saving} style={{ padding: "2px 7px" }} title={`Reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
+                    <input
+                      type="number"
+                      style={{ width: 52 }}
+                      disabled={locked}
+                      value={curVal}
+                      onChange={(e) => setRes(r.key, Number(e.target.value))}
+                    />
+                    <button type="button" disabled={saving} style={{ padding: "2px 7px" }} title={`Aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
+                    <span style={{ color: "var(--text-muted)" }}>/</span>
+                    <input
+                      type="number"
+                      style={{ width: 52 }}
+                      disabled={locked}
+                      value={resources[r.maxKey] ?? 0}
+                      onChange={(e) => setRes(r.maxKey, Number(e.target.value))}
+                    />
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 

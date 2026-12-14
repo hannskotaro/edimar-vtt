@@ -71,6 +71,7 @@ export default function App() {
   const [hbFormula, setHbFormula] = useState("");
   const [hbDamage, setHbDamage] = useState("");
   const [wsConnected, setWsConnected] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
   const [toastError, setToastError] = useState<string | null>(null);
   const [dice3d, setDice3d] = useState(() => localStorage.getItem("edimar_vtt_3d") !== "0");
   const [showAudio, setShowAudio] = useState(false);
@@ -84,10 +85,19 @@ export default function App() {
   const prevRollCountRef = useRef<number | null>(null);
   const chatBodyRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  const loadInitialState = () => {
+    setConnectError(null);
     fetch("/api/state")
-      .then((r) => r.json())
-      .then(setState);
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then(setState)
+      .catch(() => setConnectError("Não foi possível conectar ao servidor do VTT."));
+  };
+
+  useEffect(() => {
+    loadInitialState();
 
     let active = true;
     let ws: WebSocket | null = null;
@@ -166,7 +176,7 @@ export default function App() {
     }
     if (!cur.playing) {
       el.pause();
-      if (cur.offset === 0) el.currentTime = 0;
+      if (cur.offset === 0 && el.readyState >= 1) el.currentTime = 0;
       setAudioBlocked(false);
       return;
     }
@@ -175,7 +185,7 @@ export default function App() {
     if (cur.loop && el.duration && Number.isFinite(el.duration) && el.duration > 0) {
       target = target % el.duration;
     }
-    if (Math.abs(el.currentTime - target) > 2.5) {
+    if (el.readyState >= 1 && Math.abs(el.currentTime - target) > 2.5) {
       try {
         el.currentTime = target;
       } catch {
@@ -206,7 +216,21 @@ export default function App() {
   }, [openEntityId, sheetMinimized, showNewHb, showWizard, state?.handout_url, dismissedHandout, showAudio, showCombat, showCountdowns]);
 
   if (!state) {
-    return <div style={{ padding: 24 }}>Conectando ao Edimar VTT...</div>;
+    return (
+      <div className="login-backdrop">
+        <div className="login-card" style={{ textAlign: "center", gap: 10 }}>
+          <div style={{ fontWeight: 700, fontSize: 16 }}>Edimar VTT</div>
+          <div style={{ fontSize: 13, color: connectError ? "#fca5a5" : "var(--text-muted)" }}>
+            {connectError ?? "Conectando ao servidor..."}
+          </div>
+          {connectError && (
+            <button className="primary" onClick={loadInitialState}>
+              Tentar novamente
+            </button>
+          )}
+        </div>
+      </div>
+    );
   }
 
   const isGm = currentUser?.isGm ?? false;
@@ -381,7 +405,9 @@ export default function App() {
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: "Erro na rolagem" }));
       setRollError(err.detail ?? "Fórmula inválida");
+      return false;
     }
+    return true;
   };
 
   const handleSaveEntity = async (updated: Entity) => {
@@ -710,7 +736,8 @@ export default function App() {
                       setRollError("Use /r seguido do dado (ex: /r d6, /r d20+5, /r d100)");
                       return;
                     }
-                    await handleRoll(expr, "", 0, chatVis);
+                    const ok = await handleRoll(expr, "", 0, chatVis);
+                    if (ok) setRollText("");
                   } else {
                     await api("/api/chat", "POST", {
                       actor: isGm ? `${currentUser.name} (GM)` : currentUser.name,
@@ -1637,6 +1664,7 @@ export default function App() {
 
       <audio
         ref={audioRef}
+        preload="metadata"
         style={{ display: "none" }}
         onLoadedMetadata={() => {
           const el = audioRef.current;

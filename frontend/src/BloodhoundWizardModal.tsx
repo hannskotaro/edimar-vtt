@@ -320,7 +320,6 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
               <div>
                 <div className="section-label">Origem / Conceito</div>
                 <input
-                  autoFocus
                   style={{ width: "100%" }}
                   placeholder="Ex: Caçador da Capela Submersa"
                   value={origin}
