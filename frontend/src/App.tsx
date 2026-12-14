@@ -638,6 +638,7 @@ export default function App() {
           scene={activeScene}
           entities={state.entities}
           isGm={isGm}
+          isBloodhound={activeSystem.startsWith("bloodhound")}
           onMoveToken={async (sid, tid, x, y) => {
             await api(`/api/scenes/${sid}/tokens/${tid}`, "PATCH", { x, y });
           }}

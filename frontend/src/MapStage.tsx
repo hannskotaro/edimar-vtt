@@ -6,6 +6,7 @@ interface Props {
   scene?: Scene;
   entities: Entity[];
   isGm: boolean;
+  isBloodhound?: boolean;
   onMoveToken: (sceneId: string, tokenId: string, x: number, y: number) => Promise<void>;
   onToggleHidden: (sceneId: string, tokenId: string, hidden: boolean) => Promise<void>;
   onDeleteToken: (sceneId: string, tokenId: string) => Promise<void>;
@@ -13,10 +14,25 @@ interface Props {
   onOpenEntity: (entityId: string) => void;
 }
 
+const isEntityOverloaded = (ent?: Entity): boolean => {
+  const carga = ent?.data.fields?.carga_mochila;
+  if (!carga) return false;
+  const m = carga.match(/([\d.]+)\s*\/\s*([\d.]+)/);
+  return m ? parseFloat(m[1]) > parseFloat(m[2]) : false;
+};
+
+const bloodhoundRangeBand = (meters: number): string => {
+  if (meters < 5) return "Corpo a corpo";
+  if (meters <= 9) return "Curto (5–9m)";
+  if (meters <= 24) return "Médio (10–24m)";
+  return "Longo (25m+)";
+};
+
 export function MapStage({
   scene,
   entities,
   isGm,
+  isBloodhound = false,
   onMoveToken,
   onToggleHidden,
   onDeleteToken,
@@ -29,6 +45,9 @@ export function MapStage({
   const [confirmTokId, setConfirmTokId] = useState<string | null>(null);
   const [dragOverFile, setDragOverFile] = useState(false);
   const [localPos, setLocalPos] = useState<Record<string, { x: number; y: number }>>({});
+  const [rulerMode, setRulerMode] = useState(false);
+  const [rulerLine, setRulerLine] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
+  const [isMeasuring, setIsMeasuring] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
@@ -54,6 +73,19 @@ export function MapStage({
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
+  useEffect(() => {
+    if (!rulerMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setRulerMode(false);
+        setRulerLine(null);
+        setIsMeasuring(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [rulerMode]);
+
   if (!scene) {
     return <div className="stage" style={{ padding: 24 }}>Nenhuma cena ativa.</div>;
   }
@@ -61,6 +93,8 @@ export function MapStage({
   const visibleTokens = scene.tokens.filter((t) => isGm || !t.hidden);
 
   const gridSize = scene.grid_size || 50;
+  const calcMeters = (x1: number, y1: number, x2: number, y2: number) =>
+    Number(((Math.hypot(x2 - x1, y2 - y1) / gridSize) * 1.5).toFixed(1));
 
   const getCoords = (e: React.PointerEvent) => {
     const rect = stageRef.current?.getBoundingClientRect();
@@ -80,10 +114,16 @@ export function MapStage({
     <div
       ref={stageRef}
       className="stage"
-      style={{ cursor: isPanning ? "grabbing" : "grab" }}
+      style={{ cursor: rulerMode ? "crosshair" : isPanning ? "grabbing" : "grab" }}
       onPointerDown={(e) => {
         if (e.button !== 0 && e.button !== 1) return;
         if ((e.target as HTMLElement).closest(".stage-controls-bar, .scene-pill, .token")) return;
+        if (isBloodhound && (rulerMode || e.altKey) && e.button === 0) {
+          const p = getCoords(e);
+          setRulerLine({ x1: p.x, y1: p.y, x2: p.x, y2: p.y });
+          setIsMeasuring(true);
+          return;
+        }
         setSelectedId(null);
         setConfirmTokId(null);
         panStartRef.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
@@ -112,6 +152,11 @@ export function MapStage({
         }
       }}
       onPointerMove={(e) => {
+        if (isMeasuring && rulerLine) {
+          const p = getCoords(e);
+          setRulerLine((prev) => (prev ? { ...prev, x2: p.x, y2: p.y } : prev));
+          return;
+        }
         if (panStartRef.current) {
           const { x, y, panX, panY } = panStartRef.current;
           setPan({ x: panX + (e.clientX - x), y: panY + (e.clientY - y) });
@@ -122,6 +167,10 @@ export function MapStage({
         setLocalPos((prev) => ({ ...prev, [draggingId]: pos }));
       }}
       onPointerUp={async (e) => {
+        if (isMeasuring) {
+          setIsMeasuring(false);
+          return;
+        }
         if (panStartRef.current) {
           panStartRef.current = null;
           setIsPanning(false);
@@ -237,6 +286,83 @@ export function MapStage({
             </div>
           );
         })}
+
+        {isBloodhound && (() => {
+          const dragTok = draggingId ? visibleTokens.find((t) => t.id === draggingId) : undefined;
+          const dragTo = draggingId ? localPos[draggingId] : undefined;
+          const dragEnt = dragTok ? entities.find((e) => e.id === dragTok.entity_id) : undefined;
+          const activeLine = dragTok && dragTo
+            ? { x1: dragTok.x, y1: dragTok.y, x2: dragTo.x, y2: dragTo.y, isToken: true as const }
+            : rulerLine
+              ? { ...rulerLine, isToken: false as const }
+              : null;
+          if (!activeLine) return null;
+          const meters = calcMeters(activeLine.x1, activeLine.y1, activeLine.x2, activeLine.y2);
+          if (meters <= 0) return null;
+          const overloaded = activeLine.isToken && isEntityOverloaded(dragEnt);
+          const paCost = Math.ceil(meters / 3) * (overloaded ? 4 : 2);
+          const mx = (activeLine.x1 + activeLine.x2) / 2;
+          const my = (activeLine.y1 + activeLine.y2) / 2;
+          const stroke = activeLine.isToken ? "#5BC0BE" : "#f59e0b";
+          return (
+            <>
+              <svg
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  overflow: "visible",
+                  pointerEvents: "none",
+                  zIndex: 14,
+                }}
+              >
+                <line
+                  x1={activeLine.x1}
+                  y1={activeLine.y1}
+                  x2={activeLine.x2}
+                  y2={activeLine.y2}
+                  stroke={stroke}
+                  strokeWidth={2 / zoom}
+                  strokeDasharray={`${6 / zoom} ${4 / zoom}`}
+                />
+                <circle cx={activeLine.x1} cy={activeLine.y1} r={4 / zoom} fill={stroke} />
+                <circle cx={activeLine.x2} cy={activeLine.y2} r={4 / zoom} fill={stroke} />
+              </svg>
+              <div
+                style={{
+                  position: "absolute",
+                  left: mx,
+                  top: my - 18,
+                  transform: `translate(-50%, -100%) scale(${1 / zoom})`,
+                  transformOrigin: "center bottom",
+                  background: "rgba(11, 19, 43, 0.94)",
+                  border: `1px solid ${stroke}`,
+                  color: "#f8fafc",
+                  padding: "3px 8px",
+                  borderRadius: 4,
+                  fontSize: 11.5,
+                  fontFamily: "var(--mono)",
+                  fontVariantNumeric: "tabular-nums",
+                  whiteSpace: "nowrap",
+                  pointerEvents: "none",
+                  zIndex: 16,
+                }}
+              >
+                {activeLine.isToken ? (
+                  <>
+                    <strong>{meters.toFixed(1)} m</strong> · {paCost} PA
+                    {overloaded && <span style={{ color: "#f59e0b", marginLeft: 4 }}>(Sobrepeso)</span>}
+                  </>
+                ) : (
+                  <>
+                    <strong>{meters.toFixed(1)} m</strong> · {bloodhoundRangeBand(meters)}
+                  </>
+                )}
+              </div>
+            </>
+          );
+        })()}
       </div>
 
       <div className="scene-pill" onPointerDown={(e) => e.stopPropagation()} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -276,6 +402,27 @@ export function MapStage({
               title="Resetar zoom e posição da câmera"
             >
               ↺
+            </button>
+          )}
+          {isBloodhound && (
+            <button
+              type="button"
+              aria-label="Medir distância no mapa"
+              className={rulerMode ? "btn-active" : undefined}
+              style={{ padding: "4px 9px", fontSize: 11 }}
+              title="Medir distância e faixa de alcance em metros (ou segure Alt + arraste)"
+              onClick={() => {
+                setRulerMode((v) => {
+                  const next = !v;
+                  if (!next) {
+                    setRulerLine(null);
+                    setIsMeasuring(false);
+                  }
+                  return next;
+                });
+              }}
+            >
+              Régua
             </button>
           )}
         </div>
