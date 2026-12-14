@@ -277,7 +277,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Criador de Ficha Bloodhound RPG" className="modal" style={{ width: 680, maxWidth: "95vw" }} onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="Criador de Ficha Bloodhound RPG" className="modal sheet-modal" style={{ width: 680, maxWidth: "95vw" }} onClick={(e) => e.stopPropagation()}>
         <div className="row-between">
           <div>
             <strong style={{ fontSize: 16 }}>Criador de Ficha · Bloodhound RPG</strong>
@@ -304,6 +304,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
           ))}
         </div>
 
+        <div className="sheet-modal-body">
         {step === 1 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div className="grid-2">
@@ -476,7 +477,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               <div className="card">
-                <div className="section-label">Perícias da Espécie ({spSkills.length}/3 · {species?.name ?? "Espécie"} · +2 pts)</div>
+                <div className="section-label">Espécie: {species?.name ?? "Espécie"} ({spSkills.length}/3 · +2)</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                   {(species?.data?.skills ?? []).map((sk: string) => (
                     <button
@@ -490,7 +491,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                 </div>
               </div>
               <div className="card">
-                <div className="section-label">Perícias da Classe ({clSkills.length}/3 · +2 pts)</div>
+                <div className="section-label">Classe: {cls?.name ?? "Classe"} ({clSkills.length}/3 · +2)</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                   {(cls?.data?.skills ?? []).map((sk: string) => (
                     <button
@@ -664,6 +665,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
             </div>
           </div>
         )}
+        </div>
 
         {step === 2 && usedAttrPts !== maxAttrPts && (
           <div style={{ fontSize: 11.5, color: "#f59e0b" }}>

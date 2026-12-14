@@ -193,7 +193,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
   const renderStatGroup = (grp: StatGroup) => (
     <div key={grp.title}>
       <div className="section-label">{grp.title}</div>
-      <div className="grid-2">
+      <div className="grid-2" style={grp.keys.length === 5 ? { gridTemplateColumns: "repeat(auto-fit, minmax(126px, 1fr))" } : undefined}>
         {grp.keys.map((k) => (
           <div key={k} className="card row-between" style={{ padding: "6px 8px" }}>
             {grp.rollFormula ? (
@@ -381,7 +381,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
         </div>
 
         {resDefs.length > 0 && (
-          <div className="grid-2">
+          <div className="grid-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(126px, 1fr))", gap: 6 }}>
             {resDefs.map((r) => {
               const curVal = resources[r.key] ?? 0;
               const adjustRes = async (delta: number) => {
@@ -401,23 +401,23 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                 }
               };
               return (
-                <div key={r.key} className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                  <div className="section-label">{r.label}</div>
-                  <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                    <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving} style={{ padding: "4px 9px" }} title={`Reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
+                <div key={r.key} className="card" style={{ padding: "6px 8px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 4 }}>
+                  <div className="section-label" style={{ marginBottom: 2 }}>{r.label}</div>
+                  <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
+                    <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving} style={{ padding: "2px 7px" }} title={`Reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
                     <input
                       type="number"
                       aria-label={`${r.label} atual`}
-                      style={{ width: 52 }}
+                      style={{ width: 44, padding: "3px 5px" }}
                       disabled={locked}
                       value={curVal}
                       onChange={(e) => setRes(r.key, Number(e.target.value))}
                     />
-                    <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving} style={{ padding: "4px 9px" }} title={`Aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
+                    <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving} style={{ padding: "2px 7px" }} title={`Aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
                     <span style={{ color: "var(--text-muted)" }}>/</span>
                     <input
                       type="number"
-                      style={{ width: 52 }}
+                      style={{ width: 44, padding: "3px 5px" }}
                       disabled={locked}
                       value={resources[r.maxKey] ?? 0}
                       onChange={(e) => setRes(r.maxKey, Number(e.target.value))}
@@ -717,9 +717,9 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
             )}
 
             {currentTab.fields && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 8 }}>
                 {currentTab.fields.map((f) => (
-                  <div key={f.key} className="card">
+                  <div key={f.key} className="card" style={f.multiline ? { gridColumn: "1 / -1" } : undefined}>
                     <div className="section-label">{f.label}</div>
                     {f.multiline ? (
                       <textarea

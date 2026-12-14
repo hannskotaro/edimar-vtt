@@ -849,37 +849,40 @@ export default function App() {
                 const sysLabel = state.systems.find((s) => s.id === ent.system_id)?.name ?? ent.system_id;
                 const roleLabel = ent.role === "npc" ? "Inimigo / NPC" : "Jogador";
                 return (
-                <div key={ent.id} className="card row-between" style={{ gap: 8 }}>
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <strong style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ent.name}</strong>
-                    <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{sysLabel} · {roleLabel}</div>
+                <div key={ent.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div className="row-between" style={{ gap: 8 }}>
+                    <strong style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ent.name}</strong>
+                    <span className="badge" style={{ flexShrink: 0 }}>{roleLabel}</span>
                   </div>
-                  <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-                    <button onClick={() => openSheet(ent.id)}>Ficha</button>
-                    {isGm && activeScene && (
-                      <button
-                        onClick={() => {
-                          const n = activeScene.tokens.length;
-                          api(`/api/scenes/${activeScene.id}/tokens`, "POST", {
-                            entity_id: ent.id,
-                            x: 160 + (n % 6) * 48,
-                            y: 140 + Math.floor(n / 6) * 48,
-                            color: ent.role === "pc" ? "#5BC0BE" : "#f87171",
-                            hidden: false,
-                          });
-                        }}
-                      >
-                        +Token
-                      </button>
-                    )}
-                    {isGm && (
-                      <button
-                        className="btn-danger"
-                        onClick={() => confirmAction(`del-ent-${ent.id}`, () => api(`/api/entities/${ent.id}`, "DELETE"))}
-                      >
-                        {confirmKey === `del-ent-${ent.id}` ? "Confirmar?" : "Excluir"}
-                      </button>
-                    )}
+                  <div className="row-between" style={{ gap: 6 }}>
+                    <span style={{ fontSize: 11, color: "var(--text-muted)" }}>{sysLabel}</span>
+                    <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+                      <button onClick={() => openSheet(ent.id)}>Ficha</button>
+                      {isGm && activeScene && (
+                        <button
+                          onClick={() => {
+                            const n = activeScene.tokens.length;
+                            api(`/api/scenes/${activeScene.id}/tokens`, "POST", {
+                              entity_id: ent.id,
+                              x: 160 + (n % 6) * 48,
+                              y: 140 + Math.floor(n / 6) * 48,
+                              color: ent.role === "pc" ? "#5BC0BE" : "#f87171",
+                              hidden: false,
+                            });
+                          }}
+                        >
+                          +Token
+                        </button>
+                      )}
+                      {isGm && (
+                        <button
+                          className="btn-danger"
+                          onClick={() => confirmAction(`del-ent-${ent.id}`, () => api(`/api/entities/${ent.id}`, "DELETE"))}
+                        >
+                          {confirmKey === `del-ent-${ent.id}` ? "Confirmar?" : "Excluir"}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
                 );
