@@ -431,7 +431,8 @@ export default function App() {
   };
 
   const handleSaveEntity = async (updated: Entity) => {
-    await api("/api/entities", "POST", updated);
+    const ok = await api("/api/entities", "POST", updated);
+    if (!ok) throw new Error("save failed");
   };
 
   const handleUploadMap = async (file: File) => {
@@ -1756,27 +1757,9 @@ export default function App() {
         }}
       />
       {toastError && (
-        <div
-          role="alert"
-          style={{
-            position: "fixed",
-            bottom: 14,
-            right: 366,
-            zIndex: 90,
-            background: "#7f1d1d",
-            border: "1px solid #f87171",
-            color: "#fee2e2",
-            padding: "8px 12px",
-            borderRadius: 6,
-            fontSize: 12.5,
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            boxShadow: "0 10px 28px rgba(0,0,0,0.7)",
-          }}
-        >
+        <div role="alert" className="toast-error">
           <span>{toastError}</span>
-          <button style={{ padding: "2px 6px" }} onClick={() => setToastError(null)}>×</button>
+          <button aria-label="Fechar aviso" style={{ padding: "2px 6px" }} onClick={() => setToastError(null)}>×</button>
         </div>
       )}
       <div id="dice-box-overlay" />

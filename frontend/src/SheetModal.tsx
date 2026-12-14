@@ -73,6 +73,10 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
         setPendingRoll(null);
         return;
       }
+      if (confirmAction) {
+        setConfirmAction(null);
+        return;
+      }
       if (!minimized) {
         if (isDirty) {
           setConfirmAction("close");
@@ -83,7 +87,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pendingRoll, minimized, isDirty, onClose]);
+  }, [pendingRoll, confirmAction, minimized, isDirty, onClose]);
   const [powerFilter, setPowerFilter] = useState<string>("Todos");
   const [newPowerName, setNewPowerName] = useState("");
   const [newPowerCat, setNewPowerCat] = useState("Poder");
@@ -131,11 +135,26 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
       data: { ...d.data, resources: { ...(d.data.resources ?? {}), [k]: val } },
     }));
 
-  const toggleFlag = (opt: string) =>
-    setDraft((d) => ({
-      ...d,
-      data: { ...d.data, toggles: { ...(d.data.toggles ?? {}), [opt]: !toggles[opt] } },
-    }));
+  const toggleFlag = async (opt: string) => {
+    const prevDraft = draft;
+    const nextDraft: Entity = {
+      ...draft,
+      data: { ...draft.data, toggles: { ...(draft.data.toggles ?? {}), [opt]: !toggles[opt] } },
+    };
+    setResError(null);
+    setDraft(nextDraft);
+    if (locked && !saving) {
+      setSaving(true);
+      try {
+        await onSave(nextDraft);
+      } catch {
+        setDraft(prevDraft);
+        setResError(`Erro ao salvar condição "${opt}".`);
+      } finally {
+        setSaving(false);
+      }
+    }
+  };
 
   const setField = (k: string, val: string) =>
     setDraft((d) => ({
@@ -352,6 +371,8 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                       await onSave(draft);
                     }
                     setLocked(true);
+                  } catch {
+                    setResError("Não foi possível salvar a ficha.");
                   } finally {
                     setSaving(false);
                   }

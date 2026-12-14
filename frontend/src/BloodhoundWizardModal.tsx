@@ -96,14 +96,28 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
   const [showAllEquip, setShowAllEquip] = useState(false);
   const [wealthTd, setWealthTd] = useState<number>(140);
   const [saving, setSaving] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+
+  const freeSkillPtsUsed = Object.values(freeSkills).reduce((a, b) => a + b, 0);
+  const isDirty = Boolean(name.trim() || origin.trim() || spSkills.length || clSkills.length || freeSkillPtsUsed > 0);
+  const requestClose = () => {
+    if (isDirty) setConfirmClose(true);
+    else onClose();
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      if (confirmClose) {
+        setConfirmClose(false);
+        return;
+      }
+      if (isDirty) setConfirmClose(true);
+      else onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [confirmClose, isDirty, onClose]);
 
   const species = speciesList.find((s) => s.id === speciesId) ?? speciesList[0];
   const cls = classList.find((c) => c.id === classId) ?? classList[0];
@@ -156,7 +170,6 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
     return out;
   }, [baseAttrs, zeroAttr, spBonus]);
 
-  const freeSkillPtsUsed = Object.values(freeSkills).reduce((a, b) => a + b, 0);
   const totalSkillPts = useMemo(() => {
     const out: Record<string, number> = {};
     for (const sk of ALL_SKILLS) out[sk] = freeSkills[sk] ?? 0;
@@ -277,15 +290,25 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" onClick={requestClose}>
       <div role="dialog" aria-modal="true" aria-label="Criador de Ficha Bloodhound RPG" className="modal sheet-modal" style={{ width: 680, maxWidth: "95vw" }} onClick={(e) => e.stopPropagation()}>
         <div className="row-between">
           <div>
             <strong style={{ fontSize: 16 }}>Criador de Ficha · Bloodhound RPG</strong>
             <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Passo {step} de 4</div>
           </div>
-          <button onClick={onClose}>Fechar</button>
+          <button onClick={requestClose}>Fechar</button>
         </div>
+
+        {confirmClose && (
+          <div className="row-between" style={{ background: "#7f1d1d", border: "1px solid #f87171", color: "#fee2e2", padding: "6px 10px", borderRadius: 6, fontSize: 12 }}>
+            <span>Descartar a criação deste personagem?</span>
+            <div style={{ display: "flex", gap: 6 }}>
+              <button type="button" className="btn-danger-solid" onClick={onClose}>Confirmar</button>
+              <button type="button" onClick={() => setConfirmClose(false)}>Cancelar</button>
+            </div>
+          </div>
+        )}
 
         <div className="sheet-tabs">
           {[
