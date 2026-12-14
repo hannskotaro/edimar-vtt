@@ -264,27 +264,6 @@ body {
   background: var(--accent);
 }
 
-.token-del-btn {
-  position: absolute;
-  top: -7px;
-  right: -7px;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border-radius: 50%;
-  background: #991b1b;
-  border: 1px solid #f87171;
-  color: #fee2e2;
-  font-size: 11px;
-  line-height: 1;
-  display: none;
-}
-
-.token:hover .token-del-btn,
-.token:focus-within .token-del-btn {
-  display: inline-flex;
-}
-
 .token:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

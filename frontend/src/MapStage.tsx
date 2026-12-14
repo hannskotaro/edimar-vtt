@@ -223,21 +223,6 @@ export function MapStage({
                 if (isGm) await onToggleHidden(scene.id, tok.id, !tok.hidden);
               }}
             >
-              {isGm && (
-                <button
-                  className="token-del-btn"
-                  aria-label={`Remover token ${ent?.name ?? "Token"}`}
-                  title="Remover token da cena"
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={async (e) => {
-                    e.stopPropagation();
-                    if (selectedId === tok.id) setSelectedId(null);
-                    await onDeleteToken(scene.id, tok.id);
-                  }}
-                >
-                  ×
-                </button>
-              )}
               <span>{(ent?.name ?? "?").slice(0, 2).toUpperCase()}</span>
               <div className="token-label">
                 <span>{ent?.name ?? "Token"}</span>
@@ -301,7 +286,7 @@ export function MapStage({
             <div style={{ display: "inline-flex", alignItems: "center", gap: 4, borderLeft: "1px solid var(--slate)", paddingLeft: 8 }}>
               <strong style={{ fontSize: 11.5, color: "var(--accent)" }}>{selEnt?.name ?? "Token"}</strong>
               {selEnt && (
-                <button type="button" style={{ padding: "1px 6px", fontSize: 11 }} onClick={() => onOpenEntity(selEnt.id)}>
+                <button type="button" style={{ padding: "4px 9px", fontSize: 11 }} onClick={() => onOpenEntity(selEnt.id)}>
                   Ficha
                 </button>
               )}
@@ -309,7 +294,7 @@ export function MapStage({
                 <>
                   <button
                     type="button"
-                    style={{ padding: "1px 6px", fontSize: 11 }}
+                    style={{ padding: "4px 9px", fontSize: 11 }}
                     onClick={() => onToggleHidden(scene.id, selTok.id, !selTok.hidden)}
                   >
                     {selTok.hidden ? "Revelar" : "Ocultar"}
@@ -317,7 +302,7 @@ export function MapStage({
                   <button
                     type="button"
                     className="btn-danger"
-                    style={{ padding: "1px 6px", fontSize: 11 }}
+                    style={{ padding: "4px 9px", fontSize: 11 }}
                     onClick={async () => {
                       if (confirmTokId === selTok.id) {
                         setConfirmTokId(null);
