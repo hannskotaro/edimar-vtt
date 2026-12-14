@@ -395,7 +395,10 @@ async def update_audio(body: AudioIn) -> dict[str, Any]:
                 "url": body.url.strip(),
             })
         elif body.action == "remove_track" and body.track_id:
+            removed = next((t for t in tracks if t["id"] == body.track_id), None)
             tracks = [t for t in tracks if t["id"] != body.track_id]
+            if removed and cur.get("url") == removed.get("url"):
+                cur = dict(default_audio["current"])
         elif body.action == "play" and body.url:
             cur.update({
                 "url": body.url.strip(),

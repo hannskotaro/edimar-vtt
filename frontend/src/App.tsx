@@ -460,6 +460,19 @@ export default function App() {
           >
             {state.audio?.current?.playing ? `Som: ${state.audio.current.title}` : "Áudio"}
           </button>
+          {(state.audio?.current?.playing || localMuted) && (
+            <button
+              className={localMuted ? "primary" : ""}
+              onClick={() => {
+                const next = !localMuted;
+                localStorage.setItem("edimar_vtt_mute", next ? "1" : "0");
+                setLocalMuted(next);
+              }}
+              title={localMuted ? "Desmutar meu áudio" : "Mutar meu áudio (1 clique)"}
+            >
+              {localMuted ? "Mudo" : "Mutar"}
+            </button>
+          )}
           {audioBlocked && (
             <button
               className="primary"
@@ -1496,7 +1509,7 @@ export default function App() {
                       const { url } = await res.json();
                       const title = f.name.replace(/\.[^.]+$/, "");
                       await api("/api/trackers/audio", "POST", { action: "add_track", title, url });
-                      await api("/api/trackers/audio", "POST", { action: "play", title, url });
+                      e.target.value = "";
                     }}
                   />
                   <div style={{ display: "flex", gap: 4 }}>

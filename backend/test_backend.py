@@ -156,6 +156,9 @@ with tempfile.TemporaryDirectory() as tmp:
             assert r_pause.json()["audio"]["current"]["playing"] is False
             r_stop = client.post("/api/trackers/audio", json={"action": "stop"})
             assert r_stop.json()["audio"]["current"]["offset"] == 0.0
+            tid = r_stop.json()["audio"]["tracks"][0]["id"]
+            r_rm = client.post("/api/trackers/audio", json={"action": "remove_track", "track_id": tid})
+            assert r_rm.json()["audio"]["current"]["url"] == ""
     finally:
         main.get_conn, main.init_db = orig_get_conn, orig_init_db
 
