@@ -807,8 +807,8 @@ export default function App() {
                       ))}
                     </select>
                     {isGm && (
-                      <button className="primary" onClick={() => setShowNewHb((v) => !v)}>
-                        {showNewHb ? "Cancelar" : "+ Homebrew"}
+                      <button className="primary" onClick={() => setShowNewHb(true)}>
+                        + Homebrew
                       </button>
                     )}
                   </div>
@@ -827,76 +827,6 @@ export default function App() {
                     <div style={{ fontSize: 11.5, color: "var(--accent)" }}>{compNotice}</div>
                   )}
                 </div>
-
-                {isGm && showNewHb && (
-                  <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    <input placeholder="Nome do item..." value={hbName} onChange={(e) => setHbName(e.target.value)} />
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <select style={{ flex: 1 }} value={hbCat} onChange={(e) => setHbCat(e.target.value)}>
-                        <option value="arma">arma</option>
-                        <option value="armadura">armadura</option>
-                        <option value="runa">runa</option>
-                        <option value="item">item</option>
-                      </select>
-                      <input
-                        style={{ flex: 1 }}
-                        placeholder="Resumo (ex: 1d6 Cortante)"
-                        value={hbSummary}
-                        onChange={(e) => setHbSummary(e.target.value)}
-                      />
-                    </div>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <input
-                        style={{ flex: 1 }}
-                        placeholder="Fórmula ataque (opcional)"
-                        value={hbFormula}
-                        onChange={(e) => setHbFormula(e.target.value)}
-                      />
-                      <input
-                        style={{ width: 90 }}
-                        placeholder="Dano (1d6)"
-                        value={hbDamage}
-                        onChange={(e) => setHbDamage(e.target.value)}
-                      />
-                    </div>
-                    <button
-                      className="primary"
-                      onClick={async () => {
-                        if (!hbName.trim()) return;
-                        await api("/api/compendium", "POST", {
-                          system_id: activeSystem,
-                          category: hbCat,
-                          name: hbName.trim(),
-                          summary: hbSummary.trim(),
-                          data: {
-                            power: {
-                              name: hbName.trim(),
-                              category: hbCat === "armadura" ? "Armadura / Escudo" : "Arma",
-                              active: true,
-                              rank: 1,
-                              cost: 0,
-                              action: "-",
-                              range: "-",
-                              duration: "-",
-                              extras: hbSummary.trim(),
-                              flaws: "",
-                              formula: hbFormula.trim(),
-                              damage_formula: hbDamage.trim() || undefined,
-                              description: hbSummary.trim(),
-                            },
-                          },
-                        });
-                        setHbName("");
-                        setHbSummary("");
-                        setHbFormula("");
-                        setHbDamage("");
-                        setShowNewHb(false);
-                      }}
-                    >
-                      Salvar Homebrew
-                    </button>
-                  </div>
-                )}
 
                 {filtered.length === 0 && (
                   <div className="card" style={{ fontSize: 12, color: "var(--text-muted)" }}>
@@ -1193,6 +1123,110 @@ export default function App() {
           </div>
         );
       })()}
+
+      {isGm && showNewHb && (
+        <div className="modal-backdrop" style={{ zIndex: 60 }} onClick={() => setShowNewHb(false)}>
+          <form
+            className="modal"
+            style={{ width: 420, maxWidth: "92vw", gap: 10 }}
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!hbName.trim()) return;
+              await api("/api/compendium", "POST", {
+                system_id: activeSystem,
+                category: hbCat,
+                name: hbName.trim(),
+                summary: hbSummary.trim(),
+                data: {
+                  power: {
+                    name: hbName.trim(),
+                    category: hbCat === "armadura" ? "Armadura / Escudo" : "Arma",
+                    active: true,
+                    rank: 1,
+                    cost: 0,
+                    action: "-",
+                    range: "-",
+                    duration: "-",
+                    extras: hbSummary.trim(),
+                    flaws: "",
+                    formula: hbFormula.trim(),
+                    damage_formula: hbDamage.trim() || undefined,
+                    description: hbSummary.trim(),
+                  },
+                },
+              });
+              setHbName("");
+              setHbSummary("");
+              setHbFormula("");
+              setHbDamage("");
+              setShowNewHb(false);
+            }}
+          >
+            <div className="row-between">
+              <strong style={{ fontSize: 15 }}>Novo Item Homebrew</strong>
+              <button type="button" onClick={() => setShowNewHb(false)}>Cancelar</button>
+            </div>
+            <div>
+              <div className="section-label">Nome *</div>
+              <input
+                autoFocus
+                style={{ width: "100%" }}
+                placeholder="Ex: Lâmina Rúnica"
+                value={hbName}
+                onChange={(e) => setHbName(e.target.value)}
+              />
+            </div>
+            <div className="grid-2">
+              <div>
+                <div className="section-label">Categoria</div>
+                <select style={{ width: "100%" }} value={hbCat} onChange={(e) => setHbCat(e.target.value)}>
+                  <option value="arma">arma</option>
+                  <option value="armadura">armadura</option>
+                  <option value="runa">runa</option>
+                  <option value="kit">kit</option>
+                  <option value="item">item</option>
+                </select>
+              </div>
+              <div>
+                <div className="section-label">Resumo</div>
+                <input
+                  style={{ width: "100%" }}
+                  placeholder="Ex: 1d6 Cortante"
+                  value={hbSummary}
+                  onChange={(e) => setHbSummary(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="grid-2">
+              <div>
+                <div className="section-label">Fórmula de Ataque</div>
+                <input
+                  style={{ width: "100%" }}
+                  placeholder="Opcional (ex: bh+{Combate}+{mod:FOR})"
+                  value={hbFormula}
+                  onChange={(e) => setHbFormula(e.target.value)}
+                />
+              </div>
+              <div>
+                <div className="section-label">Dano</div>
+                <input
+                  style={{ width: "100%" }}
+                  placeholder="Opcional (ex: 1d6)"
+                  value={hbDamage}
+                  onChange={(e) => setHbDamage(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="row-between" style={{ marginTop: 4 }}>
+              <span style={{ fontSize: 11, color: "var(--text-muted)" }}>Salva direto no Compêndio da mesa</span>
+              <button type="submit" className="primary" disabled={!hbName.trim()}>
+                Salvar Homebrew
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {state.handout_url && state.handout_url !== dismissedHandout && (
         <div
