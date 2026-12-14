@@ -222,22 +222,32 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
     }
     const chosenKit = kitName || (cls?.data?.kits?.[0] ?? "");
     if (chosenKit) {
-      powers.push({
-        id: `bh-k-${Date.now() + 2}`,
-        name: chosenKit,
-        category: "Kit / Consumível",
-        active: true,
-        rank: 1,
-        cost: 0,
-        action: "-",
-        range: "-",
-        duration: "-",
-        extras: "",
-        flaws: "",
-        formula: "",
-        description: "Kit inicial de classe.",
-      });
+      const kitItem = compendium.find((c) => c.system_id === "bloodhound" && c.category === "kit" && c.name === chosenKit);
+      powers.push(
+        kitItem?.data?.power
+          ? { ...kitItem.data.power, id: `bh-k-${Date.now() + 2}` }
+          : {
+              id: `bh-k-${Date.now() + 2}`,
+              name: chosenKit,
+              category: "Kit / Consumível",
+              active: true,
+              rank: 1,
+              cost: 0,
+              action: "-",
+              range: "-",
+              duration: "-",
+              extras: "",
+              flaws: "",
+              formula: "",
+              description: "Kit inicial de classe.",
+            }
+      );
     }
+
+    const usedSpaces = powers.reduce((acc, p) => {
+      const m = `${p.extras ?? ""} ${p.flaws ?? ""} ${p.description ?? ""}`.match(/(?:^|[^+\d])(\d+(?:[.,]\d+)?)\s*esp(?:aços?)?/i);
+      return acc + (m ? parseFloat(m[1].replace(",", ".")) : 0);
+    }, 0);
 
     const attributes: Record<string, number> = {
       ...finalAttrs,
@@ -272,7 +282,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
             origem_idiomas: `${origin.trim() || "Sobrevivente"} · ${species?.data?.idiomas ?? "Comum"}`,
             dv_info: species?.data?.dv_label ?? "",
             armadura_mp_rule: armorItem ? `${armorItem.name} (+${armorItem.data?.aa_bonus ?? 0} AA)` : "Sem armadura",
-            carga_mochila: `0 / ${finalAttrs.FOR + finalAttrs.VIG} espaços (FOR + VIG)`,
+            carga_mochila: `${Number(usedSpaces.toFixed(1))} / ${finalAttrs.FOR + finalAttrs.VIG} espaços (FOR + VIG)`,
             cunhagem: `${Math.max(0, remainingTd)} Td · 0 Tp · 0 Tc · 0 Tk`,
             tracos_habilidades: `${species?.data?.trait ?? ""}\n${cls?.data?.ability ?? ""}`.trim(),
             cicatrizes_anotacoes: "",
@@ -644,6 +654,9 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                 <span style={{ color: remainingTd < 0 ? "#f87171" : "var(--accent)", fontFamily: "var(--mono)" }}>
                   Gasto: {equipCostTd} Td · Saldo: {remainingTd} Td
                 </span>
+              </div>
+              <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                Dica: role sua riqueza inicial acima; começar <strong>Sem armadura</strong> é válido no Nv. 1 para priorizar arma e kits.
               </div>
               {remainingTd < 0 && (
                 <div style={{ fontSize: 11.5, color: "#f87171" }}>

@@ -70,6 +70,7 @@ export interface Entity {
   role: "pc" | "npc";
   avatar: string;
   data: {
+    owner?: string;
     attributes?: Record<string, number>;
     resources?: Record<string, number>;
     toggles?: Record<string, boolean>;

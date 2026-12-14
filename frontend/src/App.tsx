@@ -169,21 +169,16 @@ export default function App() {
     if (!el || !cur) return;
     el.loop = cur.loop;
     el.volume = localMuted ? 0 : Math.max(0, Math.min(1, (cur.volume ?? 0.5) * localVol));
-    if (!cur.url) {
+    if (!cur.url || !cur.playing) {
       el.pause();
-      if (el.getAttribute("src")) el.removeAttribute("src");
+      if (!cur.url && el.getAttribute("src")) el.removeAttribute("src");
+      if (cur.offset === 0 && el.readyState >= 1) el.currentTime = 0;
       setAudioBlocked(false);
       return;
     }
     if (el.getAttribute("src") !== cur.url) {
       setAudioError(null);
       el.src = cur.url;
-    }
-    if (!cur.playing) {
-      el.pause();
-      if (cur.offset === 0 && el.readyState >= 1) el.currentTime = 0;
-      setAudioBlocked(false);
-      return;
     }
     const elapsed = cur.started_at ? Math.max(0, Date.now() / 1000 - cur.started_at) : 0;
     let target = (cur.offset ?? 0) + elapsed;
@@ -737,9 +732,16 @@ export default function App() {
                         </div>
                         <div style={{ display: "flex", gap: 4 }}>
                           {log.visibility === "gm" && <span className="tag tag-GM">GM</span>}
-                          {!isHidden && log.result.tag && (
-                            <span className={`tag tag-${log.result.tag}`}>{log.result.tag}</span>
-                          )}
+                          {!isHidden && log.result.tag && (() => {
+                            const tagLabels: Record<string, string> = {
+                              Critical: "Crítico!",
+                              Fumble: "Falha Crítica!",
+                              Fail: "Falha",
+                              Regular: "Sucesso",
+                            };
+                            const label = log.result.mode === "bloodhound" ? (tagLabels[log.result.tag] ?? log.result.tag) : log.result.tag;
+                            return <span className={`tag tag-${log.result.tag}`}>{label}</span>;
+                          })()}
                         </div>
                       </div>
                       {isHidden ? (
@@ -818,7 +820,7 @@ export default function App() {
                       setRollText(e.target.value);
                       setRollError(null);
                     }}
-                    placeholder="Mensagem ou /r d6, d20, d100"
+                    placeholder={activeSystem === "bloodhound" ? "Mensagem ou /r 2d6, 1d6, 1d3" : "Mensagem ou /r d6, d20, d100"}
                   />
                   <button className="primary" type="submit">
                     <IconDice />
@@ -836,7 +838,14 @@ export default function App() {
                 </div>
                 {showChatHelp && (
                   <div className="card" style={{ fontSize: 11, color: "var(--text-muted)", display: "flex", flexDirection: "column", gap: 3 }}>
-                    <div><strong>Dados:</strong> <code>/r d6</code>, <code>/r d20+5</code>, <code>/r d100</code></div>
+                    <div>
+                      <strong>Dados:</strong>{" "}
+                      {activeSystem === "bloodhound" ? (
+                        <><code>/r 2d6</code>, <code>/r 1d6</code>, <code>/r 1d3</code>, <code>/r 1d2</code></>
+                      ) : (
+                        <><code>/r d6</code>, <code>/r d20+5</code>, <code>/r d100</code></>
+                      )}
+                    </div>
                     <div><strong>Tokens:</strong> Duplo-clique abre ficha · Botão direito oculta · <code>Delete</code> remove</div>
                   </div>
                 )}
@@ -905,7 +914,7 @@ export default function App() {
                     <span style={{ fontSize: 11, color: "var(--text-muted)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sysLabel}</span>
                     <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
                       <button onClick={() => openSheet(ent.id)}>Ficha</button>
-                      {isGm && activeScene && (
+                      {(isGm || (ent.role === "pc" && (!ent.data.owner || ent.data.owner === currentUser.name))) && activeScene && (
                         <button
                           onClick={() => {
                             const n = activeScene.tokens.length;
@@ -1037,11 +1046,13 @@ export default function App() {
                   c.name.toLowerCase().includes(compSearch.toLowerCase()) ||
                   c.summary.toLowerCase().includes(compSearch.toLowerCase()))
             );
+            const applicableEntities = isGm
+              ? visibleEntities
+              : visibleEntities.filter((e) => e.role === "pc" && (!e.data.owner || e.data.owner === currentUser.name));
             const targetEnt =
-              visibleEntities.find((e) => e.id === compTargetId) ??
-              visibleEntities.find((e) => e.id === openEntityId) ??
-              visibleEntities.find((e) => e.role === "pc") ??
-              visibleEntities[0];
+              applicableEntities.find((e) => e.id === compTargetId) ??
+              applicableEntities.find((e) => e.id === openEntityId) ??
+              applicableEntities[0];
 
             const applyToSheet = async (item: CompendiumItem) => {
               if (!targetEnt || !item.data?.power) return;
@@ -1057,7 +1068,7 @@ export default function App() {
               setCompNotice(`"${item.name}" adicionado em ${targetEnt.name}.`);
               window.setTimeout(() => setCompNotice(null), 2500);
             };
-            const nameCounts = visibleEntities.reduce<Record<string, number>>((acc, e) => {
+            const nameCounts = applicableEntities.reduce<Record<string, number>>((acc, e) => {
               acc[e.name] = (acc[e.name] ?? 0) + 1;
               return acc;
             }, {});
@@ -1084,13 +1095,13 @@ export default function App() {
                       </button>
                     )}
                   </div>
-                  {visibleEntities.length > 0 && (
+                  {applicableEntities.length > 0 && (
                     <select
                       value={targetEnt?.id ?? ""}
                       onChange={(e) => setCompTargetId(e.target.value)}
                       title="Ficha alvo para '+ Ficha'"
                     >
-                      {visibleEntities.map((e) => (
+                      {applicableEntities.map((e) => (
                         <option key={e.id} value={e.id}>Aplicar em: {labelForEntity(e)}</option>
                       ))}
                     </select>
@@ -1178,10 +1189,11 @@ export default function App() {
           compendium={state.compendium ?? []}
           onClose={() => setShowWizard(false)}
           onCreate={async (ent) => {
+            const payload = { ...ent, data: { ...(ent.data ?? {}), owner: currentUser.name } };
             const res = await fetch("/api/entities", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(ent),
+              body: JSON.stringify(payload),
             });
             if (!res.ok) {
               showError("Erro ao criar ficha no servidor.");
@@ -1201,6 +1213,7 @@ export default function App() {
           entity={openEntity}
           system={state.systems.find((s) => s.id === openEntity.system_id)}
           isGm={isGm}
+          readOnly={!isGm && Boolean(openEntity.data.owner && openEntity.data.owner !== currentUser.name)}
           minimized={sheetMinimized}
           onMinimizeChange={setSheetMinimized}
           onClose={() => setOpenEntityId(null)}
@@ -1725,7 +1738,7 @@ export default function App() {
 
       <audio
         ref={audioRef}
-        preload="metadata"
+        preload="none"
         style={{ display: "none" }}
         onError={() => {
           if (state?.audio?.current?.url) {

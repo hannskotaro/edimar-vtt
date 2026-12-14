@@ -6,6 +6,7 @@ interface Props {
   entity: Entity;
   system?: VttSystem;
   isGm: boolean;
+  readOnly?: boolean;
   minimized: boolean;
   onMinimizeChange: (minimized: boolean) => void;
   onClose: () => void;
@@ -13,7 +14,46 @@ interface Props {
   onRoll: (formula: string, label: string, modifier: number | string, visibility: "public" | "gm", entityId: string) => Promise<void>;
 }
 
-export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: setMinimized, onClose, onSave, onRoll }: Props) {
+const parseArmorAA = (p: PowerItem): number => {
+  if (!/armadura|escudo/i.test(p.category)) return 0;
+  const text = `${p.extras ?? ""} ${p.description ?? ""} ${p.name}`;
+  const m = text.match(/\+(\d+)\s*AA/i);
+  return m ? parseInt(m[1], 10) : 0;
+};
+
+const calcBloodhoundLoad = (items: PowerItem[], fo: number, vig: number) => {
+  let used = 0;
+  let bonus = 0;
+  for (const p of items) {
+    if (!p.active) continue;
+    const text = `${p.extras ?? ""} ${p.flaws ?? ""} ${p.description ?? ""}`;
+    const bonusM = text.match(/\+(\d+)\s*esp(?:aços?)?/i);
+    if (bonusM) bonus += parseInt(bonusM[1], 10);
+    const usedM = text.match(/(?:^|[^+\d])(\d+(?:[.,]\d+)?)\s*esp(?:aços?)?/i);
+    if (usedM) used += parseFloat(usedM[1].replace(",", "."));
+  }
+  const max = fo + vig + bonus;
+  return { used: Number(used.toFixed(1)), max };
+};
+
+const syncBloodhoundDerived = (d: Entity, nextPowers: PowerItem[]): Entity => {
+  if (!d.system_id.startsWith("bloodhound")) return { ...d, data: { ...d.data, powers: nextPowers } };
+  const curAttrs = d.data.attributes ?? {};
+  const rn = curAttrs["RN"] ?? 0;
+  const armorAA = nextPowers.filter((p) => p.active).reduce((acc, p) => acc + parseArmorAA(p), 0);
+  const { used, max } = calcBloodhoundLoad(nextPowers, curAttrs["FOR"] ?? 0, curAttrs["VIG"] ?? 0);
+  return {
+    ...d,
+    data: {
+      ...d.data,
+      powers: nextPowers,
+      attributes: { ...curAttrs, AA: rn + armorAA },
+      fields: { ...(d.data.fields ?? {}), carga_mochila: `${used} / ${max} espaços (FOR + VIG)` },
+    },
+  };
+};
+
+export function SheetModal({ entity, system, isGm, readOnly = false, minimized, onMinimizeChange: setMinimized, onClose, onSave, onRoll }: Props) {
   const [draft, setDraft] = useState<Entity>(() => structuredClone(entity));
   const [pendingRoll, setPendingRoll] = useState<{
     formula: string;
@@ -22,9 +62,13 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
     mod: string;
     dc: string;
     vis: "public" | "gm";
+    isDamage?: boolean;
+    paCost?: number;
+    scCost?: number;
+    deductCosts?: boolean;
   } | null>(null);
   const [locked, setLocked] = useState(true);
-  const [autoMinimize, setAutoMinimize] = useState(() => localStorage.getItem("edimar_vtt_automin") !== "0");
+  const [autoMinimize, setAutoMinimize] = useState(() => localStorage.getItem("edimar_vtt_automin") === "1");
   const [saving, setSaving] = useState(false);
   const [confirmAction, setConfirmAction] = useState<"discard" | "close" | null>(null);
   const [confirmPowerId, setConfirmPowerId] = useState<string | null>(null);
@@ -137,6 +181,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
     }));
 
   const toggleFlag = async (opt: string) => {
+    if (readOnly) return;
     const prevDraft = draft;
     const nextDraft: Entity = {
       ...draft,
@@ -163,13 +208,19 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
       data: { ...d.data, fields: { ...(d.data.fields ?? {}), [k]: val } },
     }));
 
-  const triggerRoll = async (formula: string, label: string, ignoreModifier = false) => {
+  const triggerRoll = async (
+    formula: string,
+    label: string,
+    ignoreModifier = false,
+    opts?: { isDamage?: boolean; paCost?: number; scCost?: number }
+  ) => {
     if (ignoreModifier) {
-      if (!locked) await onSave(draft);
+      if (!locked && !readOnly) await onSave(draft);
       await onRoll(formula, label, 0, "public", draft.id);
       if (autoMinimize) setMinimized(true);
       return;
     }
+    const hasCosts = Boolean((opts?.paCost ?? 0) > 0 || (opts?.scCost ?? 0) > 0);
     setPendingRoll({
       formula,
       label,
@@ -177,6 +228,10 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
       mod: "",
       dc: "",
       vis: "public",
+      isDamage: opts?.isDamage,
+      paCost: opts?.paCost,
+      scCost: opts?.scCost,
+      deductCosts: hasCosts && !readOnly,
     });
   };
 
@@ -187,7 +242,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
     const isBh = finalFormula.toLowerCase().startsWith("bh");
     const isMmRes = finalFormula.toLowerCase().startsWith("mmres");
 
-    if (!isCoc && !isMmRes && pendingRoll.mode !== "normal") {
+    if (!pendingRoll.isDamage && !isCoc && !isMmRes && pendingRoll.mode !== "normal") {
       finalFormula = finalFormula.replace(/\{zero:[^}]+\}/g, "").replace(/\s+(?:adv|dis|zero)\b/gi, "");
       const flagMatch = finalFormula.match(/\s+(?:crit\s+\d+|fumble\s+\d+|gd\s+\d+|cd\s+\d+|vs\s+\d+)/i);
       if (flagMatch && flagMatch.index !== undefined) {
@@ -198,7 +253,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
     }
 
     const dcNum = parseInt(pendingRoll.dc, 10);
-    if (!Number.isNaN(dcNum) && dcNum > 0 && !isCoc && !finalFormula.toLowerCase().startsWith("dh")) {
+    if (!pendingRoll.isDamage && !Number.isNaN(dcNum) && dcNum > 0 && !isCoc && !finalFormula.toLowerCase().startsWith("dh")) {
       finalFormula = finalFormula.replace(/\s+(?:gd|cd|vs)\s+\d+/gi, "");
       finalFormula = `${finalFormula} ${isBh ? "gd" : "cd"} ${dcNum}`;
     }
@@ -208,9 +263,32 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
       label: pendingRoll.label,
       mod: pendingRoll.mod,
       vis: pendingRoll.vis,
+      paCost: pendingRoll.deductCosts ? (pendingRoll.paCost ?? 0) : 0,
+      scCost: pendingRoll.deductCosts ? (pendingRoll.scCost ?? 0) : 0,
     };
     setPendingRoll(null);
-    if (!locked) await onSave(draft);
+    let workingDraft = draft;
+    let needsSave = !locked && !readOnly;
+    if (!readOnly && (rollPayload.paCost > 0 || rollPayload.scCost > 0)) {
+      const curRes = workingDraft.data.resources ?? {};
+      const nextRes = { ...curRes };
+      if (rollPayload.paCost > 0 && curRes.pa !== undefined) {
+        nextRes.pa = Math.max(0, curRes.pa - rollPayload.paCost);
+      }
+      if (rollPayload.scCost > 0 && curRes.sc !== undefined) {
+        nextRes.sc = Math.max(0, curRes.sc - rollPayload.scCost);
+      }
+      workingDraft = { ...workingDraft, data: { ...workingDraft.data, resources: nextRes } };
+      setDraft(workingDraft);
+      needsSave = true;
+    }
+    if (needsSave) {
+      try {
+        await onSave(workingDraft);
+      } catch {
+        // continue with roll even if auto-deduct save fails
+      }
+    }
     await onRoll(rollPayload.formula, rollPayload.label, rollPayload.mod, rollPayload.vis, draft.id);
     if (autoMinimize) setMinimized(true);
   };
@@ -219,12 +297,15 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
     <div key={grp.title}>
       <div className="section-label">{grp.title}</div>
       <div className="grid-2">
-        {grp.keys.map((k) => (
+        {grp.keys.map((k) => {
+          const starLocked = draft.system_id.startsWith("bloodhound") && k.endsWith("*") && (attrs[k] ?? 0) < 4;
+          return (
           <div key={k} className="card row-between" style={{ padding: "6px 8px" }}>
             {grp.rollFormula ? (
               <button
                 className="stat-roll-btn"
-                title={`Rolar ${k}`}
+                disabled={starLocked}
+                title={starLocked ? "Perícia especializada (*): exige no mínimo 4 pontos investidos para ser usada" : `Rolar ${k}`}
                 onClick={() =>
                   triggerRoll(
                     grp.rollFormula!
@@ -249,7 +330,8 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
               onChange={(e) => setAttr(k, Number(e.target.value))}
             />
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -259,13 +341,10 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
   );
 
   const updatePower = (id: string, patch: Partial<PowerItem>) =>
-    setDraft((d) => ({
-      ...d,
-      data: {
-        ...d.data,
-        powers: (d.data.powers ?? []).map((p) => (p.id === id ? { ...p, ...patch } : p)),
-      },
-    }));
+    setDraft((d) => {
+      const nextPowers = (d.data.powers ?? []).map((p) => (p.id === id ? { ...p, ...patch } : p));
+      return syncBloodhoundDerived(d, nextPowers);
+    });
 
   if (minimized) {
     return (
@@ -337,6 +416,9 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
             <span className="badge">{system?.name ?? draft.system_id}</span>
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+            {readOnly ? (
+              <span className="badge">Somente leitura</span>
+            ) : (
             <button
               className={locked ? "" : "primary"}
               onClick={() => {
@@ -352,6 +434,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
               {locked ? <IconLock /> : <IconUnlock />}
               <span>{locked ? "Travada" : "Editável"}</span>
             </button>
+            )}
             {!locked && (
               <button
                 className="primary"
@@ -465,22 +548,22 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                 <div key={r.key} className="card" style={{ minWidth: 0, padding: "6px 8px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 4 }}>
                   <div className="section-label" style={{ marginBottom: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.label}</div>
                   <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
-                    <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving} style={{ padding: "2px 6px" }} title={`Ajuste rápido: reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
+                    <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving || readOnly} style={{ padding: "2px 6px" }} title={`Ajuste rápido: reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
                     <input
                       type="number"
                       aria-label={`${r.label} atual`}
                       style={{ width: 44, minWidth: 0, padding: "3px 4px" }}
-                      disabled={locked}
+                      disabled={locked || readOnly}
                       value={curVal}
                       onChange={(e) => setRes(r.key, Number(e.target.value))}
                     />
-                    <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving} style={{ padding: "2px 6px" }} title={`Ajuste rápido: aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
+                    <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving || readOnly} style={{ padding: "2px 6px" }} title={`Ajuste rápido: aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
                     <span style={{ color: "var(--text-muted)" }}>/</span>
                     <input
                       type="number"
                       aria-label={`${r.label} máximo`}
                       style={{ width: 44, minWidth: 0, padding: "3px 4px" }}
-                      disabled={locked}
+                      disabled={locked || readOnly}
                       value={resources[r.maxKey] ?? 0}
                       onChange={(e) => setRes(r.maxKey, Number(e.target.value))}
                     />
@@ -525,6 +608,8 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
           const hpMax = resources.hp_max ?? 0;
           const sc = resources.sc ?? 0;
           const scMax = resources.sc_max ?? 0;
+          const load = calcBloodhoundLoad(powers, fo, vig);
+          const overloaded = load.used > load.max;
           return (
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <div className="row-between" style={{ background: "var(--bg-deep)", border: "1px solid var(--slate)", padding: "5px 10px", borderRadius: 6, flexWrap: "wrap", fontSize: 11.5, fontFamily: "var(--mono)" }}>
@@ -534,7 +619,9 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                 <span>VIG {modOf(vig) >= 0 ? `+${modOf(vig)}` : modOf(vig)}</span>
                 <span>INT {modOf(attrs["INT"] ?? 0) >= 0 ? `+${modOf(attrs["INT"] ?? 0)}` : modOf(attrs["INT"] ?? 0)}</span>
                 <span>SAN {modOf(san) >= 0 ? `+${modOf(san)}` : modOf(san)}</span>
-                <span style={{ color: "var(--accent)" }}>PA Calc: {paCalc} · Carga: {fo + vig}</span>
+                <span style={{ color: overloaded ? "#f59e0b" : "var(--accent)" }}>
+                  PA Calc: {paCalc} · Carga: {load.used}/{load.max}{overloaded ? " (Sobrepeso: 4 PA/3m)" : ""}
+                </span>
               </div>
               {hpMax > 0 && hp <= 0 && (
                 <div style={{ background: "#7f1d1d", border: "1px solid #f87171", color: "#fee2e2", padding: "5px 10px", borderRadius: 6, fontSize: 12 }}>
@@ -619,6 +706,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                   {currentTab.toggles.options.map((opt) => (
                     <button
                       key={opt}
+                      disabled={readOnly}
                       className={`chip-toggle ${toggles[opt] ? "active" : ""}`}
                       onClick={() => toggleFlag(opt)}
                     >
@@ -674,25 +762,32 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                         className="primary"
                         onClick={() => {
                           if (!newPowerName.trim()) return;
+                          const isBhSys = draft.system_id.startsWith("bloodhound");
+                          const isRuneCat = /runa/i.test(newPowerCat);
+                          const isWeapCat = /arma/i.test(newPowerCat);
+                          const defaultFormula = isBhSys
+                            ? isRuneCat
+                              ? "bh+{Runomância*}+{mod:SAN}{zero:SAN}"
+                              : isWeapCat
+                                ? "bh+{Combate}+{mod:FOR}{zero:FOR}"
+                                : ""
+                            : "1d20";
                           const item: PowerItem = {
                             id: `item-${Date.now()}`,
                             name: newPowerName.trim(),
                             category: newPowerCat,
                             active: true,
                             rank: 1,
-                            cost: 1,
-                            action: "Padrão",
+                            cost: isBhSys ? (isRuneCat ? 3 : 0) : 1,
+                            action: isBhSys ? (isRuneCat || isWeapCat ? "5 PA" : "-") : "Padrão",
                             range: "Perto",
                             duration: "Instantâneo",
                             extras: "",
                             flaws: "",
-                            formula: "1d20",
+                            formula: defaultFormula,
                             description: "",
                           };
-                          setDraft((d) => ({
-                            ...d,
-                            data: { ...d.data, powers: [...(d.data.powers ?? []), item] },
-                          }));
+                          setDraft((d) => syncBloodhoundDerived(d, [...(d.data.powers ?? []), item]));
                           setNewPowerName("");
                         }}
                       >
@@ -718,23 +813,37 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                         {p.cost > 0 && (
                           <span className="badge">
                             {draft.system_id.startsWith("bloodhound")
-                              ? `${p.cost} Td`
+                              ? /runa/i.test(p.category)
+                                ? `${p.cost} SC`
+                                : `${p.cost} Td`
                               : `Grad. ${p.rank} · ${p.cost} PP`}
                           </span>
                         )}
                       </div>
                       <div style={{ display: "flex", gap: 4 }}>
-                        {p.formula && (
-                          <button onClick={() => triggerRoll(p.formula, p.name)}>
-                            <IconDice size={12} />
-                            <span>{p.damage_formula ? "Atacar" : "Rolar"}</span>
-                          </button>
-                        )}
+                        {p.formula && (() => {
+                          const isBhSys = draft.system_id.startsWith("bloodhound");
+                          const isRune = /runa/i.test(p.category);
+                          const runeLocked = isBhSys && isRune && (attrs["Runomância*"] ?? 0) < 4;
+                          const paMatch = p.action?.match(/(\d+)\s*PA/i);
+                          const paCost = isBhSys && paMatch ? parseInt(paMatch[1], 10) : 0;
+                          const scCost = isBhSys && isRune ? (p.cost || 0) : 0;
+                          return (
+                            <button
+                              disabled={runeLocked}
+                              title={runeLocked ? "Requer Runomância* >= 4 pontos para conjurar runas" : undefined}
+                              onClick={() => triggerRoll(p.formula, p.name, false, { paCost, scCost })}
+                            >
+                              <IconDice size={12} />
+                              <span>{p.damage_formula ? "Atacar" : "Rolar"}</span>
+                            </button>
+                          );
+                        })()}
                         {p.damage_formula && (
                           <>
                             <button
                               className="primary"
-                              onClick={() => triggerRoll(p.damage_formula!, `${p.name} (Dano)`, true)}
+                              onClick={() => triggerRoll(p.damage_formula!, `${p.name} (Dano)`, false, { isDamage: true })}
                             >
                               <IconDice size={12} />
                               <span>Dano</span>
@@ -757,10 +866,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                                 className="btn-danger-solid"
                                 onClick={() => {
                                   setConfirmPowerId(null);
-                                  setDraft((d) => ({
-                                    ...d,
-                                    data: { ...d.data, powers: (d.data.powers ?? []).filter((x) => x.id !== p.id) },
-                                  }));
+                                  setDraft((d) => syncBloodhoundDerived(d, (d.data.powers ?? []).filter((x) => x.id !== p.id)));
                                 }}
                               >
                                 Confirmar
@@ -900,7 +1006,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                 <button type="button" onClick={() => setPendingRoll(null)}>Cancelar</button>
               </div>
 
-              {!isCoc && !isMmRes && (
+              {!pendingRoll.isDamage && !isCoc && !isMmRes && (
                 <div>
                   <div className="section-label">Condição</div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6 }}>
@@ -949,12 +1055,12 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                   )}
                 </div>
 
-                {!isCoc && !isDh && (
+                {!pendingRoll.isDamage && !isCoc && !isDh && (
                   <div>
-                    <div className="section-label">{isBh ? "GD (Dificuldade)" : "CD (Dificuldade)"}</div>
+                    <div className="section-label">{isBh ? "GD (Grau de Dificuldade)" : "CD (Dificuldade)"}</div>
                     <input
                       type="number"
-                      placeholder="Opcional (ex: 8)"
+                      placeholder={isBh ? "I=6, II=8, III=13, IV=17, V=19" : "Opcional (ex: 8)"}
                       style={{ width: "100%" }}
                       value={pendingRoll.dc}
                       onChange={(e) =>
@@ -964,6 +1070,37 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                   </div>
                 )}
               </div>
+
+              {!readOnly && ((pendingRoll.paCost ?? 0) > 0 || (pendingRoll.scCost ?? 0) > 0) && (() => {
+                const paCost = pendingRoll.paCost ?? 0;
+                const scCost = pendingRoll.scCost ?? 0;
+                const nextSc = (resources.sc ?? 0) - scCost;
+                const scMax = resources.sc_max ?? 0;
+                const scWarn = scCost > 0 && scMax > 0
+                  ? nextSc <= 0
+                    ? "Atenção: gastará toda a SC (Loucura!)."
+                    : nextSc <= Math.floor(scMax / 2)
+                      ? "Atenção: SC cairá para <= 50% (Perturbação)."
+                      : null
+                  : null;
+                return (
+                  <div className="card" style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12 }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(pendingRoll.deductCosts)}
+                        onChange={(e) => setPendingRoll((p) => (p ? { ...p, deductCosts: e.target.checked } : p))}
+                      />
+                      <span>
+                        Descontar {[paCost > 0 ? `${paCost} PA` : "", scCost > 0 ? `${scCost} SC` : ""].filter(Boolean).join(" e ")} automaticamente
+                      </span>
+                    </label>
+                    {pendingRoll.deductCosts && scWarn && (
+                      <div style={{ fontSize: 11, color: "#f59e0b" }}>{scWarn}</div>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div>
                 <div className="section-label">Visibilidade</div>
