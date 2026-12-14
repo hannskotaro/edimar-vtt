@@ -187,6 +187,24 @@ export default function App() {
       .catch(() => setAudioBlocked(true));
   }, [state?.audio?.current, localVol, localMuted, currentUser, state?.active_system]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (openEntityId && !sheetMinimized) return;
+      if (showNewHb) { setShowNewHb(false); return; }
+      if (showWizard) { setShowWizard(false); return; }
+      if (state?.handout_url && state.handout_url !== dismissedHandout) {
+        setDismissedHandout(state.handout_url);
+        return;
+      }
+      if (showAudio) { setShowAudio(false); return; }
+      if (showCombat) { setShowCombat(false); return; }
+      if (showCountdowns) { setShowCountdowns(false); return; }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openEntityId, sheetMinimized, showNewHb, showWizard, state?.handout_url, dismissedHandout, showAudio, showCombat, showCountdowns]);
+
   if (!state) {
     return <div style={{ padding: 24 }}>Conectando ao Edimar VTT...</div>;
   }
@@ -270,7 +288,14 @@ export default function App() {
                   Um Mestre (Johann ou Juan) precisa entrar e escolher o sistema primeiro.
                 </div>
               )}
-              <div style={{ borderTop: "1px solid var(--slate)", paddingTop: 10, display: "flex", gap: 6 }}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!state.active_system || !guestName.trim()) return;
+                  selectUser({ name: guestName.trim(), isGm: false });
+                }}
+                style={{ borderTop: "1px solid var(--slate)", paddingTop: 10, display: "flex", gap: 6 }}
+              >
                 <input
                   style={{ flex: 1 }}
                   placeholder="Outro jogador (nome)..."
@@ -279,15 +304,12 @@ export default function App() {
                   onChange={(e) => setGuestName(e.target.value)}
                 />
                 <button
+                  type="submit"
                   disabled={!state.active_system || !guestName.trim()}
-                  onClick={() => {
-                    if (!guestName.trim()) return;
-                    selectUser({ name: guestName.trim(), isGm: false });
-                  }}
                 >
                   Entrar
                 </button>
-              </div>
+              </form>
             </>
           ) : (
             <>
@@ -1080,7 +1102,7 @@ export default function App() {
           style={{
             position: "fixed",
             top: 64,
-            right: 16,
+            right: 366,
             width: 310,
             maxWidth: "calc(100vw - 32px)",
             zIndex: 40,
@@ -1154,7 +1176,7 @@ export default function App() {
             style={{
               position: "fixed",
               top: 64,
-              right: 16,
+              right: 366,
               width: 320,
               maxWidth: "calc(100vw - 32px)",
               zIndex: 40,
@@ -1436,7 +1458,7 @@ export default function App() {
             style={{
               position: "fixed",
               top: 64,
-              right: 16,
+              right: 366,
               width: 330,
               maxWidth: "calc(100vw - 32px)",
               zIndex: 40,

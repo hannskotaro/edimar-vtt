@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CompendiumItem, Entity, PowerItem } from "./types";
 
 interface Props {
@@ -95,6 +95,14 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
   const [showAllEquip, setShowAllEquip] = useState(false);
   const [wealthTd, setWealthTd] = useState<number>(140);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   const species = speciesList.find((s) => s.id === speciesId) ?? speciesList[0];
   const cls = classList.find((c) => c.id === classId) ?? classList[0];
@@ -302,6 +310,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
               <div>
                 <div className="section-label">Nome do Personagem *</div>
                 <input
+                  autoFocus
                   style={{ width: "100%" }}
                   placeholder="Ex: Vesper"
                   value={name}
@@ -311,6 +320,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
               <div>
                 <div className="section-label">Origem / Conceito</div>
                 <input
+                  autoFocus
                   style={{ width: "100%" }}
                   placeholder="Ex: Caçador da Capela Submersa"
                   value={origin}

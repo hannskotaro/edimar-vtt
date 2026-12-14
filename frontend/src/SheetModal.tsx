@@ -62,6 +62,22 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
       window.removeEventListener("resize", onResize);
     };
   }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (pendingRoll) {
+        setPendingRoll(null);
+        return;
+      }
+      if (!minimized) {
+        if (isDirty && !window.confirm("Há alterações não salvas na ficha. Fechar mesmo assim?")) return;
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pendingRoll, minimized, isDirty, onClose]);
   const [powerFilter, setPowerFilter] = useState<string>("Todos");
   const [newPowerName, setNewPowerName] = useState("");
   const [newPowerCat, setNewPowerCat] = useState("Poder");

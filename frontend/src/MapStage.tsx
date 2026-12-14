@@ -25,6 +25,7 @@ export function MapStage({
 }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dragOverFile, setDragOverFile] = useState(false);
   const [localPos, setLocalPos] = useState<Record<string, { x: number; y: number }>>({});
   const [zoom, setZoom] = useState(1);
@@ -81,6 +82,7 @@ export function MapStage({
       style={{ cursor: isPanning ? "grabbing" : "grab" }}
       onPointerDown={(e) => {
         if (e.button !== 0 && e.button !== 1) return;
+        setSelectedId(null);
         panStartRef.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
         setIsPanning(true);
       }}
@@ -173,11 +175,17 @@ export function MapStage({
             <div
               key={tok.id}
               className={`token ${tok.hidden ? "hidden-token" : ""}`}
-              style={{ left: pos.x, top: pos.y, borderColor: tok.color }}
-              title="Arraste para mover · Duplo-clique abre ficha · Botão direito oculta/revela · × remove (GM)"
+              style={{
+                left: pos.x,
+                top: pos.y,
+                borderColor: selectedId === tok.id ? "var(--accent)" : tok.color,
+                boxShadow: selectedId === tok.id ? "0 0 0 2px rgba(91, 192, 190, 0.45)" : undefined,
+              }}
+              title="Clique para selecionar · Arraste para mover · Duplo-clique abre ficha · Botão direito oculta/revela"
               onPointerDown={(e) => {
                 if (e.button !== 0) return;
                 e.stopPropagation();
+                setSelectedId(tok.id);
                 setDraggingId(tok.id);
               }}
               onDoubleClick={(e) => {
@@ -196,7 +204,10 @@ export function MapStage({
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={async (e) => {
                     e.stopPropagation();
-                    await onDeleteToken(scene.id, tok.id);
+                    if (window.confirm(`Remover token "${ent?.name ?? "Token"}" da cena?`)) {
+                      if (selectedId === tok.id) setSelectedId(null);
+                      await onDeleteToken(scene.id, tok.id);
+                    }
                   }}
                 >
                   ×
@@ -217,21 +228,76 @@ export function MapStage({
         })}
       </div>
 
-      <div className="scene-pill" onPointerDown={(e) => e.stopPropagation()} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      <div className="scene-pill" onPointerDown={(e) => e.stopPropagation()} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <strong>{scene.name}</strong>
         {scene.notes && <span style={{ color: "var(--text-muted)" }}>{scene.notes}</span>}
-        {(zoom !== 1 || pan.x !== 0 || pan.y !== 0) && (
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
           <button
-            onClick={() => {
-              setZoom(1);
-              setPan({ x: 0, y: 0 });
-            }}
-            style={{ padding: "2px 6px", fontSize: 11 }}
-            title="Resetar zoom e posição da câmera"
+            onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.15).toFixed(2))))}
+            style={{ padding: "1px 6px", fontSize: 11 }}
+            title="Diminuir zoom"
           >
-            {Math.round(zoom * 100)}% ↺
+            -
           </button>
-        )}
+          <span style={{ fontSize: 11, fontFamily: "var(--mono)", minWidth: 34, textAlign: "center" }}>
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.15).toFixed(2))))}
+            style={{ padding: "1px 6px", fontSize: 11 }}
+            title="Aumentar zoom"
+          >
+            +
+          </button>
+          {(zoom !== 1 || pan.x !== 0 || pan.y !== 0) && (
+            <button
+              onClick={() => {
+                setZoom(1);
+                setPan({ x: 0, y: 0 });
+              }}
+              style={{ padding: "1px 6px", fontSize: 11 }}
+              title="Resetar zoom e posição da câmera"
+            >
+              ↺
+            </button>
+          )}
+        </div>
+        {(() => {
+          const selTok = visibleTokens.find((t) => t.id === selectedId);
+          if (!selTok) return null;
+          const selEnt = entities.find((e) => e.id === selTok.entity_id);
+          return (
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 4, borderLeft: "1px solid var(--slate)", paddingLeft: 8 }}>
+              <strong style={{ fontSize: 11.5, color: "var(--accent)" }}>{selEnt?.name ?? "Token"}</strong>
+              {selEnt && (
+                <button style={{ padding: "1px 6px", fontSize: 11 }} onClick={() => onOpenEntity(selEnt.id)}>
+                  Ficha
+                </button>
+              )}
+              {isGm && (
+                <>
+                  <button
+                    style={{ padding: "1px 6px", fontSize: 11 }}
+                    onClick={() => onToggleHidden(scene.id, selTok.id, !selTok.hidden)}
+                  >
+                    {selTok.hidden ? "Revelar" : "Ocultar"}
+                  </button>
+                  <button
+                    style={{ padding: "1px 6px", fontSize: 11 }}
+                    onClick={async () => {
+                      if (window.confirm(`Remover token "${selEnt?.name ?? "Token"}" da cena?`)) {
+                        setSelectedId(null);
+                        await onDeleteToken(scene.id, selTok.id);
+                      }
+                    }}
+                  >
+                    Remover
+                  </button>
+                </>
+              )}
+            </div>
+          );
+        })()}
       </div>
 
       {scene.paused && (
