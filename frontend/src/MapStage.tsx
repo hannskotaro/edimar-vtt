@@ -26,6 +26,7 @@ export function MapStage({
   const stageRef = useRef<HTMLDivElement>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [confirmTokId, setConfirmTokId] = useState<string | null>(null);
   const [dragOverFile, setDragOverFile] = useState(false);
   const [localPos, setLocalPos] = useState<Record<string, { x: number; y: number }>>({});
   const [zoom, setZoom] = useState(1);
@@ -286,15 +287,20 @@ export function MapStage({
                     {selTok.hidden ? "Revelar" : "Ocultar"}
                   </button>
                   <button
+                    className="btn-danger"
                     style={{ padding: "1px 6px", fontSize: 11 }}
                     onClick={async () => {
-                      if (window.confirm(`Remover token "${selEnt?.name ?? "Token"}" da cena?`)) {
+                      if (confirmTokId === selTok.id) {
+                        setConfirmTokId(null);
                         setSelectedId(null);
                         await onDeleteToken(scene.id, selTok.id);
+                      } else {
+                        setConfirmTokId(selTok.id);
+                        window.setTimeout(() => setConfirmTokId((cur) => (cur === selTok.id ? null : cur)), 3000);
                       }
                     }}
                   >
-                    Remover
+                    {confirmTokId === selTok.id ? "Confirmar?" : "Remover"}
                   </button>
                 </>
               )}

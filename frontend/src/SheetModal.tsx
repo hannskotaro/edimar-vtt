@@ -509,16 +509,18 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
           >
             Notas
           </button>
-          <button
-            className={`sheet-tab-btn ${activeTab === "json" ? "active" : ""}`}
-            onClick={() => {
-              setJsonText(JSON.stringify(draft.data, null, 2));
-              setJsonError(null);
-              setActiveTab("json");
-            }}
-          >
-            JSON
-          </button>
+          {isGm && (
+            <button
+              className={`sheet-tab-btn ${activeTab === "json" ? "active" : ""}`}
+              onClick={() => {
+                setJsonText(JSON.stringify(draft.data, null, 2));
+                setJsonError(null);
+                setActiveTab("json");
+              }}
+            >
+              JSON
+            </button>
+          )}
         </div>
 
         <div className="sheet-modal-body">
@@ -682,6 +684,7 @@ export function SheetModal({ entity, system, isGm, minimized, onMinimizeChange: 
                         )}
                         {!locked && (
                           <button
+                            className="btn-danger"
                             onClick={() =>
                               setDraft((d) => ({
                                 ...d,

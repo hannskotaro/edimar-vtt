@@ -73,6 +73,7 @@ export default function App() {
   const [wsConnected, setWsConnected] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
   const [toastError, setToastError] = useState<string | null>(null);
+  const [confirmKey, setConfirmKey] = useState<string | null>(null);
   const [dice3d, setDice3d] = useState(() => localStorage.getItem("edimar_vtt_3d") !== "0");
   const [showAudio, setShowAudio] = useState(false);
   const [localVol, setLocalVol] = useState(() => Number(localStorage.getItem("edimar_vtt_vol") ?? "1"));
@@ -253,6 +254,16 @@ export default function App() {
     window.setTimeout(() => setToastError((cur) => (cur === msg ? null : cur)), 5000);
   };
 
+  const confirmAction = (key: string, action: () => void) => {
+    if (confirmKey === key) {
+      setConfirmKey(null);
+      action();
+    } else {
+      setConfirmKey(key);
+      window.setTimeout(() => setConfirmKey((cur) => (cur === key ? null : cur)), 3000);
+    }
+  };
+
   const api = async (url: string, method = "POST", body?: unknown): Promise<boolean> => {
     try {
       const res = await fetch(url, {
@@ -404,7 +415,9 @@ export default function App() {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: "Erro na rolagem" }));
-      setRollError(err.detail ?? "Fórmula inválida");
+      const msg = err.detail ?? "Fórmula inválida";
+      setRollError(msg);
+      showError(msg);
       return false;
     }
     return true;
@@ -756,13 +769,10 @@ export default function App() {
                   {isGm && state.roll_logs.length > 0 && (
                     <button
                       type="button"
-                      onClick={() => {
-                        if (window.confirm("Limpar todo o histórico do chat?")) {
-                          api("/api/rolls", "DELETE");
-                        }
-                      }}
+                      className="btn-danger"
+                      onClick={() => confirmAction("clear-rolls", () => api("/api/rolls", "DELETE"))}
                     >
-                      Limpar
+                      {confirmKey === "clear-rolls" ? "Confirmar?" : "Limpar"}
                     </button>
                   )}
                 </div>
@@ -833,11 +843,14 @@ export default function App() {
                 </div>
               )}
 
-              {visibleEntities.map((ent) => (
+              {visibleEntities.map((ent) => {
+                const sysLabel = state.systems.find((s) => s.id === ent.system_id)?.name ?? ent.system_id;
+                const roleLabel = ent.role === "npc" ? "Inimigo / NPC" : "Jogador";
+                return (
                 <div key={ent.id} className="card row-between" style={{ gap: 8 }}>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <strong style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ent.name}</strong>
-                    <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{ent.system_id} · {ent.role}</div>
+                    <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{sysLabel} · {roleLabel}</div>
                   </div>
                   <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
                     <button onClick={() => openSheet(ent.id)}>Ficha</button>
@@ -859,18 +872,16 @@ export default function App() {
                     )}
                     {isGm && (
                       <button
-                        onClick={() => {
-                          if (window.confirm(`Apagar ator "${ent.name}"?`)) {
-                            api(`/api/entities/${ent.id}`, "DELETE");
-                          }
-                        }}
+                        className="btn-danger"
+                        onClick={() => confirmAction(`del-ent-${ent.id}`, () => api(`/api/entities/${ent.id}`, "DELETE"))}
                       >
-                        Excluir
+                        {confirmKey === `del-ent-${ent.id}` ? "Confirmar?" : "Excluir"}
                       </button>
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -932,13 +943,10 @@ export default function App() {
                     )}
                     {isGm && state.scenes.length > 1 && (
                       <button
-                        onClick={() => {
-                          if (window.confirm(`Apagar cena "${sc.name}"?`)) {
-                            api(`/api/scenes/${sc.id}`, "DELETE");
-                          }
-                        }}
+                        className="btn-danger"
+                        onClick={() => confirmAction(`del-scene-${sc.id}`, () => api(`/api/scenes/${sc.id}`, "DELETE"))}
                       >
-                        Excluir
+                        {confirmKey === `del-scene-${sc.id}` ? "Confirmar?" : "Excluir"}
                       </button>
                     )}
                   </div>
@@ -1067,13 +1075,10 @@ export default function App() {
                       )}
                       {isGm && item.source === "homebrew" && (
                         <button
-                          onClick={() => {
-                            if (window.confirm(`Excluir item homebrew "${item.name}"?`)) {
-                              api(`/api/compendium/${item.id}`, "DELETE");
-                            }
-                          }}
+                          className="btn-danger"
+                          onClick={() => confirmAction(`del-hb-${item.id}`, () => api(`/api/compendium/${item.id}`, "DELETE"))}
                         >
-                          Excluir
+                          {confirmKey === `del-hb-${item.id}` ? "Confirmar?" : "Excluir"}
                         </button>
                       )}
                     </div>
@@ -1328,13 +1333,10 @@ export default function App() {
                 </div>
                 {combat.entries.length > 0 && (
                   <button
-                    onClick={() => {
-                      if (window.confirm("Encerrar o combate e limpar a ordem de iniciativa?")) {
-                        api("/api/trackers/combat", "POST", { action: "reset" });
-                      }
-                    }}
+                    className="btn-danger"
+                    onClick={() => confirmAction("reset-combat", () => api("/api/trackers/combat", "POST", { action: "reset" }))}
                   >
-                    Encerrar Combate
+                    {confirmKey === "reset-combat" ? "Confirmar?" : "Encerrar Combate"}
                   </button>
                 )}
               </>

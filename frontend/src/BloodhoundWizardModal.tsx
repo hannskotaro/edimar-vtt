@@ -476,7 +476,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
               <div className="card">
-                <div className="section-label">Perícias da Espécie ({spSkills.length}/3 · Diário · +2 pts)</div>
+                <div className="section-label">Perícias da Espécie ({spSkills.length}/3 · {species?.name ?? "Espécie"} · +2 pts)</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                   {(species?.data?.skills ?? []).map((sk: string) => (
                     <button
@@ -511,7 +511,7 @@ export function BloodhoundWizardModal({ compendium, onClose, onCreate }: Props) 
                   Pontos Livres de Perícia: {freeSkillPtsUsed} / 22 (* exige mín. 4 pts)
                 </span>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, maxHeight: 250, overflowY: "auto" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
                 {ALL_SKILLS.map((sk) => {
                   const tot = totalSkillPts[sk] ?? 0;
                   const starWarn = sk.endsWith("*") && tot > 0 && tot < 4;

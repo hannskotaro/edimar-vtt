@@ -451,6 +451,17 @@ button.primary:hover {
   background: #6fd0ce;
 }
 
+button.btn-danger {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+button.btn-danger:hover {
+  background: rgba(127, 29, 29, 0.45);
+  border-color: #f87171;
+  color: #fee2e2;
+}
+
 button.btn-active {
   border-color: var(--accent);
   background: rgba(91, 192, 190, 0.14);
