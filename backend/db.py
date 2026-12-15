@@ -41,6 +41,7 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 backdrop_mode INTEGER NOT NULL DEFAULT 1,
                 paused INTEGER NOT NULL DEFAULT 0,
                 tokens_json TEXT NOT NULL DEFAULT '[]',
+                fog_json TEXT NOT NULL DEFAULT 'null',
                 notes TEXT NOT NULL DEFAULT '',
                 active INTEGER NOT NULL DEFAULT 0
             );
@@ -69,6 +70,10 @@ def init_db(db_path: Path = DB_PATH) -> None:
         )
 
     with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        scene_columns = {column["name"] for column in conn.execute("PRAGMA table_info(scenes)")}
+        if "fog_json" not in scene_columns:
+            conn.execute("ALTER TABLE scenes ADD COLUMN fog_json TEXT NOT NULL DEFAULT 'null'")
         conn.execute("INSERT OR IGNORE INTO trackers (key, value_json) VALUES ('fear_pool', '3')")
         conn.execute("INSERT OR IGNORE INTO trackers (key, value_json) VALUES ('countdowns', '[]')")
         conn.execute("INSERT OR IGNORE INTO trackers (key, value_json) VALUES ('active_system', 'null')")
@@ -970,6 +975,7 @@ def fetch_state(conn: sqlite3.Connection) -> dict[str, Any]:
             "backdrop_mode": bool(r["backdrop_mode"]),
             "paused": bool(r["paused"]),
             "tokens": json.loads(r["tokens_json"]),
+            "fog": json.loads(r["fog_json"]),
             "notes": r["notes"],
             "active": bool(r["active"]),
         }

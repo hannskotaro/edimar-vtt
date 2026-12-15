@@ -70,8 +70,8 @@ def create_scene(name: str, notes: str = "", background_url: str = "", activate:
 
 
 @mcp.tool()
-def spawn_token(scene_id: str, entity_id: str, x: float = 250, y: float = 250, color: str = "#f87171", hidden: bool = True) -> dict[str, Any]:
-    """Place a token on a scene linked to an entity."""
+def spawn_token(scene_id: str, entity_id: str, x: float = 250, y: float = 250, color: str = "#f87171", hidden: bool = False) -> dict[str, Any]:
+    """Place a token linked to an entity. Set hidden to true to hide it from players."""
     return _api("POST", f"/api/scenes/{scene_id}/tokens", {
         "entity_id": entity_id,
         "x": x,

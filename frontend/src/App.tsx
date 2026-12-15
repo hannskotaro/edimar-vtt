@@ -4,7 +4,7 @@ import { roll3DForExpression } from "./dice3d";
 import { IconChat, IconDice, IconLock, IconMap, IconPause, IconPlay, IconShield, IconUsers } from "./Icons";
 import { MapStage } from "./MapStage";
 import { SheetModal } from "./SheetModal";
-import { CompendiumItem, Entity, VttState } from "./types";
+import { CompendiumItem, Entity, FogChange, SceneFog, SceneToken, VttState } from "./types";
 
 type Tab = "chat" | "actors" | "scenes" | "compendium";
 
@@ -264,13 +264,16 @@ export default function App() {
     }
   };
 
+  const request = (url: string, method: string, body?: unknown) =>
+    fetch(url, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+
   const api = async (url: string, method = "POST", body?: unknown): Promise<boolean> => {
     try {
-      const res = await fetch(url, {
-        method,
-        headers: body ? { "Content-Type": "application/json" } : undefined,
-        body: body ? JSON.stringify(body) : undefined,
-      });
+      const res = await request(url, method, body);
       if (!res.ok) {
         const err = await res.json().catch(() => null);
         showError(err?.detail ?? `Erro HTTP ${res.status} ao comunicar com o servidor.`);
@@ -280,6 +283,24 @@ export default function App() {
     } catch {
       showError("Falha de conexão com o servidor VTT.");
       return false;
+    }
+  };
+
+  const updateFog = async (sceneId: string, change: FogChange) => {
+    const response = await request(`/api/scenes/${sceneId}/fog`, "PATCH", change);
+    if (!response.ok) {
+      showError("Não foi possível salvar a neblina.");
+      throw new Error("Não foi possível salvar a neblina.");
+    }
+    if (!wsConnected) {
+      const { fog, tokens }: { fog: SceneFog | null; tokens: SceneToken[] } = await response.json();
+      setState((prev) => prev && ({
+        ...prev,
+        scenes: prev.scenes.map((scene) => {
+          if (scene.id !== sceneId) return scene;
+          return change.action === "token" ? { ...scene, tokens } : { ...scene, fog };
+        }),
+      }));
     }
   };
 
@@ -639,6 +660,8 @@ export default function App() {
           entities={state.entities}
           isGm={isGm}
           isBloodhound={activeSystem.startsWith("bloodhound")}
+          viewer={currentUser.name}
+          playerNames={PRESET_PROFILES.filter((profile) => !profile.isGm).map((profile) => profile.name)}
           onMoveToken={async (sid, tid, x, y) => {
             await api(`/api/scenes/${sid}/tokens/${tid}`, "PATCH", { x, y });
           }}
@@ -648,6 +671,7 @@ export default function App() {
           onDeleteToken={async (sid, tid) => {
             await api(`/api/scenes/${sid}/tokens/${tid}`, "DELETE");
           }}
+          onUpdateFog={updateFog}
           onDropHandout={handleDropHandout}
           onOpenEntity={openSheet}
         />
