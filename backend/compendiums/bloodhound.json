@@ -1886,6 +1886,30 @@
     }
   },
   {
+    "id": "bh-rn-neblina",
+    "system_id": "bloodhound",
+    "category": "runa",
+    "name": "Runa da Neblina",
+    "summary": "Latente · Fragmentada · Medial · 6 PA / 8 SC · 3d3 congelamento",
+    "data": {
+      "power": {
+        "name": "Runa da Neblina",
+        "category": "Runa",
+        "active": true,
+        "rank": 1,
+        "cost": 8,
+        "action": "6 PA",
+        "range": "5m raio",
+        "duration": "10 minutos",
+        "extras": "Latente · Fragmentada · Medial",
+        "flaws": "Custo 8 SC",
+        "formula": "bh+{Runomância*}+{mod:SAN}{zero:SAN}",
+        "damage_formula": "3d3",
+        "description": "Área de 5m de raio coberta por névoa gélida que congela tudo o que toca (3d3 de congelamento); permanecer na área acumula Congelamento 2x mais rápido. (Diário p. 109)"
+      }
+    }
+  },
+  {
     "id": "bh-kt-alquimia",
     "system_id": "bloodhound",
     "category": "kit",
