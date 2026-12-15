@@ -4,6 +4,7 @@ import { MapPoint } from "./types";
 
 interface Props {
   vision: ReturnType<typeof buildSceneVision>;
+  explored?: MapPoint[][];
   pan: MapPoint;
   zoom: number;
   isGm: boolean;
@@ -13,7 +14,7 @@ function points(polygon: MapPoint[]) {
   return polygon.map(({ x, y }) => x.toFixed(2) + "," + y.toFixed(2)).join(" ");
 }
 
-export function VisibilityLayer({ vision, pan, zoom, isGm }: Props) {
+export function VisibilityLayer({ vision, explored = [], pan, zoom, isGm }: Props) {
   const id = useId();
   const { settings, sight, darkvision, lights } = vision;
   if (!settings.enabled) return null;
@@ -32,6 +33,7 @@ export function VisibilityLayer({ vision, pan, zoom, isGm }: Props) {
       transform: "translate(" + (-pan.x / zoom) + "px, " + (-pan.y / zoom) + "px) scale(" + (1 / zoom) + ")",
     }}>
       <defs>
+        {makeClip("explored", explored)}
         {makeClip("sight", sight)}
         {makeClip("darkvision", darkvision)}
         {makeClip("illuminated", lights.map((light) => light.polygon))}
@@ -42,6 +44,9 @@ export function VisibilityLayer({ vision, pan, zoom, isGm }: Props) {
         <mask id={id + "fog"} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
           <rect width="100%" height="100%" fill="white" />
           <g filter={"url(#" + id + "soft)"}>
+            {explored.length > 0 && (
+              <rect width="100%" height="100%" fill="#787878" clipPath={clip("explored")} />
+            )}
             <rect width="100%" height="100%" fill="#383838" clipPath={clip("darkvision")} />
             {settings.ambient > 0 && (
               <rect

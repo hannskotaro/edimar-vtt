@@ -20,6 +20,7 @@ interface Props {
   saving: boolean;
   error: boolean;
   save: (change: FogEdit) => Promise<void>;
+  onClearExplored?: () => void;
 }
 
 function SettingsForm({ value, save }: { value: FogSettings; save: (value: FogSettings) => void }) {
@@ -139,7 +140,7 @@ function TokenForm({ token, players, save }: {
 
 export function FogMenu({
   scene, entities, playerNames, tool, setTool, hideBackground, setHideBackground,
-  preview, setPreview, saving, error, save,
+  preview, setPreview, saving, error, save, onClearExplored,
 }: Props) {
   const [tab, setTab] = useState<FogTab>("Áreas");
   const [selectedToken, setSelectedToken] = useState("");
@@ -191,6 +192,11 @@ export function FogMenu({
             )}
             <SettingsForm key={JSON.stringify(settings)} value={settings}
               save={(value) => void save({ action: "settings", settings: value })} />
+            {onClearExplored && (
+              <button type="button" onClick={onClearExplored}>
+                Limpar memória de exploração
+              </button>
+            )}
           </>
         )}
         {tab === "Áreas" && (

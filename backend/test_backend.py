@@ -159,6 +159,107 @@ with tempfile.TemporaryDirectory() as tmp:
             tid = r_stop.json()["audio"]["tracks"][0]["id"]
             r_rm = client.post("/api/trackers/audio", json={"action": "remove_track", "track_id": tid})
             assert r_rm.json()["audio"]["current"]["url"] == ""
+
+            # Fog of War (PATCH /api/scenes/{scene_id}/fog)
+            scene_id = client.get("/api/state").json()["scenes"][0]["id"]
+            vp = {"viewport_width": 1200, "viewport_height": 800}
+
+            r_add = client.patch(f"/api/scenes/{scene_id}/fog", json={
+                **vp, "action": "add",
+                "area": {"x": 10, "y": 20, "width": 100, "height": 80, "hide_background": True},
+            })
+            assert r_add.status_code == 200
+            area_id = r_add.json()["fog"]["areas"][0]["id"]
+
+            r_edit = client.patch(f"/api/scenes/{scene_id}/fog", json={
+                "action": "edit", "id": area_id, "hide_background": False,
+            })
+            assert r_edit.status_code == 200
+            assert r_edit.json()["fog"]["areas"][0]["hide_background"] is False
+
+            r_rem = client.patch(f"/api/scenes/{scene_id}/fog", json={"action": "remove", "id": area_id})
+            assert r_rem.status_code == 200
+            assert r_rem.json()["fog"] is None
+
+            r_set = client.patch(f"/api/scenes/{scene_id}/fog", json={
+                **vp, "action": "settings",
+                "settings": {"enabled": True, "ambient": 20, "color": "#090f1d", "opacity": 92, "gm_opacity": 40},
+            })
+            assert r_set.status_code == 200
+            assert r_set.json()["fog"]["settings"]["enabled"] is True
+
+            r_bad_bar = client.patch(f"/api/scenes/{scene_id}/fog", json={
+                **vp, "action": "barrier",
+                "barrier": {"a": {"x": 10, "y": 10}, "b": {"x": 10, "y": 10}, "kind": "wall", "open": False},
+            })
+            assert r_bad_bar.status_code == 422
+
+            r_bad_open = client.patch(f"/api/scenes/{scene_id}/fog", json={
+                **vp, "action": "barrier",
+                "barrier": {"a": {"x": 10, "y": 10}, "b": {"x": 50, "y": 10}, "kind": "wall", "open": True},
+            })
+            assert r_bad_open.status_code == 422
+
+            r_door = client.patch(f"/api/scenes/{scene_id}/fog", json={
+                **vp, "action": "barrier",
+                "barrier": {"a": {"x": 10, "y": 10}, "b": {"x": 50, "y": 10}, "kind": "door", "open": False},
+            })
+            assert r_door.status_code == 200
+            door_id = r_door.json()["fog"]["barriers"][0]["id"]
+
+            r_door_open = client.patch(f"/api/scenes/{scene_id}/fog", json={
+                **vp, "action": "barrier", "id": door_id,
+                "barrier": {"a": {"x": 10, "y": 10}, "b": {"x": 50, "y": 10}, "kind": "door", "open": True},
+            })
+            assert r_door_open.status_code == 200
+            assert r_door_open.json()["fog"]["barriers"][0]["open"] is True
+
+            r_light = client.patch(f"/api/scenes/{scene_id}/fog", json={
+                **vp, "action": "light",
+                "light": {"x": 120, "y": 150, "radius": 240, "color": "#ffdd99", "enabled": True},
+            })
+            assert r_light.status_code == 200
+            light_id = r_light.json()["fog"]["lights"][0]["id"]
+
+            r_tok_spawn = client.post(f"/api/scenes/{scene_id}/tokens", json={
+                "entity_id": "pc-vesper", "x": 100, "y": 100, "color": "#38bdf8",
+            })
+            assert r_tok_spawn.status_code == 200
+            tok_id = r_tok_spawn.json()["id"]
+
+            r_tok_vis = client.patch(f"/api/scenes/{scene_id}/fog", json={
+                "action": "token", "id": tok_id, "invisible": True,
+                "vision": {
+                    "owner": "Scout", "range": 300, "angle": 360,
+                    "direction": 0, "darkvision": 60, "tremorsense": 0, "see_invisible": True,
+                },
+            })
+            assert r_tok_vis.status_code == 200
+            tok = next(t for t in r_tok_vis.json()["tokens"] if t["id"] == tok_id)
+            assert tok["invisible"] is True
+            assert tok["vision"]["range"] == 300
+
+            r_rm_bar = client.patch(f"/api/scenes/{scene_id}/fog", json={
+                "action": "remove-feature", "kind": "barriers", "id": door_id,
+            })
+            assert r_rm_bar.status_code == 200
+            assert r_rm_bar.json()["fog"]["barriers"] == []
+
+            r_rm_light = client.patch(f"/api/scenes/{scene_id}/fog", json={
+                "action": "remove-feature", "kind": "lights", "id": light_id,
+            })
+            assert r_rm_light.status_code == 200
+            assert r_rm_light.json()["fog"]["lights"] == []
+
+            r_404_feat = client.patch(f"/api/scenes/{scene_id}/fog", json={
+                "action": "remove-feature", "kind": "barriers", "id": "missing",
+            })
+            assert r_404_feat.status_code == 404
+
+            r_404_scene = client.patch("/api/scenes/missing/fog", json={
+                "action": "remove", "id": "missing",
+            })
+            assert r_404_scene.status_code == 404
     finally:
         main.get_conn, main.init_db = orig_get_conn, orig_init_db
 

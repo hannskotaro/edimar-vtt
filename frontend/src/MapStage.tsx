@@ -83,6 +83,8 @@ export function MapStage({
   const [fogDraft, setFogDraft] = useState<{ start: MapPoint; end: MapPoint } | null>(null);
   const [savingFog, setSavingFog] = useState(false);
   const [fogError, setFogError] = useState(false);
+  const [exploredPolys, setExploredPolys] = useState<MapPoint[][]>([]);
+  const exploredSigRef = useRef("");
   const fogDragRef = useRef<{ pointerId: number; start: MapPoint; tool: FogTool } | null>(null);
   const panStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const camRef = useRef({ zoom: 1, pan: { x: 0, y: 0 } });
@@ -94,6 +96,55 @@ export function MapStage({
     () => scene ? buildSceneVision(scene, preview ?? viewer, viewAsGm) : null,
     [scene, preview, viewer, viewAsGm],
   );
+  const exploredProfile = preview ?? viewer;
+
+  useEffect(() => {
+    exploredSigRef.current = "";
+    if (!scene?.id) {
+      setExploredPolys([]);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(`edimar_vtt_explored:${scene.id}:${exploredProfile}`);
+      const parsed = raw ? JSON.parse(raw) : [];
+      setExploredPolys(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      setExploredPolys([]);
+    }
+  }, [scene?.id, exploredProfile]);
+
+  useEffect(() => {
+    if (!scene?.id || !vision?.dynamic || viewAsGm) return;
+    const current = [...vision.sight, ...vision.darkvision].filter((poly) => poly.length >= 3);
+    if (current.length === 0) return;
+    const sig = JSON.stringify(current);
+    if (sig === exploredSigRef.current) return;
+    exploredSigRef.current = sig;
+    setExploredPolys((prev) => {
+      const next = [...prev, ...current].slice(-80);
+      try {
+        localStorage.setItem(`edimar_vtt_explored:${scene.id}:${exploredProfile}`, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  }, [scene?.id, exploredProfile, viewAsGm, vision]);
+
+  const clearExplored = () => {
+    exploredSigRef.current = "";
+    setExploredPolys([]);
+    if (!scene?.id) return;
+    try {
+      const prefix = `edimar_vtt_explored:${scene.id}:`;
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key?.startsWith(prefix)) localStorage.removeItem(key);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   useEffect(() => {
     const el = stageRef.current;
@@ -365,7 +416,7 @@ export function MapStage({
           />
         )}
 
-        <VisibilityLayer vision={vision} pan={pan} zoom={zoom} isGm={viewAsGm} />
+        <VisibilityLayer vision={vision} explored={viewAsGm ? [] : exploredPolys} pan={pan} zoom={zoom} isGm={viewAsGm} />
 
         {fogAreas.map((area, index) => (viewAsGm || area.hide_background) && (
           <div
@@ -735,6 +786,7 @@ export function MapStage({
               scene, entities, playerNames, tool: fogTool, setTool: setFogTool,
               hideBackground, setHideBackground, preview, setPreview,
               saving: savingFog, error: fogError, save: saveFog,
+              onClearExplored: clearExplored,
             }} />
           )}
         </div>
