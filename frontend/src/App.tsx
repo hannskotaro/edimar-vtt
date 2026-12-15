@@ -693,7 +693,7 @@ export default function App() {
             title="Guia rápido de comandos e atalhos"
             onClick={() => { setShowHelp((v) => !v); setShowCountdowns(false); setShowCombat(false); setShowAudio(false); }}
           >
-            ?
+            ? Guia
           </button>
           <span className="badge">{currentUser.name}{isGm ? " (GM)" : ""}</span>
           <button onClick={logoutUser}>Trocar Perfil</button>
@@ -1358,7 +1358,7 @@ export default function App() {
           </div>
           <div className="card" style={{ fontSize: 12, display: "flex", flexDirection: "column", gap: 6 }}>
             <div><strong>Dados no Chat:</strong> <code>/r 2d6</code>, <code>/r 1d6</code>, <code>/r d20+5</code></div>
-            <div><strong>Atalhos:</strong> <code>M</code> mutar áudio · {activeSystem === "bloodhound" ? <><code>R</code> régua · </> : null}<code>Esc</code> fechar janelas</div>
+            <div><strong>Atalhos:</strong> <code>M</code> mutar áudio · {activeSystem === "bloodhound" ? <><code>R</code> régua · </> : null}<code>0</code> resetar câmera · <code>Esc</code> fechar janelas</div>
             <div><strong>Tokens:</strong> Arraste para mover · Duplo-clique abre ficha · Botão direito oculta · <code>Delete</code> remove</div>
             <div><strong>Mapa:</strong> Arraste no fundo para mover a câmera · Roda ou <code>-</code>/<code>+</code> para zoom</div>
             <div><strong>Ficha:</strong> Em <strong>Travada</strong>, use <code>-</code>/<code>+</code> para ajuste rápido automático; destrave para editar atributos.</div>

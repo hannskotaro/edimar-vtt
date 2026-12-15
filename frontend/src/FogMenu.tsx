@@ -151,6 +151,7 @@ export function FogMenu({
   const [tab, setTab] = useState<FogTab>("Áreas");
   const [selectedToken, setSelectedToken] = useState("");
   const [selectedLight, setSelectedLight] = useState("");
+  const [confirmClearExplored, setConfirmClearExplored] = useState(false);
   const settings = scene.fog?.settings ?? DEFAULT_FOG;
   const areas = scene.fog?.areas ?? [];
   const barriers = scene.fog?.barriers ?? [];
@@ -199,9 +200,27 @@ export function FogMenu({
             <SettingsForm key={JSON.stringify(settings)} value={settings}
               save={(value) => void save({ action: "settings", settings: value })} />
             {onClearExplored && (
-              <button type="button" onClick={onClearExplored}>
-                Limpar memória de exploração
-              </button>
+              confirmClearExplored ? (
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="btn-danger-solid"
+                    onClick={() => {
+                      onClearExplored();
+                      setConfirmClearExplored(false);
+                    }}
+                  >
+                    Confirmar limpeza
+                  </button>
+                  <button type="button" onClick={() => setConfirmClearExplored(false)}>
+                    Cancelar
+                  </button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirmClearExplored(true)}>
+                  Limpar memória de exploração
+                </button>
+              )
             )}
           </>
         )}

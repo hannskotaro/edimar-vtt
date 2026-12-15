@@ -84,6 +84,14 @@ export function MapStage({
   const [savingFog, setSavingFog] = useState(false);
   const [fogError, setFogError] = useState(false);
   const [pillCollapsed, setPillCollapsed] = useState(() => window.innerWidth < 900);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth < 900) setPillCollapsed(true);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
   const [exploredPolys, setExploredPolys] = useState<MapPoint[][]>([]);
   const exploredSigRef = useRef("");
   const fogDragRef = useRef<{ pointerId: number; start: MapPoint; tool: FogTool } | null>(null);
@@ -177,11 +185,15 @@ export function MapStage({
   }, [scene?.id, isGm]);
 
   useEffect(() => {
-    if (!isBloodhound) return;
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement | null)?.isContentEditable) return;
-      if (e.key === "r" || e.key === "R") {
+      if (e.key === "0") {
+        setZoom(1);
+        setPan({ x: 0, y: 0 });
+        return;
+      }
+      if (isBloodhound && (e.key === "r" || e.key === "R")) {
         setRulerMode((v) => {
           const next = !v;
           if (!next) {
@@ -738,9 +750,9 @@ export function MapStage({
                 setPan({ x: 0, y: 0 });
               }}
               style={{ padding: "4px 9px", fontSize: 11 }}
-              title="Resetar zoom e posição da câmera"
+              title="Resetar zoom e posição da câmera (atalho: 0)"
             >
-              ↺
+              ↺ Reset
             </button>
           )}
           {isBloodhound && (
