@@ -646,7 +646,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
               };
               return (
                 <div key={r.key} className="card" style={{ minWidth: 0, padding: "6px 8px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 4 }}>
-                  <div className="section-label" style={{ marginBottom: 2, whiteSpace: "normal", lineHeight: 1.2 }}>{r.label}</div>
+                  <div className="section-label" style={{ marginBottom: 2, fontSize: 10.5, letterSpacing: "0.04em", whiteSpace: "normal", lineHeight: 1.2 }}>{r.label}</div>
                   <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
                     <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving || readOnly} style={{ padding: "2px 6px" }} title={`Ajuste rápido: reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
                     <input
@@ -660,7 +660,11 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
                       }}
                       disabled={locked || readOnly}
                       value={curVal}
-                      onChange={(e) => setRes(r.key, Math.max(0, Number(e.target.value) || 0))}
+                      onChange={(e) => {
+                        const next = Math.max(0, Number(e.target.value) || 0);
+                        e.currentTarget.value = String(next);
+                        setRes(r.key, next);
+                      }}
                     />
                     <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving || readOnly} style={{ padding: "2px 6px" }} title={`Ajuste rápido: aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
                     <span style={{ color: "var(--text-muted)" }}>/</span>
@@ -675,7 +679,11 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
                       }}
                       disabled={locked || readOnly}
                       value={resources[r.maxKey] ?? 0}
-                      onChange={(e) => setRes(r.maxKey, Math.max(0, Number(e.target.value) || 0))}
+                      onChange={(e) => {
+                        const next = Math.max(0, Number(e.target.value) || 0);
+                        e.currentTarget.value = String(next);
+                        setRes(r.maxKey, next);
+                      }}
                     />
                   </div>
                 </div>

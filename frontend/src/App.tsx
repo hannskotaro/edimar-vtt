@@ -235,7 +235,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [openEntityId, sheetMinimized, showNewHb, showWizard, pendingSystem, confirmKey, state?.handout_url, dismissedHandout, showAudio, showCombat, showCountdowns]);
+  }, [openEntityId, sheetMinimized, showNewHb, showWizard, pendingSystem, confirmKey, state?.handout_url, dismissedHandout, showHelp, showAudio, showCombat, showCountdowns]);
 
   if (!state) {
     return (

@@ -770,7 +770,7 @@ export function MapStage({
           if (!selTok) return null;
           const selEnt = entities.find((e) => e.id === selTok.entity_id);
           return (
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 4, borderLeft: "1px solid var(--slate)", paddingLeft: 8 }}>
+            <div className="stage-sel-actions">
               <strong style={{ fontSize: 11.5, color: "var(--accent)" }}>{selEnt?.name ?? "Token"}</strong>
               {selEnt && (
                 <button type="button" style={{ padding: "4px 9px", fontSize: 11 }} onClick={() => onOpenEntity(selEnt.id)}>
