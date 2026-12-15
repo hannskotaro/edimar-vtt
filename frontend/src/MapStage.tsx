@@ -646,7 +646,13 @@ export function MapStage({
 
       <div className="scene-pill" onPointerDown={(e) => e.stopPropagation()} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <strong>{scene.name}</strong>
-        {!pillCollapsed && scene.notes && <span style={{ color: "var(--text-muted)" }}>{scene.notes}</span>}
+        {!pillCollapsed && scene.notes && (
+          <span style={{ color: "var(--text-muted)" }}>
+            {!isGm && scene.notes.includes("aba Cenas")
+              ? "Cena ativa · Use os tokens ou o chat para jogar."
+              : scene.notes}
+          </span>
+        )}
         <button
           type="button"
           aria-label={pillCollapsed ? "Expandir descrição da cena" : "Recolher descrição da cena"}

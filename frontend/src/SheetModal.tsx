@@ -84,6 +84,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
   const isDirty = !locked && JSON.stringify(draft) !== JSON.stringify(entity);
   const [dragOverItem, setDragOverItem] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
+  const hasDraggedRef = useRef(false);
   const [winPos, setWinPos] = useState(() => ({
     x: Math.max(8, Math.min(window.innerWidth - 692, Math.round((window.innerWidth - 360) / 2 - 330))),
     y: 62,
@@ -101,12 +102,20 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
     const onMove = (e: PointerEvent) => {
       const d = dragWinRef.current;
       if (!d) return;
+      hasDraggedRef.current = true;
       setWinPos(clampPos(d.wx + (e.clientX - d.sx), d.wy + (e.clientY - d.sy)));
     };
     const onUp = () => {
       dragWinRef.current = null;
     };
     const onResize = () => {
+      if (!hasDraggedRef.current && window.innerWidth > 900) {
+        setWinPos({
+          x: Math.max(8, Math.min(window.innerWidth - 692, Math.round((window.innerWidth - 360) / 2 - 330))),
+          y: 62,
+        });
+        return;
+      }
       setWinPos((p) => clampPos(p.x, p.y));
     };
     window.addEventListener("pointermove", onMove);
@@ -413,7 +422,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
         }}
       >
         <div
-          className="row-between"
+          className="row-between sheet-modal-header"
           style={{ cursor: "move", userSelect: "none" }}
           onPointerDown={(e) => {
             if ((e.target as HTMLElement).closest("button, label, input")) return;
@@ -628,7 +637,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
               };
               return (
                 <div key={r.key} className="card" style={{ minWidth: 0, padding: "6px 8px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 4 }}>
-                  <div className="section-label" style={{ marginBottom: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.label}</div>
+                  <div className="section-label" style={{ marginBottom: 2, whiteSpace: "normal", lineHeight: 1.2 }}>{r.label}</div>
                   <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
                     <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving || readOnly} style={{ padding: "2px 6px" }} title={`Ajuste rápido: reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
                     <input
@@ -700,7 +709,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
           const overloaded = load.used > load.max;
           return (
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div className="row-between" style={{ background: "var(--bg-deep)", border: "1px solid var(--slate)", padding: "5px 10px", borderRadius: 6, flexWrap: "wrap", fontSize: 11.5, fontFamily: "var(--mono)" }}>
+              <div style={{ background: "var(--bg-deep)", border: "1px solid var(--slate)", padding: "5px 10px", borderRadius: 6, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 10px", fontSize: 11.5, fontFamily: "var(--mono)" }}>
                 <span style={{ color: "var(--text-muted)", fontFamily: "inherit" }}>Mods:</span>
                 <span>FOR {modOf(fo) >= 0 ? `+${modOf(fo)}` : modOf(fo)}</span>
                 <span>AGI {modOf(agi) >= 0 ? `+${modOf(agi)}` : modOf(agi)}</span>
@@ -822,7 +831,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
             {currentTab.listKey === "powers" && (
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <div className="row-between" style={{ flexWrap: "wrap" }}>
-                  <div style={{ display: "flex", gap: 4 }}>
+                  <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                     {["Todos", ...(currentTab.categories ?? ["Poder", "Vantagem", "Equipamento"])].map((cat) => (
                       <button
                         key={cat}
@@ -834,7 +843,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
                     ))}
                   </div>
                   {!locked && (
-                    <div style={{ display: "flex", gap: 4 }}>
+                    <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                       <input
                         placeholder="Novo item..."
                         value={newPowerName}

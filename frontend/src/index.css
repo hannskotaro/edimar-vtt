@@ -93,13 +93,15 @@ body {
   padding: 6px 10px;
   border-radius: 5px;
   border: 1px solid var(--slate);
-  background: var(--bg-elevated);
-  color: var(--text);
+  background: var(--slate);
+  color: var(--text-main);
   font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
 }
 
 .btn-file-label:hover {
+  background: #476282;
   border-color: var(--accent);
 }
 
@@ -1027,6 +1029,33 @@ input:disabled, textarea:disabled {
     width: auto !important;
     max-width: none !important;
     max-height: calc(100vh - 16px) !important;
+    overflow-y: auto;
+  }
+
+  .sheet-modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg-surface);
+    padding-bottom: 6px;
+  }
+
+  .sheet-modal-body {
+    overflow: visible;
+  }
+
+  .sheet-modal button,
+  .modal button,
+  .modal input,
+  .scene-pill button,
+  .topbar button,
+  .stage-controls-bar button {
+    min-height: 38px;
+  }
+
+  .login-card button,
+  .login-card input {
+    min-height: 42px;
   }
 
   .topbar-popover {
@@ -1045,11 +1074,6 @@ input:disabled, textarea:disabled {
     min-height: 44px;
     padding: 4px 10px;
     gap: 4px;
-  }
-
-  .topbar button,
-  .stage-controls-bar button {
-    min-height: 36px;
   }
 
   .workspace {

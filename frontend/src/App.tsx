@@ -1157,6 +1157,9 @@ export default function App() {
                         <option key={c} value={c}>{c === "Todos" ? "Todas categorias" : c}</option>
                       ))}
                     </select>
+                    <span className="badge" style={{ alignSelf: "center" }}>
+                      {Math.min(compLimit, filtered.length)} / {filtered.length}
+                    </span>
                     {isGm && (
                       <button className="primary" onClick={() => setShowNewHb(true)}>
                         + Homebrew
