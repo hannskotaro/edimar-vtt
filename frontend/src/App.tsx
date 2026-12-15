@@ -206,6 +206,16 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      const inField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement | null)?.isContentEditable;
+      if (!inField && (e.key === "m" || e.key === "M")) {
+        setLocalMuted((m) => {
+          const next = !m;
+          localStorage.setItem("edimar_vtt_mute", next ? "1" : "0");
+          return next;
+        });
+        return;
+      }
       if (e.key !== "Escape") return;
       if (openEntityId && !sheetMinimized) return;
       if (showNewHb) { setShowNewHb(false); return; }
@@ -888,6 +898,7 @@ export default function App() {
                       )}
                     </div>
                     <div><strong>Tokens:</strong> Duplo-clique abre ficha · Botão direito oculta · <code>Delete</code> remove</div>
+                    <div><strong>Atalhos:</strong> <code>M</code> mutar áudio · {activeSystem === "bloodhound" ? <><code>R</code> régua · </> : null}<code>Esc</code> fechar popovers</div>
                   </div>
                 )}
                 {rollError && <div style={{ color: "#f87171", fontSize: 11.5 }}>{rollError}</div>}
@@ -1854,6 +1865,11 @@ export default function App() {
       {toastError && (
         <div role="alert" className="toast-error">
           <span>{toastError}</span>
+          {!wsConnected && (
+            <button style={{ padding: "2px 8px", fontSize: 11.5 }} onClick={loadInitialState}>
+              Tentar novamente
+            </button>
+          )}
           <button aria-label="Fechar aviso" style={{ padding: "2px 6px" }} onClick={() => setToastError(null)}>×</button>
         </div>
       )}

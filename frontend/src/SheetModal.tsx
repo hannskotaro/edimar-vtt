@@ -73,6 +73,9 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
   const [confirmAction, setConfirmAction] = useState<"discard" | "close" | null>(null);
   const [confirmPowerId, setConfirmPowerId] = useState<string | null>(null);
   const [resError, setResError] = useState<string | null>(null);
+  const [resSavedNote, setResSavedNote] = useState<string | null>(null);
+  const [lastResUndo, setLastResUndo] = useState<{ prev: Entity; label: string } | null>(null);
+  const lastFailedDraftRef = useRef<Entity | null>(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   useEffect(() => {
@@ -622,12 +625,18 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
                   data: { ...draft.data, resources: { ...(draft.data.resources ?? {}), [r.key]: nextVal } },
                 };
                 setResError(null);
+                setResSavedNote(null);
                 setDraft(nextDraft);
                 if (locked && !saving) {
                   setSaving(true);
                   try {
                     await onSave(nextDraft);
+                    lastFailedDraftRef.current = null;
+                    setLastResUndo({ prev: prevDraft, label: r.label });
+                    setResSavedNote("Salvo ✓");
+                    window.setTimeout(() => setResSavedNote(null), 2000);
                   } catch {
+                    lastFailedDraftRef.current = nextDraft;
                     setDraft(prevDraft);
                     setResError(`Erro ao salvar ${r.label}.`);
                   } finally {
@@ -674,13 +683,69 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
             })}
           </div>
           {locked && !readOnly && (
-            <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
-              Modo jogo: botões <code>-</code>/<code>+</code> salvam automaticamente; clique em <strong>Travada</strong> para editar atributos.
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 11, color: "var(--text-muted)" }}>
+              <span>Modo jogo: botões <code>-</code>/<code>+</code> salvam automaticamente; clique em <strong>Travada</strong> para editar atributos.</span>
+              {resSavedNote && <span style={{ color: "var(--accent)", fontWeight: 600 }}>{resSavedNote}</span>}
+              {lastResUndo && (
+                <button
+                  type="button"
+                  style={{ padding: "1px 6px", fontSize: 11, minHeight: 22 }}
+                  disabled={saving}
+                  onClick={async () => {
+                    const undoTarget = lastResUndo.prev;
+                    setSaving(true);
+                    setResError(null);
+                    try {
+                      setDraft(undoTarget);
+                      await onSave(undoTarget);
+                      setLastResUndo(null);
+                      setResSavedNote("Desfeito ✓");
+                      window.setTimeout(() => setResSavedNote(null), 1800);
+                    } catch {
+                      setResError("Erro ao desfazer ajuste.");
+                    } finally {
+                      setSaving(false);
+                    }
+                  }}
+                >
+                  Desfazer {lastResUndo.label}
+                </button>
+              )}
             </div>
           )}
           </>
         )}
-        {resError && <div style={{ fontSize: 11.5, color: "#fca5a5" }}>{resError}</div>}
+        {resError && (
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 11.5, color: "#fca5a5" }}>
+            <span>{resError}</span>
+            {lastFailedDraftRef.current && (
+              <button
+                type="button"
+                style={{ padding: "2px 8px", fontSize: 11 }}
+                disabled={saving}
+                onClick={async () => {
+                  const retryDraft = lastFailedDraftRef.current;
+                  if (!retryDraft) return;
+                  setSaving(true);
+                  setResError(null);
+                  try {
+                    setDraft(retryDraft);
+                    await onSave(retryDraft);
+                    lastFailedDraftRef.current = null;
+                    setResSavedNote("Salvo ✓");
+                    window.setTimeout(() => setResSavedNote(null), 2000);
+                  } catch {
+                    setResError("Erro ao tentar salvar novamente.");
+                  } finally {
+                    setSaving(false);
+                  }
+                }}
+              >
+                Tentar novamente
+              </button>
+            )}
+          </div>
+        )}
 
         {draft.system_id === "mm3e" && (() => {
           const cap = 2 * (resources.pl ?? 10);
@@ -906,8 +971,8 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
 
                 {filteredPowers.map((p) => (
                   <div key={p.id} className="card" style={{ opacity: p.active ? 1 : 0.55 }}>
-                    <div className="row-between" style={{ marginBottom: 6 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <div className="row-between" style={{ marginBottom: 6, flexWrap: "wrap", gap: 6 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", minWidth: 0 }}>
                         <input
                           type="checkbox"
                           checked={p.active}

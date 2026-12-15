@@ -177,6 +177,26 @@ export function MapStage({
   }, [scene?.id, isGm]);
 
   useEffect(() => {
+    if (!isBloodhound) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement | null)?.isContentEditable) return;
+      if (e.key === "r" || e.key === "R") {
+        setRulerMode((v) => {
+          const next = !v;
+          if (!next) {
+            setRulerLine(null);
+            setIsMeasuring(false);
+          }
+          return next;
+        });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isBloodhound]);
+
+  useEffect(() => {
     if (!rulerMode) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -729,7 +749,7 @@ export function MapStage({
               aria-label="Medir distância no mapa"
               className={rulerMode ? "btn-active" : undefined}
               style={{ padding: "4px 9px", fontSize: 11 }}
-              title="Medir distância e faixa de alcance em metros (ou segure Alt + arraste)"
+              title="Medir distância e faixa de alcance em metros (atalho: R ou Alt + arraste)"
               onClick={() => {
                 setRulerMode((v) => {
                   const next = !v;
