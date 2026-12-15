@@ -411,6 +411,25 @@ export function MapStage({
           </svg>
         )}
 
+        {viewAsGm && barriers.filter((b) => b.kind === "door").map(({ id, a, b, open }, i) => (
+          <button
+            key={id}
+            type="button"
+            className={`door-toggle-btn ${open ? "open" : ""}`}
+            style={{
+              left: (a.x + b.x) / 2,
+              top: (a.y + b.y) / 2,
+              transform: `translate(-50%, -50%) scale(${1 / zoom})`,
+            }}
+            title={open ? `Fechar porta ${i + 1}` : `Abrir porta ${i + 1}`}
+            aria-label={open ? `Fechar porta ${i + 1}` : `Abrir porta ${i + 1}`}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => void saveFog({ action: "barrier", id, barrier: { a, b, kind: "door", open: !open } })}
+          >
+            {open ? "Aberta" : "Porta"}
+          </button>
+        ))}
+
         {visibleTokens.map((tok: SceneToken) => {
           const ent = entities.find((e) => e.id === tok.entity_id);
           const pos = localPos[tok.id] ?? { x: tok.x, y: tok.y };

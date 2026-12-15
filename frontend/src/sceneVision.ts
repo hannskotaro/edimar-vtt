@@ -10,6 +10,8 @@ export const DEFAULT_VISION: TokenVision = {
 
 const TAU = 2 * Math.PI;
 const EPSILON = 1e-5;
+const RAY_OFFSET = 5e-4;
+const ENDPOINT_SNAP = 1e-3;
 const toRadians = (degrees: number) => degrees * Math.PI / 180;
 const normalizeAngle = (angle: number) => ((angle % TAU) + TAU) % TAU;
 const minus = (a: MapPoint, b: MapPoint): MapPoint => ({ x: a.x - b.x, y: a.y - b.y });
@@ -30,7 +32,7 @@ function rayHit(origin: MapPoint, ray: MapPoint, barrier: VisionBarrier) {
   if (Math.abs(determinant) < EPSILON) return Infinity;
   const t = cross(offset, segment) / determinant;
   const u = cross(offset, ray) / determinant;
-  return t > EPSILON && u >= -EPSILON && u <= 1 + EPSILON ? t : Infinity;
+  return t > EPSILON && u >= -ENDPOINT_SNAP && u <= 1 + ENDPOINT_SNAP ? t : Infinity;
 }
 
 function blocksSight(barrier: VisionBarrier) {
@@ -62,12 +64,13 @@ function visibilityPolygon(
   for (const vertex of vertices) {
     if (distance(origin, vertex) < EPSILON) continue;
     const heading = Math.atan2(vertex.y - origin.y, vertex.x - origin.x) - start;
-    for (const offset of [-EPSILON, 0, EPSILON]) {
+    for (const offset of [-RAY_OFFSET, 0, RAY_OFFSET]) {
       const ray = normalizeAngle(heading + offset);
       if (ray <= spread) rays.push(ray);
     }
   }
-  const points = rays.sort((a, b) => a - b).map((heading) => {
+  const sorted = rays.sort((a, b) => a - b).filter((r, i, arr) => i === 0 || r - arr[i - 1] > 1e-6);
+  const points = sorted.map((heading) => {
     const ray = { x: Math.cos(start + heading), y: Math.sin(start + heading) };
     let length = radius;
     for (const barrier of barriers) length = Math.min(length, rayHit(origin, ray, barrier));

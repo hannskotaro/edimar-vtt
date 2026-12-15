@@ -175,6 +175,15 @@ export function FogMenu({
         </select>
       </label>
       <fieldset className="fog-fields" disabled={saving || preview !== null}>
+        {!settings.enabled && tab !== "Geral" && (barriers.length > 0 || lights.length > 0 || scene.tokens.some((item) => item.vision)) && (
+          <div className="row-between" style={{ background: "rgba(245, 158, 11, 0.14)", border: "1px solid #f59e0b", borderRadius: 4, padding: "5px 8px", fontSize: 11, color: "#fde68a" }}>
+            <span>Visão dinâmica está desligada.</span>
+            <button type="button" className="primary" style={{ padding: "2px 8px", fontSize: 11 }}
+              onClick={() => void save({ action: "settings", settings: { ...settings, enabled: true } })}>
+              Ativar
+            </button>
+          </div>
+        )}
         {tab === "Geral" && (
           <>
             {settings.enabled && !scene.tokens.some((item) => item.vision) && (

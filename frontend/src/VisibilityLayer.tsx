@@ -36,17 +36,22 @@ export function VisibilityLayer({ vision, pan, zoom, isGm }: Props) {
         {makeClip("darkvision", darkvision)}
         {makeClip("illuminated", lights.map((light) => light.polygon))}
         {makeClip("glow", [...sight, ...darkvision])}
+        <filter id={id + "soft"} x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
         <mask id={id + "fog"} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
           <rect width="100%" height="100%" fill="white" />
-          <rect width="100%" height="100%" fill="#383838" clipPath={clip("darkvision")} />
-          {settings.ambient > 0 && (
-            <rect
-              width="100%" height="100%" fill="black" clipPath={clip("sight")}
-              opacity={0.45 + settings.ambient * 0.0055}
-            />
-          )}
-          <g clipPath={clip("sight")}>
-            <rect width="100%" height="100%" fill="black" clipPath={clip("illuminated")} />
+          <g filter={"url(#" + id + "soft)"}>
+            <rect width="100%" height="100%" fill="#383838" clipPath={clip("darkvision")} />
+            {settings.ambient > 0 && (
+              <rect
+                width="100%" height="100%" fill="black" clipPath={clip("sight")}
+                opacity={0.45 + settings.ambient * 0.0055}
+              />
+            )}
+            <g clipPath={clip("sight")}>
+              <rect width="100%" height="100%" fill="black" clipPath={clip("illuminated")} />
+            </g>
           </g>
         </mask>
         {lights.map((light) => (
@@ -54,8 +59,8 @@ export function VisibilityLayer({ vision, pan, zoom, isGm }: Props) {
             key={light.id} id={id + light.id} gradientUnits="userSpaceOnUse"
             cx={light.x} cy={light.y} r={light.radius}
           >
-            <stop offset="0%" stopColor={light.color} stopOpacity={0.46} />
-            <stop offset="85%" stopColor={light.color} stopOpacity={0.16} />
+            <stop offset="0%" stopColor={light.color} stopOpacity={0.62} />
+            <stop offset="70%" stopColor={light.color} stopOpacity={0.26} />
             <stop offset="100%" stopColor={light.color} stopOpacity={0} />
           </radialGradient>
         ))}

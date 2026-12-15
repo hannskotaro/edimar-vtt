@@ -177,6 +177,24 @@ body {
   font-size: 12px;
 }
 
+.door-toggle-btn {
+  position: absolute;
+  z-index: 18;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border-radius: 4px;
+  background: rgba(11, 19, 43, 0.92);
+  border: 1.5px solid #fbbf24;
+  color: #fde68a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.door-toggle-btn.open {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .fog-area {
   position: absolute;
   z-index: 7;
