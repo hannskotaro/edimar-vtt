@@ -908,7 +908,16 @@ export default function App() {
                 return (
                 <div key={ent.id} className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   <div className="row-between" style={{ gap: 8 }}>
-                    <strong style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ent.name}</strong>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, flex: 1 }}>
+                      {ent.avatar ? (
+                        <img src={ent.avatar} alt={ent.name} className="avatar-circle" style={{ width: 28, height: 28 }} />
+                      ) : (
+                        <span className="avatar-fallback" style={{ width: 28, height: 28, fontSize: 10 }}>
+                          {ent.name.slice(0, 2).toUpperCase()}
+                        </span>
+                      )}
+                      <strong style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{ent.name}</strong>
+                    </div>
                     <span className="badge" style={{ flexShrink: 0 }}>{roleLabel}</span>
                   </div>
                   <div className="row-between" style={{ gap: 6 }}>

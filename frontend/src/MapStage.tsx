@@ -48,6 +48,7 @@ export function MapStage({
   const [rulerMode, setRulerMode] = useState(false);
   const [rulerLine, setRulerLine] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
   const [isMeasuring, setIsMeasuring] = useState(false);
+  const [brokenAvatars, setBrokenAvatars] = useState<Record<string, boolean>>({});
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
@@ -273,7 +274,16 @@ export function MapStage({
                 if (isGm) await onToggleHidden(scene.id, tok.id, !tok.hidden);
               }}
             >
-              <span>{(ent?.name ?? "?").slice(0, 2).toUpperCase()}</span>
+              {ent?.avatar && !brokenAvatars[ent.avatar] ? (
+                <img
+                  src={ent.avatar}
+                  alt={ent.name}
+                  className="token-img"
+                  onError={() => setBrokenAvatars((b) => ({ ...b, [ent.avatar]: true }))}
+                />
+              ) : (
+                <span>{(ent?.name ?? "?").slice(0, 2).toUpperCase()}</span>
+              )}
               <div className="token-label">
                 <span>{ent?.name ?? "Token"}</span>
                 {tok.hidden && <IconEyeOff />}

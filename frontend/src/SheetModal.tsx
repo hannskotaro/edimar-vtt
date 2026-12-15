@@ -73,6 +73,11 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
   const [confirmAction, setConfirmAction] = useState<"discard" | "close" | null>(null);
   const [confirmPowerId, setConfirmPowerId] = useState<string | null>(null);
   const [resError, setResError] = useState<string | null>(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
+  useEffect(() => {
+    setAvatarError(false);
+  }, [draft.avatar]);
   useEffect(() => {
     if (locked) setDraft(structuredClone(entity));
   }, [entity, locked]);
@@ -407,13 +412,77 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
           className="row-between"
           style={{ cursor: "move", userSelect: "none" }}
           onPointerDown={(e) => {
-            if ((e.target as HTMLElement).closest("button")) return;
+            if ((e.target as HTMLElement).closest("button, label, input")) return;
             dragWinRef.current = { sx: e.clientX, sy: e.clientY, wx: winPos.x, wy: winPos.y };
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            {(() => {
+              const avatarNode =
+                draft.avatar && !avatarError ? (
+                  <img
+                    src={draft.avatar}
+                    alt={draft.name}
+                    className="avatar-circle"
+                    style={{ width: 40, height: 40, opacity: avatarUploading ? 0.5 : 1 }}
+                    onError={() => setAvatarError(true)}
+                  />
+                ) : (
+                  <span className="avatar-fallback" style={{ width: 40, height: 40, fontSize: 13, opacity: avatarUploading ? 0.5 : 1 }}>
+                    {avatarUploading ? "..." : draft.name.slice(0, 2).toUpperCase()}
+                  </span>
+                );
+              if (readOnly) return avatarNode;
+              return (
+                <label
+                  className="avatar-upload-trigger"
+                  aria-label="Enviar ou trocar foto de perfil"
+                  title={avatarUploading ? "Enviando foto..." : "Clique para enviar ou trocar foto de perfil"}
+                >
+                  {avatarNode}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={avatarUploading}
+                    style={{ display: "none" }}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = "";
+                      if (!file) return;
+                      setAvatarUploading(true);
+                      setResError(null);
+                      try {
+                        const form = new FormData();
+                        form.append("file", file);
+                        const res = await fetch("/api/upload", { method: "POST", body: form });
+                        if (!res.ok) throw new Error("upload failed");
+                        const data = await res.json();
+                        const nextDraft: Entity = { ...draft, avatar: data.url };
+                        setDraft(nextDraft);
+                        if (locked) await onSave(nextDraft);
+                      } catch {
+                        setResError("Não foi possível enviar a foto de perfil.");
+                      } finally {
+                        setAvatarUploading(false);
+                      }
+                    }}
+                  />
+                </label>
+              );
+            })()}
             <strong style={{ fontSize: 18 }}>{draft.name}</strong>
             <span className="badge">{system?.name ?? draft.system_id}</span>
+            {!locked && !readOnly && draft.avatar && (
+              <button
+                type="button"
+                className="btn-danger"
+                style={{ padding: "3px 7px", fontSize: 11 }}
+                title="Remover foto de perfil"
+                onClick={() => setDraft((d) => ({ ...d, avatar: "" }))}
+              >
+                Remover foto
+              </button>
+            )}
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
             {readOnly ? (
