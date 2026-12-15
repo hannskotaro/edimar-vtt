@@ -105,6 +105,19 @@ body {
   border-color: var(--accent);
 }
 
+.num-no-spin::-webkit-outer-spin-button,
+.num-no-spin::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.num-no-spin {
+  -moz-appearance: textfield;
+  appearance: textfield;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .topbar-left {
   display: flex;
   flex-wrap: wrap;

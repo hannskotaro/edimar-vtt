@@ -642,8 +642,13 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
                     <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving || readOnly} style={{ padding: "2px 6px" }} title={`Ajuste rápido: reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
                     <input
                       type="number"
+                      className="num-no-spin"
                       aria-label={`${r.label} atual`}
-                      style={{ width: 44, minWidth: 0, padding: "3px 4px" }}
+                      style={{
+                        width: `${Math.max(2, String(curVal).length) + 1.4}ch`,
+                        minWidth: 32,
+                        padding: "3px 4px",
+                      }}
                       disabled={locked || readOnly}
                       value={curVal}
                       onChange={(e) => setRes(r.key, Number(e.target.value))}
@@ -652,8 +657,13 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
                     <span style={{ color: "var(--text-muted)" }}>/</span>
                     <input
                       type="number"
+                      className="num-no-spin"
                       aria-label={`${r.label} máximo`}
-                      style={{ width: 44, minWidth: 0, padding: "3px 4px" }}
+                      style={{
+                        width: `${Math.max(2, String(resources[r.maxKey] ?? 0).length) + 1.4}ch`,
+                        minWidth: 32,
+                        padding: "3px 4px",
+                      }}
                       disabled={locked || readOnly}
                       value={resources[r.maxKey] ?? 0}
                       onChange={(e) => setRes(r.maxKey, Number(e.target.value))}
