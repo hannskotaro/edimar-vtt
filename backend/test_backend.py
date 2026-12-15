@@ -263,4 +263,18 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         main.get_conn, main.init_db = orig_get_conn, orig_init_db
 
+import mcp_server
+_orig_mcp_api = mcp_server._api
+try:
+    captured = {}
+    def _fake_api(method, path, payload=None):
+        captured.update({"method": method, "path": path, "payload": payload})
+        return {"ok": True, "id": "hb-test"}
+    mcp_server._api = _fake_api
+    res = mcp_server.upsert_compendium_item(name="Adaga Rúnica", summary="1d6", data='{"power": {"rank": 1}}', item_id="hb-test")
+    assert res["id"] == "hb-test" and captured["method"] == "POST" and captured["path"] == "/api/compendium"
+    assert captured["payload"]["data"] == {"power": {"rank": 1}}
+finally:
+    mcp_server._api = _orig_mcp_api
+
 print("OK: dice engine + sqlite seed + API checks passed.")

@@ -87,5 +87,29 @@ def roll_dice(formula: str, actor: str = "GM", entity_id: str | None = None) -> 
     return _api("POST", "/api/roll", {"actor": actor, "formula": formula, "entity_id": entity_id})
 
 
+@mcp.tool()
+def upsert_compendium_item(
+    name: str,
+    system_id: str = "bloodhound",
+    category: str = "arma",
+    summary: str = "",
+    data: dict[str, Any] | str = "{}",
+    item_id: str | None = None,
+) -> dict[str, Any]:
+    """Create or update a homebrew compendium item in the VTT (broadcasts live to all players).
+
+    `data` accepts a dict or a JSON string (e.g. `{"power": {...}}` or `{"entity": {...}}`).
+    """
+    parsed = json.loads(data) if isinstance(data, str) else data
+    return _api("POST", "/api/compendium", {
+        "id": item_id,
+        "system_id": system_id,
+        "category": category,
+        "name": name,
+        "summary": summary,
+        "data": parsed,
+    })
+
+
 if __name__ == "__main__":
     mcp.run()
