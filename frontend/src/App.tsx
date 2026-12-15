@@ -78,6 +78,7 @@ export default function App() {
   const [pendingSystem, setPendingSystem] = useState<string | null>(null);
   const [showChatHelp, setShowChatHelp] = useState(false);
   const [dice3d, setDice3d] = useState(() => localStorage.getItem("edimar_vtt_3d") !== "0");
+  const [topbarExpanded, setTopbarExpanded] = useState(false);
   const [showAudio, setShowAudio] = useState(false);
   const [localVol, setLocalVol] = useState(() => Number(localStorage.getItem("edimar_vtt_vol") ?? "1"));
   const [localMuted, setLocalMuted] = useState(() => localStorage.getItem("edimar_vtt_mute") === "1");
@@ -521,7 +522,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <header className="topbar">
+      <header className={`topbar ${topbarExpanded ? "topbar-expanded" : ""}`}>
         <div className="topbar-left">
           <span className="brand">
             <IconShield />
@@ -553,6 +554,7 @@ export default function App() {
                 <span>{activeScene.paused ? "Retomar" : "Pausar"}</span>
               </button>
               <button
+                className="topbar-secondary"
                 onClick={() =>
                   api(`/api/scenes/${activeScene.id}`, "PATCH", { show_grid: !activeScene.show_grid })
                 }
@@ -560,6 +562,7 @@ export default function App() {
                 Grid: {activeScene.show_grid ? "ON" : "OFF"}
               </button>
               <button
+                className="topbar-secondary"
                 onClick={() =>
                   api(`/api/scenes/${activeScene.id}`, "PATCH", {
                     backdrop_mode: !activeScene.backdrop_mode,
@@ -612,7 +615,7 @@ export default function App() {
                 localStorage.setItem("edimar_vtt_mute", next ? "1" : "0");
                 setLocalMuted(next);
               }}
-              title={localMuted ? "Desmutar meu áudio" : "Mutar meu áudio (1 clique)"}
+              title={localMuted ? "Desmutar meu áudio (atalho: M)" : "Mutar meu áudio (atalho: M)"}
             >
               {localMuted ? "Mudo" : "Mutar"}
             </button>
@@ -662,7 +665,7 @@ export default function App() {
             <span className="badge">{activeSystemObj?.name ?? activeSystem}</span>
           )}
           <button
-            className={dice3d ? "btn-active" : ""}
+            className={`topbar-secondary ${dice3d ? "btn-active" : ""}`}
             onClick={() => {
               const next = !dice3d;
               localStorage.setItem("edimar_vtt_3d", next ? "1" : "0");
@@ -672,6 +675,14 @@ export default function App() {
           >
             <IconDice size={13} />
             <span>3D: {dice3d ? "ON" : "OFF"}</span>
+          </button>
+          <button
+            type="button"
+            className="topbar-mobile-more"
+            aria-expanded={topbarExpanded}
+            onClick={() => setTopbarExpanded((v) => !v)}
+          >
+            {topbarExpanded ? "Menos" : "Mais"}
           </button>
           <span className="badge">{currentUser.name}{isGm ? " (GM)" : ""}</span>
           <button onClick={logoutUser}>Trocar Perfil</button>

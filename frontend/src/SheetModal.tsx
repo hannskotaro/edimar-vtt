@@ -655,7 +655,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
                       aria-label={`${r.label} atual`}
                       style={{
                         width: `${Math.max(2, String(curVal).length) + 1.4}ch`,
-                        minWidth: 32,
+                        minWidth: 36,
                         padding: "3px 4px",
                       }}
                       disabled={locked || readOnly}
@@ -670,7 +670,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
                       aria-label={`${r.label} máximo`}
                       style={{
                         width: `${Math.max(2, String(resources[r.maxKey] ?? 0).length) + 1.4}ch`,
-                        minWidth: 32,
+                        minWidth: 36,
                         padding: "3px 4px",
                       }}
                       disabled={locked || readOnly}
@@ -685,11 +685,12 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
           {locked && !readOnly && (
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 11, color: "var(--text-muted)" }}>
               <span>Modo jogo: botões <code>-</code>/<code>+</code> salvam automaticamente; clique em <strong>Travada</strong> para editar atributos.</span>
-              {resSavedNote && <span style={{ color: "var(--accent)", fontWeight: 600 }}>{resSavedNote}</span>}
+              {saving && <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>Salvando...</span>}
+              {!saving && resSavedNote && <span style={{ color: "var(--accent)", fontWeight: 600 }}>{resSavedNote}</span>}
               {lastResUndo && (
                 <button
                   type="button"
-                  style={{ padding: "1px 6px", fontSize: 11, minHeight: 22 }}
+                  style={{ padding: "2px 8px", fontSize: 11 }}
                   disabled={saving}
                   onClick={async () => {
                     const undoTarget = lastResUndo.prev;
@@ -874,18 +875,54 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
             {currentTab.toggles && (
               <div>
                 <div className="section-label">{currentTab.toggles.title}</div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  {currentTab.toggles.options.map((opt) => (
-                    <button
-                      key={opt}
-                      disabled={readOnly}
-                      className={`chip-toggle ${toggles[opt] ? "active" : ""}`}
-                      onClick={() => toggleFlag(opt)}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
+                {currentTab.toggles.options.length > 8 ? (() => {
+                  const groups: { title: string; items: string[] }[] = [
+                    { title: "Físicas / Dano", items: [] },
+                    { title: "Combate / Movimento", items: [] },
+                    { title: "Mentais / Sanidade", items: [] },
+                    { title: "Gerais", items: [] },
+                  ];
+                  for (const opt of currentTab.toggles.options) {
+                    if (/sangra|envenen|queim|asfix|exaust|cansad|ferid|machuc|doen/i.test(opt)) groups[0].items.push(opt);
+                    else if (/atord|caíd|caid|imobil|agarr|desarm|ceg|surd|derrub|paralis|incapac/i.test(opt)) groups[1].items.push(opt);
+                    else if (/amedront|confus|enlouqu|alucin|perturb|pânico|panico|insan|fúria|furia/i.test(opt)) groups[2].items.push(opt);
+                    else groups[3].items.push(opt);
+                  }
+                  return (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                      {groups.filter((g) => g.items.length > 0).map((g) => (
+                        <div key={g.title}>
+                          <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 4 }}>{g.title}</div>
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                            {g.items.map((opt) => (
+                              <button
+                                key={opt}
+                                disabled={readOnly}
+                                className={`chip-toggle ${toggles[opt] ? "active" : ""}`}
+                                onClick={() => toggleFlag(opt)}
+                              >
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })() : (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {currentTab.toggles.options.map((opt) => (
+                      <button
+                        key={opt}
+                        disabled={readOnly}
+                        className={`chip-toggle ${toggles[opt] ? "active" : ""}`}
+                        onClick={() => toggleFlag(opt)}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

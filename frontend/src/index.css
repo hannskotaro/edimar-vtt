@@ -118,6 +118,10 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.topbar-mobile-more {
+  display: none;
+}
+
 .topbar-left {
   display: flex;
   flex-wrap: wrap;
@@ -1051,7 +1055,7 @@ input:disabled, textarea:disabled {
     position: sticky;
     top: 0;
     z-index: 2;
-    background: var(--bg-surface);
+    background: #1C2541;
     padding-top: 18px;
     padding-bottom: 6px;
   }
@@ -1060,14 +1064,25 @@ input:disabled, textarea:disabled {
     overflow: visible;
   }
 
+  .topbar-mobile-more {
+    display: inline-flex;
+  }
+
+  .topbar:not(.topbar-expanded) .topbar-secondary {
+    display: none;
+  }
+
   .sheet-modal button,
   .modal button,
   .modal input,
   .scene-pill button,
   .topbar button,
+  .topbar select,
   .stage-controls-bar button,
+  .fog-controls button,
   .sidebar button,
-  .sidebar input {
+  .sidebar input,
+  .sidebar select {
     min-height: 38px;
   }
 
