@@ -632,7 +632,7 @@ export default function App() {
               Ativar Áudio
             </button>
           )}
-          <span style={{ width: 1, height: 18, background: "var(--slate)" }} />
+          <span className="topbar-divider" style={{ width: 1, height: 18, background: "var(--slate)" }} />
           {isGm ? (
             pendingSystem ? (
               <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5 }}>
@@ -1360,6 +1360,7 @@ export default function App() {
             <div><strong>Dados no Chat:</strong> <code>/r 2d6</code>, <code>/r 1d6</code>, <code>/r d20+5</code></div>
             <div><strong>Atalhos:</strong> <code>M</code> mutar áudio · {activeSystem === "bloodhound" ? <><code>R</code> régua · </> : null}<code>Esc</code> fechar janelas</div>
             <div><strong>Tokens:</strong> Arraste para mover · Duplo-clique abre ficha · Botão direito oculta · <code>Delete</code> remove</div>
+            <div><strong>Mapa:</strong> Arraste no fundo para mover a câmera · Roda ou <code>-</code>/<code>+</code> para zoom</div>
             <div><strong>Ficha:</strong> Em <strong>Travada</strong>, use <code>-</code>/<code>+</code> para ajuste rápido automático; destrave para editar atributos.</div>
           </div>
         </div>

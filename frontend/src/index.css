@@ -1099,6 +1099,23 @@ input:disabled, textarea:disabled {
     padding-left: 0;
   }
 
+  .topbar-divider {
+    display: none;
+  }
+
+  .scene-pill {
+    max-width: calc(100% - 120px);
+  }
+
+  .fog-controls {
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    left: auto;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
   .sheet-modal button,
   .modal button,
   .modal input,
@@ -1145,7 +1162,7 @@ input:disabled, textarea:disabled {
 
   .workspace {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(240px, 1fr) 320px;
+    grid-template-rows: minmax(240px, 1fr) 275px;
   }
 
   .sidebar {

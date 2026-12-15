@@ -677,9 +677,9 @@ export function MapStage({
           type="button"
           aria-label={pillCollapsed ? "Expandir descrição da cena" : "Recolher descrição da cena"}
           onClick={() => setPillCollapsed((v) => !v)}
-          style={{ padding: "1px 6px", fontSize: 11 }}
+          style={{ padding: "2px 8px", fontSize: 11 }}
         >
-          {pillCollapsed ? "+" : "−"}
+          {pillCollapsed ? "▾ Info" : "▴ Ocultar"}
         </button>
       </div>
 
