@@ -1,4 +1,4 @@
-# Edimar VTT (Foundry-Lite)
+# Edimar VTT
 
 Half-VTT enxuto em **Python (`FastAPI` + `SQLite` + `fastmcp`)** + **React/Vite**, com fichas *data-driven* e integração nativa com IA via MCP.
 

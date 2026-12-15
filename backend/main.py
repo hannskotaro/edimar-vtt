@@ -5,19 +5,25 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
-
 from db import fetch_state, get_conn, init_db
 from dice import eval_bonus_modifier, roll_expression
+from fastapi import (
+    FastAPI,
+    File,
+    HTTPException,
+    UploadFile,
+    WebSocket,
+    WebSocketDisconnect,
+)
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from fog import ConfigureVision, FogChange, FogFeatureNotFound, apply_fog_change
+from pydantic import BaseModel, Field
 
 UPLOADS_DIR = Path(__file__).parent / "uploads"
 UPLOADS_DIR.mkdir(exist_ok=True)
 
-app = FastAPI(title="Edimar VTT — Foundry-Lite Backend")
+app = FastAPI(title="Edimar VTT — Backend")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -69,7 +75,9 @@ def _full_state() -> dict[str, Any]:
     return state
 
 
-async def broadcast_state(event_type: str = "state_sync", extra: dict[str, Any] | None = None) -> None:
+async def broadcast_state(
+    event_type: str = "state_sync", extra: dict[str, Any] | None = None
+) -> None:
     payload: dict[str, Any] = {"type": event_type, "state": _full_state()}
     if extra:
         payload.update(extra)
@@ -191,7 +199,9 @@ class AudioIn(BaseModel):
     volume: float | None = None
 
 
-def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: int = 0) -> str:
+def _resolve_placeholders(
+    formula: str, entity_data: dict[str, Any], extra_mod: int = 0
+) -> str:
     flat: dict[str, Any] = {}
     attrs = entity_data.get("attributes", {})
     flat.update(attrs)
@@ -211,9 +221,15 @@ def _resolve_placeholders(formula: str, entity_data: dict[str, Any], extra_mod: 
         if resolved.lower().startswith("coc"):
             resolved = f"{resolved} {extra_mod:+d}"
         else:
-            m = re.search(r"\s+(?:adv|dis|zero|hero|imp|crit\s+\d+|fumble\s+\d+|gd\s+\d+|cd\s+\d+|vs\s+\d+)", resolved, re.IGNORECASE)
+            m = re.search(
+                r"\s+(?:adv|dis|zero|hero|imp|crit\s+\d+|fumble\s+\d+|gd\s+\d+|cd\s+\d+|vs\s+\d+)",
+                resolved,
+                re.IGNORECASE,
+            )
             if m:
-                resolved = f"{resolved[:m.start()]}{extra_mod:+d}{resolved[m.start():]}"
+                resolved = (
+                    f"{resolved[: m.start()]}{extra_mod:+d}{resolved[m.start() :]}"
+                )
             else:
                 resolved = f"{resolved}{extra_mod:+d}"
     return resolved.replace("+-", "-").replace("--", "+")
@@ -236,12 +252,17 @@ async def set_handout(body: HandoutIn) -> dict[str, Any]:
 async def update_fear(body: FearIn) -> dict[str, Any]:
     conn = get_conn()
     try:
-        row = conn.execute("SELECT value_json FROM trackers WHERE key = 'fear_pool'").fetchone()
+        row = conn.execute(
+            "SELECT value_json FROM trackers WHERE key = 'fear_pool'"
+        ).fetchone()
         cur = int(json.loads(row["value_json"])) if row else 3
         nxt = body.value if body.value is not None else cur + (body.delta or 0)
         nxt = max(0, min(12, nxt))
         with conn:
-            conn.execute("INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('fear_pool', ?)", (json.dumps(nxt),))
+            conn.execute(
+                "INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('fear_pool', ?)",
+                (json.dumps(nxt),),
+            )
     finally:
         conn.close()
     await broadcast_state()
@@ -267,7 +288,9 @@ async def set_active_system(body: ActiveSystemIn) -> dict[str, Any]:
 async def update_combat(body: CombatIn) -> dict[str, Any]:
     conn = get_conn()
     try:
-        row = conn.execute("SELECT value_json FROM trackers WHERE key = 'combat'").fetchone()
+        row = conn.execute(
+            "SELECT value_json FROM trackers WHERE key = 'combat'"
+        ).fetchone()
         combat = (
             json.loads(row["value_json"])
             if row
@@ -275,19 +298,23 @@ async def update_combat(body: CombatIn) -> dict[str, Any]:
         )
         entries: list[dict[str, Any]] = combat.get("entries", [])
         if body.action == "add" and body.name:
-            entries.append({
-                "id": f"cmb-{uuid.uuid4().hex[:6]}",
-                "name": body.name.strip(),
-                "init": int(body.init or 0),
-                "entity_id": body.entity_id,
-            })
+            entries.append(
+                {
+                    "id": f"cmb-{uuid.uuid4().hex[:6]}",
+                    "name": body.name.strip(),
+                    "init": int(body.init or 0),
+                    "entity_id": body.entity_id,
+                }
+            )
             combat["active"] = True
         elif body.action == "remove" and body.entry_id:
             entries = [e for e in entries if e["id"] != body.entry_id]
             if not entries:
                 combat = {"active": False, "round": 1, "turn_index": 0, "entries": []}
             else:
-                combat["turn_index"] = min(combat.get("turn_index", 0), len(entries) - 1)
+                combat["turn_index"] = min(
+                    combat.get("turn_index", 0), len(entries) - 1
+                )
         elif body.action == "set_init" and body.entry_id is not None:
             for e in entries:
                 if e["id"] == body.entry_id:
@@ -328,16 +355,27 @@ async def upsert_countdown(body: CountdownIn) -> dict[str, Any]:
     cid = body.id or f"cd-{uuid.uuid4().hex[:6]}"
     conn = get_conn()
     try:
-        row = conn.execute("SELECT value_json FROM trackers WHERE key = 'countdowns'").fetchone()
+        row = conn.execute(
+            "SELECT value_json FROM trackers WHERE key = 'countdowns'"
+        ).fetchone()
         items = json.loads(row["value_json"]) if row else []
-        entry = {"id": cid, "name": body.name, "value": max(0, body.value), "max": max(1, body.max), "mode": body.mode}
+        entry = {
+            "id": cid,
+            "name": body.name,
+            "value": max(0, body.value),
+            "max": max(1, body.max),
+            "mode": body.mode,
+        }
         idx = next((i for i, x in enumerate(items) if x["id"] == cid), None)
         if idx is not None:
             items[idx] = entry
         else:
             items.append(entry)
         with conn:
-            conn.execute("INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('countdowns', ?)", (json.dumps(items),))
+            conn.execute(
+                "INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('countdowns', ?)",
+                (json.dumps(items),),
+            )
     finally:
         conn.close()
     await broadcast_state()
@@ -348,10 +386,17 @@ async def upsert_countdown(body: CountdownIn) -> dict[str, Any]:
 async def delete_countdown(cid: str) -> dict[str, Any]:
     conn = get_conn()
     try:
-        row = conn.execute("SELECT value_json FROM trackers WHERE key = 'countdowns'").fetchone()
-        items = [x for x in (json.loads(row["value_json"]) if row else []) if x["id"] != cid]
+        row = conn.execute(
+            "SELECT value_json FROM trackers WHERE key = 'countdowns'"
+        ).fetchone()
+        items = [
+            x for x in (json.loads(row["value_json"]) if row else []) if x["id"] != cid
+        ]
         with conn:
-            conn.execute("INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('countdowns', ?)", (json.dumps(items),))
+            conn.execute(
+                "INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('countdowns', ?)",
+                (json.dumps(items),),
+            )
     finally:
         conn.close()
     await broadcast_state()
@@ -379,35 +424,49 @@ async def upsert_system(body: SystemIn) -> dict[str, Any]:
 async def update_audio(body: AudioIn) -> dict[str, Any]:
     default_audio = {
         "tracks": [],
-        "current": {"url": "", "title": "", "playing": False, "loop": True, "volume": 0.5, "started_at": None, "offset": 0.0},
+        "current": {
+            "url": "",
+            "title": "",
+            "playing": False,
+            "loop": True,
+            "volume": 0.5,
+            "started_at": None,
+            "offset": 0.0,
+        },
     }
     conn = get_conn()
     try:
-        row = conn.execute("SELECT value_json FROM trackers WHERE key = 'audio'").fetchone()
+        row = conn.execute(
+            "SELECT value_json FROM trackers WHERE key = 'audio'"
+        ).fetchone()
         audio = json.loads(row["value_json"]) if row else default_audio
         tracks: list[dict[str, Any]] = audio.get("tracks", [])
         cur: dict[str, Any] = audio.get("current", default_audio["current"])
         now = time.time()
 
         if body.action == "add_track" and body.url:
-            tracks.append({
-                "id": f"trk-{uuid.uuid4().hex[:6]}",
-                "title": (body.title or "Faixa").strip(),
-                "url": body.url.strip(),
-            })
+            tracks.append(
+                {
+                    "id": f"trk-{uuid.uuid4().hex[:6]}",
+                    "title": (body.title or "Faixa").strip(),
+                    "url": body.url.strip(),
+                }
+            )
         elif body.action == "remove_track" and body.track_id:
             removed = next((t for t in tracks if t["id"] == body.track_id), None)
             tracks = [t for t in tracks if t["id"] != body.track_id]
             if removed and cur.get("url") == removed.get("url"):
                 cur = dict(default_audio["current"])
         elif body.action == "play" and body.url:
-            cur.update({
-                "url": body.url.strip(),
-                "title": (body.title or cur.get("title") or "Faixa").strip(),
-                "playing": True,
-                "started_at": now,
-                "offset": 0.0,
-            })
+            cur.update(
+                {
+                    "url": body.url.strip(),
+                    "title": (body.title or cur.get("title") or "Faixa").strip(),
+                    "playing": True,
+                    "started_at": now,
+                    "offset": 0.0,
+                }
+            )
         elif body.action == "pause" and cur.get("playing"):
             elapsed = (now - cur["started_at"]) if cur.get("started_at") else 0.0
             cur["offset"] = float(cur.get("offset", 0.0)) + max(0.0, elapsed)
@@ -426,7 +485,10 @@ async def update_audio(body: AudioIn) -> dict[str, Any]:
 
         audio = {"tracks": tracks, "current": cur}
         with conn:
-            conn.execute("INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('audio', ?)", (json.dumps(audio),))
+            conn.execute(
+                "INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('audio', ?)",
+                (json.dumps(audio),),
+            )
     finally:
         conn.close()
     await broadcast_state()
@@ -445,7 +507,14 @@ async def upsert_compendium(body: CompendiumIn) -> dict[str, Any]:
                 "ON CONFLICT(id) DO UPDATE SET "
                 "system_id=excluded.system_id, category=excluded.category, name=excluded.name, "
                 "summary=excluded.summary, data_json=excluded.data_json, source='homebrew'",
-                (cid, body.system_id, body.category, body.name.strip(), body.summary.strip(), json.dumps(body.data)),
+                (
+                    cid,
+                    body.system_id,
+                    body.category,
+                    body.name.strip(),
+                    body.summary.strip(),
+                    json.dumps(body.data),
+                ),
             )
     finally:
         conn.close()
@@ -475,7 +544,14 @@ async def upsert_entity(body: EntityIn) -> dict[str, Any]:
                 "INSERT INTO entities (id, system_id, name, role, avatar, data_json) VALUES (?, ?, ?, ?, ?, ?) "
                 "ON CONFLICT(id) DO UPDATE SET system_id=excluded.system_id, name=excluded.name, "
                 "role=excluded.role, avatar=excluded.avatar, data_json=excluded.data_json",
-                (eid, body.system_id, body.name, body.role, body.avatar, json.dumps(body.data)),
+                (
+                    eid,
+                    body.system_id,
+                    body.name,
+                    body.role,
+                    body.avatar,
+                    json.dumps(body.data),
+                ),
             )
     finally:
         conn.close()
@@ -493,7 +569,10 @@ async def delete_entity(entity_id: str) -> dict[str, Any]:
                 tokens = json.loads(row["tokens_json"])
                 cleaned = [t for t in tokens if t.get("entity_id") != entity_id]
                 if len(cleaned) != len(tokens):
-                    conn.execute("UPDATE scenes SET tokens_json = ? WHERE id = ?", (json.dumps(cleaned), row["id"]))
+                    conn.execute(
+                        "UPDATE scenes SET tokens_json = ? WHERE id = ?",
+                        (json.dumps(cleaned), row["id"]),
+                    )
     finally:
         conn.close()
     await broadcast_state()
@@ -564,10 +643,16 @@ async def patch_scene(scene_id: str, body: ScenePatch) -> dict[str, Any]:
             conn.execute(
                 "UPDATE scenes SET show_grid=?, backdrop_mode=?, paused=?, background_url=?, notes=? WHERE id=?",
                 (
-                    int(body.show_grid) if body.show_grid is not None else row["show_grid"],
-                    int(body.backdrop_mode) if body.backdrop_mode is not None else row["backdrop_mode"],
+                    int(body.show_grid)
+                    if body.show_grid is not None
+                    else row["show_grid"],
+                    int(body.backdrop_mode)
+                    if body.backdrop_mode is not None
+                    else row["backdrop_mode"],
                     int(body.paused) if body.paused is not None else row["paused"],
-                    body.background_url if body.background_url is not None else row["background_url"],
+                    body.background_url
+                    if body.background_url is not None
+                    else row["background_url"],
                     body.notes if body.notes is not None else row["notes"],
                     scene_id,
                 ),
@@ -597,7 +682,9 @@ async def update_scene_fog(scene_id: str, body: FogChange) -> dict[str, Any]:
     try:
         with conn:
             conn.execute("BEGIN IMMEDIATE")
-            row = conn.execute("SELECT fog_json, tokens_json FROM scenes WHERE id = ?", (scene_id,)).fetchone()
+            row = conn.execute(
+                "SELECT fog_json, tokens_json FROM scenes WHERE id = ?", (scene_id,)
+            ).fetchone()
             if row is None:
                 raise HTTPException(404, "Cena não encontrada")
             tokens = json.loads(row["tokens_json"])
@@ -606,9 +693,15 @@ async def update_scene_fog(scene_id: str, body: FogChange) -> dict[str, Any]:
             except FogFeatureNotFound:
                 raise HTTPException(404, "Elemento da cena não encontrado") from None
             if isinstance(body, ConfigureVision):
-                conn.execute("UPDATE scenes SET tokens_json = ? WHERE id = ?", (json.dumps(tokens), scene_id))
+                conn.execute(
+                    "UPDATE scenes SET tokens_json = ? WHERE id = ?",
+                    (json.dumps(tokens), scene_id),
+                )
             else:
-                conn.execute("UPDATE scenes SET fog_json = ? WHERE id = ?", (json.dumps(fog), scene_id))
+                conn.execute(
+                    "UPDATE scenes SET fog_json = ? WHERE id = ?",
+                    (json.dumps(fog), scene_id),
+                )
     finally:
         conn.close()
     await broadcast_state()
@@ -620,13 +713,18 @@ async def add_token(scene_id: str, body: TokenIn) -> dict[str, Any]:
     tid = uuid.uuid4().hex[:8]
     conn = get_conn()
     try:
-        row = conn.execute("SELECT tokens_json FROM scenes WHERE id = ?", (scene_id,)).fetchone()
+        row = conn.execute(
+            "SELECT tokens_json FROM scenes WHERE id = ?", (scene_id,)
+        ).fetchone()
         if not row:
             raise HTTPException(404, "Scene not found")
         tokens = json.loads(row["tokens_json"])
         tokens.append({"id": tid, **body.model_dump()})
         with conn:
-            conn.execute("UPDATE scenes SET tokens_json = ? WHERE id = ?", (json.dumps(tokens), scene_id))
+            conn.execute(
+                "UPDATE scenes SET tokens_json = ? WHERE id = ?",
+                (json.dumps(tokens), scene_id),
+            )
     finally:
         conn.close()
     await broadcast_state()
@@ -637,7 +735,9 @@ async def add_token(scene_id: str, body: TokenIn) -> dict[str, Any]:
 async def patch_token(scene_id: str, token_id: str, body: TokenPatch) -> dict[str, Any]:
     conn = get_conn()
     try:
-        row = conn.execute("SELECT tokens_json FROM scenes WHERE id = ?", (scene_id,)).fetchone()
+        row = conn.execute(
+            "SELECT tokens_json FROM scenes WHERE id = ?", (scene_id,)
+        ).fetchone()
         if not row:
             raise HTTPException(404, "Scene not found")
         tokens = json.loads(row["tokens_json"])
@@ -651,7 +751,10 @@ async def patch_token(scene_id: str, token_id: str, body: TokenPatch) -> dict[st
                     t["hidden"] = body.hidden
                 break
         with conn:
-            conn.execute("UPDATE scenes SET tokens_json = ? WHERE id = ?", (json.dumps(tokens), scene_id))
+            conn.execute(
+                "UPDATE scenes SET tokens_json = ? WHERE id = ?",
+                (json.dumps(tokens), scene_id),
+            )
     finally:
         conn.close()
     await broadcast_state()
@@ -662,12 +765,17 @@ async def patch_token(scene_id: str, token_id: str, body: TokenPatch) -> dict[st
 async def delete_token(scene_id: str, token_id: str) -> dict[str, Any]:
     conn = get_conn()
     try:
-        row = conn.execute("SELECT tokens_json FROM scenes WHERE id = ?", (scene_id,)).fetchone()
+        row = conn.execute(
+            "SELECT tokens_json FROM scenes WHERE id = ?", (scene_id,)
+        ).fetchone()
         if not row:
             raise HTTPException(404, "Scene not found")
         tokens = [t for t in json.loads(row["tokens_json"]) if t["id"] != token_id]
         with conn:
-            conn.execute("UPDATE scenes SET tokens_json = ? WHERE id = ?", (json.dumps(tokens), scene_id))
+            conn.execute(
+                "UPDATE scenes SET tokens_json = ? WHERE id = ?",
+                (json.dumps(tokens), scene_id),
+            )
     finally:
         conn.close()
     await broadcast_state()
@@ -702,15 +810,21 @@ async def do_roll(body: RollIn) -> dict[str, Any]:
     conn = get_conn()
     try:
         try:
-            extra_mod, bonus_detail = eval_bonus_modifier(body.modifier, body.forced_bonus_rolls)
+            extra_mod, bonus_detail = eval_bonus_modifier(
+                body.modifier, body.forced_bonus_rolls
+            )
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
 
         if body.entity_id:
-            row = conn.execute("SELECT name, data_json FROM entities WHERE id = ?", (body.entity_id,)).fetchone()
+            row = conn.execute(
+                "SELECT name, data_json FROM entities WHERE id = ?", (body.entity_id,)
+            ).fetchone()
             if row:
                 actor = row["name"]
-                formula = _resolve_placeholders(formula, json.loads(row["data_json"]), extra_mod)
+                formula = _resolve_placeholders(
+                    formula, json.loads(row["data_json"]), extra_mod
+                )
         elif extra_mod and not formula.lower().startswith("coc"):
             formula = f"{formula}{extra_mod:+d}"
 
@@ -731,13 +845,17 @@ async def do_roll(body: RollIn) -> dict[str, Any]:
             )
             if result.get("mode") == "daggerheart":
                 if result.get("tag") == "Fear":
-                    f_row = conn.execute("SELECT value_json FROM trackers WHERE key = 'fear_pool'").fetchone()
+                    f_row = conn.execute(
+                        "SELECT value_json FROM trackers WHERE key = 'fear_pool'"
+                    ).fetchone()
                     cur_fear = int(json.loads(f_row["value_json"])) if f_row else 3
                     conn.execute(
                         "INSERT OR REPLACE INTO trackers (key, value_json) VALUES ('fear_pool', ?)",
                         (json.dumps(min(12, cur_fear + 1)),),
                     )
-                c_row = conn.execute("SELECT value_json FROM trackers WHERE key = 'countdowns'").fetchone()
+                c_row = conn.execute(
+                    "SELECT value_json FROM trackers WHERE key = 'countdowns'"
+                ).fetchone()
                 cds = json.loads(c_row["value_json"]) if c_row else []
                 changed = False
                 for c in cds:
@@ -752,7 +870,13 @@ async def do_roll(body: RollIn) -> dict[str, Any]:
     finally:
         conn.close()
     await broadcast_state()
-    return {"ok": True, "actor": actor, "label": body.label, "visibility": vis, "result": result}
+    return {
+        "ok": True,
+        "actor": actor,
+        "label": body.label,
+        "visibility": vis,
+        "result": result,
+    }
 
 
 @app.delete("/api/rolls")
@@ -770,8 +894,20 @@ async def clear_rolls() -> dict[str, Any]:
 @app.post("/api/upload")
 async def upload_file(file: UploadFile = File(...)) -> dict[str, str]:
     suffix = (Path(file.filename or "map.png").suffix or ".png").lower()
-    if suffix not in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp3", ".ogg", ".wav", ".m4a"}:
-        raise HTTPException(400, "Formato inválido (use PNG/JPG/WEBP/GIF ou MP3/OGG/WAV/M4A).")
+    if suffix not in {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".webp",
+        ".gif",
+        ".mp3",
+        ".ogg",
+        ".wav",
+        ".m4a",
+    }:
+        raise HTTPException(
+            400, "Formato inválido (use PNG/JPG/WEBP/GIF ou MP3/OGG/WAV/M4A)."
+        )
     filename = f"{uuid.uuid4().hex[:10]}{suffix}"
     dest = UPLOADS_DIR / filename
     dest.write_bytes(await file.read())
