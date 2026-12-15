@@ -150,6 +150,18 @@ body {
   white-space: nowrap;
 }
 
+.res-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 520px) {
+  .res-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .workspace {
   display: grid;
   grid-template-columns: 1fr 376px;

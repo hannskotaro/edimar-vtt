@@ -79,6 +79,7 @@ export default function App() {
   const [showChatHelp, setShowChatHelp] = useState(false);
   const [dice3d, setDice3d] = useState(() => localStorage.getItem("edimar_vtt_3d") !== "0");
   const [topbarExpanded, setTopbarExpanded] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [showAudio, setShowAudio] = useState(false);
   const [localVol, setLocalVol] = useState(() => Number(localStorage.getItem("edimar_vtt_vol") ?? "1"));
   const [localMuted, setLocalMuted] = useState(() => localStorage.getItem("edimar_vtt_mute") === "1");
@@ -227,6 +228,7 @@ export default function App() {
         setDismissedHandout(state.handout_url);
         return;
       }
+      if (showHelp) { setShowHelp(false); return; }
       if (showAudio) { setShowAudio(false); return; }
       if (showCombat) { setShowCombat(false); return; }
       if (showCountdowns) { setShowCountdowns(false); return; }
@@ -683,6 +685,15 @@ export default function App() {
             onClick={() => setTopbarExpanded((v) => !v)}
           >
             {topbarExpanded ? "Menos" : "Mais"}
+          </button>
+          <button
+            type="button"
+            className={`topbar-secondary ${showHelp ? "btn-active" : ""}`}
+            aria-label="Guia rápido de comandos e atalhos"
+            title="Guia rápido de comandos e atalhos"
+            onClick={() => { setShowHelp((v) => !v); setShowCountdowns(false); setShowCombat(false); setShowAudio(false); }}
+          >
+            ?
           </button>
           <span className="badge">{currentUser.name}{isGm ? " (GM)" : ""}</span>
           <button onClick={logoutUser}>Trocar Perfil</button>
@@ -1327,15 +1338,31 @@ export default function App() {
         />
       )}
 
-      {(showCountdowns || showCombat || showAudio) && (
+      {(showCountdowns || showCombat || showAudio || showHelp) && (
         <div
           style={{ position: "fixed", inset: 0, zIndex: 38 }}
           onClick={() => {
             setShowCountdowns(false);
             setShowCombat(false);
             setShowAudio(false);
+            setShowHelp(false);
           }}
         />
+      )}
+
+      {showHelp && (
+        <div className="topbar-popover" style={{ width: 320 }}>
+          <div className="row-between">
+            <strong style={{ fontSize: 13 }}>Guia Rápido do VTT</strong>
+            <button onClick={() => setShowHelp(false)}>Fechar</button>
+          </div>
+          <div className="card" style={{ fontSize: 12, display: "flex", flexDirection: "column", gap: 6 }}>
+            <div><strong>Dados no Chat:</strong> <code>/r 2d6</code>, <code>/r 1d6</code>, <code>/r d20+5</code></div>
+            <div><strong>Atalhos:</strong> <code>M</code> mutar áudio · {activeSystem === "bloodhound" ? <><code>R</code> régua · </> : null}<code>Esc</code> fechar janelas</div>
+            <div><strong>Tokens:</strong> Arraste para mover · Duplo-clique abre ficha · Botão direito oculta · <code>Delete</code> remove</div>
+            <div><strong>Ficha:</strong> Em <strong>Travada</strong>, use <code>-</code>/<code>+</code> para ajuste rápido automático; destrave para editar atributos.</div>
+          </div>
+        </div>
       )}
 
       {showCountdowns && (
@@ -1680,6 +1707,7 @@ export default function App() {
               <div className="row-between" style={{ fontSize: 12 }}>
                 <span>Meu Volume ({localMuted ? "Mudo" : `${Math.round(localVol * 100)}%`})</span>
                 <button
+                  title={localMuted ? "Desmutar meu áudio (atalho: M)" : "Mutar meu áudio (atalho: M)"}
                   onClick={() => {
                     const next = !localMuted;
                     localStorage.setItem("edimar_vtt_mute", next ? "1" : "0");

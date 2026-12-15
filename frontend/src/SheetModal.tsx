@@ -614,7 +614,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
 
         {resDefs.length > 0 && (
           <>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(136px, 1fr))", gap: 6 }}>
+          <div className="res-grid">
             {resDefs.map((r) => {
               const curVal = resources[r.key] ?? 0;
               const adjustRes = async (delta: number) => {
@@ -660,7 +660,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
                       }}
                       disabled={locked || readOnly}
                       value={curVal}
-                      onChange={(e) => setRes(r.key, Number(e.target.value))}
+                      onChange={(e) => setRes(r.key, Math.max(0, Number(e.target.value) || 0))}
                     />
                     <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving || readOnly} style={{ padding: "2px 6px" }} title={`Ajuste rápido: aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
                     <span style={{ color: "var(--text-muted)" }}>/</span>
@@ -675,7 +675,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
                       }}
                       disabled={locked || readOnly}
                       value={resources[r.maxKey] ?? 0}
-                      onChange={(e) => setRes(r.maxKey, Number(e.target.value))}
+                      onChange={(e) => setRes(r.maxKey, Math.max(0, Number(e.target.value) || 0))}
                     />
                   </div>
                 </div>
@@ -883,9 +883,9 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
                     { title: "Gerais", items: [] },
                   ];
                   for (const opt of currentTab.toggles.options) {
-                    if (/sangra|envenen|queim|asfix|exaust|cansad|ferid|machuc|doen/i.test(opt)) groups[0].items.push(opt);
-                    else if (/atord|caíd|caid|imobil|agarr|desarm|ceg|surd|derrub|paralis|incapac/i.test(opt)) groups[1].items.push(opt);
-                    else if (/amedront|confus|enlouqu|alucin|perturb|pânico|panico|insan|fúria|furia/i.test(opt)) groups[2].items.push(opt);
+                    if (/sangra|envenen|queim|asfix|exaust|cansad|ferid|machuc|doen|morrend|hemorrag|incendi|intoxic/i.test(opt)) groups[0].items.push(opt);
+                    else if (/atord|caíd|caid|imobil|agarr|desarm|ceg|surd|derrub|paralis|incapac|inconscien/i.test(opt)) groups[1].items.push(opt);
+                    else if (/amedront|confus|enlouqu|loucur|alucin|perturb|pânico|panico|insan|fúria|furia/i.test(opt)) groups[2].items.push(opt);
                     else groups[3].items.push(opt);
                   }
                   return (
