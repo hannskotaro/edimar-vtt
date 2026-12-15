@@ -113,13 +113,19 @@ function TokenForm({ token, players, save }: {
               value={vision.owner} onChange={(e) => setVision({ ...vision, owner: e.target.value })} />
             <datalist id="fog-player-names">{players.map((player) => <option key={player} value={player} />)}</datalist>
           </label>
-          {fields.map(({ key, label, min, max }) => (
-            <label key={key}>
-              {label}
-              <input type="number" min={min} max={max} required value={Number.isNaN(vision[key]) ? "" : vision[key]}
-                onChange={(e) => setVision({ ...vision, [key]: e.target.valueAsNumber })} />
-            </label>
-          ))}
+          {fields.map(({ key, label, min, max }) => {
+            const val = vision[key];
+            const meters = key === "range" || key === "darkvision" || key === "tremorsense"
+              ? ` · ≈${(((Number.isNaN(val) ? 0 : val) / 50) * 1.5).toFixed(1)}m`
+              : "";
+            return (
+              <label key={key}>
+                {label}{meters}
+                <input type="number" min={min} max={max} required value={Number.isNaN(val) ? "" : val}
+                  onChange={(e) => setVision({ ...vision, [key]: e.target.valueAsNumber })} />
+              </label>
+            );
+          })}
           <small>Direção: 0° direita, 90° baixo, 180° esquerda, 270° cima.</small>
           <small>Vibrações detectam tokens através de barreiras sem revelar o mapa.</small>
           <label>

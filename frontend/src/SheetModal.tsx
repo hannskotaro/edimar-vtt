@@ -83,28 +83,31 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
   }, [entity, locked]);
   const isDirty = !locked && JSON.stringify(draft) !== JSON.stringify(entity);
   const [dragOverItem, setDragOverItem] = useState(false);
+  const modalRef = useRef<HTMLDivElement>(null);
   const [winPos, setWinPos] = useState(() => ({
-    x: Math.max(16, Math.round((window.innerWidth - 360) / 2 - 330)),
+    x: Math.max(8, Math.min(window.innerWidth - 692, Math.round((window.innerWidth - 360) / 2 - 330))),
     y: 62,
   }));
   const dragWinRef = useRef<{ sx: number; sy: number; wx: number; wy: number } | null>(null);
   useEffect(() => {
+    const clampPos = (x: number, y: number) => {
+      const w = modalRef.current?.offsetWidth || 680;
+      const maxX = Math.max(8, window.innerWidth - Math.min(w, window.innerWidth - 16) - 8);
+      return {
+        x: Math.max(8, Math.min(maxX, x)),
+        y: Math.max(8, Math.min(window.innerHeight - 60, y)),
+      };
+    };
     const onMove = (e: PointerEvent) => {
       const d = dragWinRef.current;
       if (!d) return;
-      setWinPos({
-        x: Math.max(0, Math.min(window.innerWidth - 180, d.wx + (e.clientX - d.sx))),
-        y: Math.max(0, Math.min(window.innerHeight - 60, d.wy + (e.clientY - d.sy))),
-      });
+      setWinPos(clampPos(d.wx + (e.clientX - d.sx), d.wy + (e.clientY - d.sy)));
     };
     const onUp = () => {
       dragWinRef.current = null;
     };
     const onResize = () => {
-      setWinPos((p) => ({
-        x: Math.max(0, Math.min(window.innerWidth - 180, p.x)),
-        y: Math.max(0, Math.min(window.innerHeight - 60, p.y)),
-      }));
+      setWinPos((p) => clampPos(p.x, p.y));
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -367,6 +370,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
   return (
     <>
       <div
+        ref={modalRef}
         role="dialog"
         aria-modal="false"
         aria-label={`Ficha de ${draft.name}`}
@@ -490,6 +494,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
             ) : (
             <button
               className={locked ? "" : "primary"}
+              style={locked ? { color: "var(--text-muted)", borderColor: "var(--slate)" } : undefined}
               onClick={() => {
                 if (!locked && isDirty) {
                   setConfirmAction("discard");
@@ -549,6 +554,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
             </button>
             <button onClick={() => setMinimized(true)}>Minimizar</button>
             <button
+              aria-label="Fechar ficha"
               onClick={() => {
                 if (isDirty) {
                   setConfirmAction("close");
@@ -588,8 +594,15 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
           </div>
         )}
 
+        {!readOnly && !locked && (
+          <div style={{ fontSize: 11.5, color: "var(--accent)", background: "rgba(91, 192, 190, 0.1)", border: "1px solid var(--slate)", borderRadius: 4, padding: "4px 8px" }}>
+            Modo edição ativo — clique em <strong>Salvar</strong> ao concluir.
+          </div>
+        )}
+
         {resDefs.length > 0 && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(185px, 1fr))", gap: 6 }}>
+          <>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(136px, 1fr))", gap: 6 }}>
             {resDefs.map((r) => {
               const curVal = resources[r.key] ?? 0;
               const adjustRes = async (delta: number) => {
@@ -641,6 +654,12 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
               );
             })}
           </div>
+          {locked && !readOnly && (
+            <div style={{ fontSize: 11, color: "var(--text-muted)" }}>
+              Modo jogo: botões <code>-</code>/<code>+</code> salvam automaticamente; clique em <strong>Travada</strong> para editar atributos.
+            </div>
+          )}
+          </>
         )}
         {resError && <div style={{ fontSize: 11.5, color: "#fca5a5" }}>{resError}</div>}
 

@@ -83,6 +83,7 @@ export function MapStage({
   const [fogDraft, setFogDraft] = useState<{ start: MapPoint; end: MapPoint } | null>(null);
   const [savingFog, setSavingFog] = useState(false);
   const [fogError, setFogError] = useState(false);
+  const [pillCollapsed, setPillCollapsed] = useState(() => window.innerWidth < 900);
   const [exploredPolys, setExploredPolys] = useState<MapPoint[][]>([]);
   const exploredSigRef = useRef("");
   const fogDragRef = useRef<{ pointerId: number; start: MapPoint; tool: FogTool } | null>(null);
@@ -473,7 +474,7 @@ export function MapStage({
               transform: `translate(-50%, -50%) scale(${1 / zoom})`,
             }}
             title={open ? `Fechar porta ${i + 1}` : `Abrir porta ${i + 1}`}
-            aria-label={open ? `Fechar porta ${i + 1}` : `Abrir porta ${i + 1}`}
+            aria-label={`Porta ${i + 1}: ${open ? "Aberta (clique para fechar)" : "Fechada (clique para abrir)"}`}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => void saveFog({ action: "barrier", id, barrier: { a, b, kind: "door", open: !open } })}
           >
@@ -645,11 +646,42 @@ export function MapStage({
 
       <div className="scene-pill" onPointerDown={(e) => e.stopPropagation()} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <strong>{scene.name}</strong>
-        {scene.notes && <span style={{ color: "var(--text-muted)" }}>{scene.notes}</span>}
-        {!viewAsGm && vision.dynamic && !vision.hasViewers && (
-          <span style={{ color: "var(--text-muted)" }}>Sem fonte de visão para este perfil</span>
-        )}
+        {!pillCollapsed && scene.notes && <span style={{ color: "var(--text-muted)" }}>{scene.notes}</span>}
+        <button
+          type="button"
+          aria-label={pillCollapsed ? "Expandir descrição da cena" : "Recolher descrição da cena"}
+          onClick={() => setPillCollapsed((v) => !v)}
+          style={{ padding: "1px 6px", fontSize: 11 }}
+        >
+          {pillCollapsed ? "+" : "−"}
+        </button>
       </div>
+
+      {!viewAsGm && vision.dynamic && !vision.hasViewers && (
+        <div
+          role="status"
+          onPointerDown={(e) => e.stopPropagation()}
+          style={{
+            position: "absolute",
+            left: "50%",
+            top: "50%",
+            transform: "translate(-50%, -50%)",
+            maxWidth: 340,
+            background: "rgba(11, 19, 43, 0.92)",
+            border: "1px solid var(--slate)",
+            borderRadius: 8,
+            padding: "12px 14px",
+            textAlign: "center",
+            fontSize: 12.5,
+            zIndex: 12,
+          }}
+        >
+          <strong>Visão oculta neste mapa</strong>
+          <div style={{ color: "var(--text-muted)", marginTop: 4 }}>
+            Você ainda não tem um token com visão nesta cena. Peça ao Mestre ou adicione seu personagem na aba <strong>Atores</strong>.
+          </div>
+        </div>
+      )}
 
       <div className="stage-controls-bar" onPointerDown={(e) => e.stopPropagation()}>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>

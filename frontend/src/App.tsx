@@ -62,6 +62,7 @@ export default function App() {
   const [dismissedOnboarding, setDismissedOnboarding] = useState(false);
   const [compSearch, setCompSearch] = useState("");
   const [compCat, setCompCat] = useState("Todos");
+  const [compLimit, setCompLimit] = useState(30);
   const [compTargetId, setCompTargetId] = useState("");
   const [compNotice, setCompNotice] = useState<string | null>(null);
   const [showNewHb, setShowNewHb] = useState(false);
@@ -162,6 +163,12 @@ export default function App() {
     setRollText("");
     setOpenEntityId(null);
   }, [state?.active_system]);
+
+  useEffect(() => {
+    if (tab === "chat" && chatBodyRef.current) {
+      chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
+    }
+  }, [tab, state?.roll_logs.length]);
 
   useEffect(() => {
     const el = audioRef.current;
@@ -345,24 +352,31 @@ export default function App() {
                 </div>
               )}
               {state.active_system ? (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!guestName.trim()) return;
-                    selectUser({ name: guestName.trim(), isGm: false });
-                  }}
-                  style={{ borderTop: "1px solid var(--slate)", paddingTop: 10, display: "flex", gap: 6 }}
-                >
-                  <input
-                    style={{ flex: 1 }}
-                    placeholder="Outro jogador (nome)..."
-                    value={guestName}
-                    onChange={(e) => setGuestName(e.target.value)}
-                  />
-                  <button type="submit" disabled={!guestName.trim()}>
-                    Entrar
-                  </button>
-                </form>
+                <>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!guestName.trim()) return;
+                      selectUser({ name: guestName.trim(), isGm: false });
+                    }}
+                    style={{ borderTop: "1px solid var(--slate)", paddingTop: 10, display: "flex", gap: 6 }}
+                  >
+                    <input
+                      style={{ flex: 1 }}
+                      placeholder="Outro jogador (nome)..."
+                      value={guestName}
+                      onChange={(e) => setGuestName(e.target.value)}
+                    />
+                    <button type="submit" disabled={!guestName.trim()}>
+                      Entrar
+                    </button>
+                  </form>
+                  <div style={{ fontSize: 11.5, color: PRESET_PROFILES.some((p) => p.name.toLowerCase() === guestName.trim().toLowerCase()) ? "#fbbf24" : "var(--text-muted)" }}>
+                    {PRESET_PROFILES.some((p) => p.name.toLowerCase() === guestName.trim().toLowerCase())
+                      ? "Esse nome já existe nos perfis acima — entrar compartilhará o mesmo perfil."
+                      : "Use um nome único para entrar como convidado."}
+                  </div>
+                </>
               ) : (
                 <div style={{ borderTop: "1px solid var(--slate)", paddingTop: 10, fontSize: 12, color: "var(--text-muted)" }}>
                   Aguardando um GM escolher o sistema da sessão...
@@ -686,10 +700,12 @@ export default function App() {
               <IconUsers />
               <span>Atores ({visibleEntities.length})</span>
             </button>
-            <button className={`tab-btn ${tab === "scenes" ? "active" : ""}`} onClick={() => setTab("scenes")}>
-              <IconMap />
-              <span>Cenas ({state.scenes.length})</span>
-            </button>
+            {isGm && (
+              <button className={`tab-btn ${tab === "scenes" ? "active" : ""}`} onClick={() => setTab("scenes")}>
+                <IconMap />
+                <span>Cenas ({state.scenes.length})</span>
+              </button>
+            )}
             <button className={`tab-btn ${tab === "compendium" ? "active" : ""}`} onClick={() => setTab("compendium")}>
               <IconShield />
               <span>Compêndio</span>
@@ -994,24 +1010,32 @@ export default function App() {
               {isGm && (
                 <>
                   <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                    <div className="section-label" style={{ marginBottom: 2 }}>Subir backdrop/mapa na cena ativa</div>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleUploadMap(f);
-                      }}
-                    />
-                    <div className="section-label" style={{ marginTop: 6, marginBottom: 2 }}>Mostrar Handout aos Jogadores</div>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleDropHandout(f);
-                      }}
-                    />
+                    <div className="section-label" style={{ marginBottom: 2 }}>Cenário da cena ativa</div>
+                    <label className="btn-file-label">
+                      <span>Subir mapa ou backdrop (imagem)</span>
+                      <input
+                        className="sr-only"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleUploadMap(f);
+                        }}
+                      />
+                    </label>
+                    <div className="section-label" style={{ marginTop: 6, marginBottom: 2 }}>Handout</div>
+                    <label className="btn-file-label">
+                      <span>Mostrar Handout aos Jogadores</span>
+                      <input
+                        className="sr-only"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleDropHandout(f);
+                        }}
+                      />
+                    </label>
                   </div>
 
                   <div className="card" style={{ display: "flex", gap: 6 }}>
@@ -1115,10 +1139,20 @@ export default function App() {
                   <input
                     placeholder="Buscar no compêndio..."
                     value={compSearch}
-                    onChange={(e) => setCompSearch(e.target.value)}
+                    onChange={(e) => {
+                      setCompSearch(e.target.value);
+                      setCompLimit(30);
+                    }}
                   />
                   <div style={{ display: "flex", gap: 6 }}>
-                    <select style={{ flex: 1 }} value={compCat} onChange={(e) => setCompCat(e.target.value)}>
+                    <select
+                      style={{ flex: 1 }}
+                      value={compCat}
+                      onChange={(e) => {
+                        setCompCat(e.target.value);
+                        setCompLimit(30);
+                      }}
+                    >
                       {cats.map((c) => (
                         <option key={c} value={c}>{c === "Todos" ? "Todas categorias" : c}</option>
                       ))}
@@ -1151,7 +1185,7 @@ export default function App() {
                   </div>
                 )}
 
-                {filtered.map((item) => (
+                {filtered.slice(0, compLimit).map((item) => (
                   <div
                     key={item.id}
                     className="card"
@@ -1212,6 +1246,15 @@ export default function App() {
                     </div>
                   </div>
                 ))}
+                {filtered.length > compLimit && (
+                  <button
+                    type="button"
+                    onClick={() => setCompLimit((n) => n + 30)}
+                    style={{ width: "100%" }}
+                  >
+                    Mostrar mais ({filtered.length - compLimit} restantes)
+                  </button>
+                )}
               </div>
             );
           })()}
@@ -1708,32 +1751,35 @@ export default function App() {
                   ))}
                 </div>
                 <div className="card" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <div className="section-label" style={{ marginBottom: 0 }}>Subir MP3 / OGG / WAV</div>
-                  <input
-                    type="file"
-                    accept="audio/*"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      if (!f) return;
-                      try {
-                        const form = new FormData();
-                        form.append("file", f);
-                        const res = await fetch("/api/upload", { method: "POST", body: form });
-                        if (!res.ok) {
-                          const err = await res.json().catch(() => null);
-                          showError(err?.detail ?? "Falha ao enviar áudio.");
-                          return;
+                  <label className="btn-file-label">
+                    <span>Subir MP3 / OGG / WAV</span>
+                    <input
+                      className="sr-only"
+                      type="file"
+                      accept="audio/*"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
+                        try {
+                          const form = new FormData();
+                          form.append("file", f);
+                          const res = await fetch("/api/upload", { method: "POST", body: form });
+                          if (!res.ok) {
+                            const err = await res.json().catch(() => null);
+                            showError(err?.detail ?? "Falha ao enviar áudio.");
+                            return;
+                          }
+                          const { url } = await res.json();
+                          const title = f.name.replace(/\.[^.]+$/, "");
+                          await api("/api/trackers/audio", "POST", { action: "add_track", title, url });
+                        } catch {
+                          showError("Erro de rede ao enviar áudio.");
+                        } finally {
+                          e.target.value = "";
                         }
-                        const { url } = await res.json();
-                        const title = f.name.replace(/\.[^.]+$/, "");
-                        await api("/api/trackers/audio", "POST", { action: "add_track", title, url });
-                      } catch {
-                        showError("Erro de rede ao enviar áudio.");
-                      } finally {
-                        e.target.value = "";
-                      }
-                    }}
-                  />
+                      }}
+                    />
+                  </label>
                   <div style={{ display: "flex", gap: 4 }}>
                     <input
                       style={{ flex: 1, minWidth: 0 }}
@@ -1750,11 +1796,16 @@ export default function App() {
                     <button
                       className="primary"
                       onClick={() => {
-                        if (!newTrackUrl.trim()) return;
+                        const url = newTrackUrl.trim();
+                        if (!url) return;
+                        if (!/^https?:\/\/|^\/uploads\//i.test(url)) {
+                          showError("URL inválida: informe um link http(s):// ou /uploads/...");
+                          return;
+                        }
                         api("/api/trackers/audio", "POST", {
                           action: "add_track",
                           title: newTrackTitle.trim() || "Faixa",
-                          url: newTrackUrl.trim(),
+                          url,
                         });
                         setNewTrackTitle("");
                         setNewTrackUrl("");
