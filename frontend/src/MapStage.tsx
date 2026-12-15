@@ -84,6 +84,11 @@ export function MapStage({
   const [savingFog, setSavingFog] = useState(false);
   const [fogError, setFogError] = useState(false);
   const [pillCollapsed, setPillCollapsed] = useState(() => window.innerWidth < 900);
+  const [mapSize, setMapSize] = useState<{ width: number; height: number } | null>(null);
+
+  useEffect(() => {
+    setMapSize(null);
+  }, [scene?.id, scene?.background_url]);
 
   useEffect(() => {
     const onResize = () => {
@@ -425,7 +430,12 @@ export function MapStage({
       <div
         style={{
           position: "absolute",
-          inset: 0,
+          top: 0,
+          left: 0,
+          minWidth: "100%",
+          minHeight: "100%",
+          width: !scene.backdrop_mode && mapSize ? mapSize.width : "100%",
+          height: !scene.backdrop_mode && mapSize ? mapSize.height : "100%",
           transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           transformOrigin: "0 0",
         }}
@@ -435,6 +445,12 @@ export function MapStage({
             src={scene.background_url}
             alt={scene.name}
             className={scene.backdrop_mode ? "stage-backdrop-img" : "stage-map-img"}
+            onLoad={(e) => {
+              const { naturalWidth, naturalHeight } = e.currentTarget;
+              if (naturalWidth > 0 && naturalHeight > 0) {
+                setMapSize({ width: naturalWidth, height: naturalHeight });
+              }
+            }}
             style={scene.backdrop_mode && scene.fog ? {
               width: scene.fog.viewport_width,
               height: scene.fog.viewport_height,
