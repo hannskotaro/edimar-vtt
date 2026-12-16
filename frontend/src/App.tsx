@@ -210,6 +210,10 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       const inField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement | null)?.isContentEditable;
+      if (!inField && e.key === "?") {
+        setShowHelp((v) => !v);
+        return;
+      }
       if (!inField && (e.key === "m" || e.key === "M")) {
         setLocalMuted((m) => {
           const next = !m;
@@ -229,13 +233,14 @@ export default function App() {
         return;
       }
       if (showHelp) { setShowHelp(false); return; }
+      if (showChatHelp) { setShowChatHelp(false); return; }
       if (showAudio) { setShowAudio(false); return; }
       if (showCombat) { setShowCombat(false); return; }
       if (showCountdowns) { setShowCountdowns(false); return; }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [openEntityId, sheetMinimized, showNewHb, showWizard, pendingSystem, confirmKey, state?.handout_url, dismissedHandout, showHelp, showAudio, showCombat, showCountdowns]);
+  }, [openEntityId, sheetMinimized, showNewHb, showWizard, pendingSystem, confirmKey, state?.handout_url, dismissedHandout, showHelp, showChatHelp, showAudio, showCombat, showCountdowns]);
 
   if (!state) {
     return (
@@ -1357,7 +1362,14 @@ export default function App() {
             <button onClick={() => setShowHelp(false)}>Fechar</button>
           </div>
           <div className="card" style={{ fontSize: 12, display: "flex", flexDirection: "column", gap: 6 }}>
-            <div><strong>Dados no Chat:</strong> <code>/r 2d6</code>, <code>/r 1d6</code>, <code>/r d20+5</code></div>
+            <div>
+              <strong>Dados no Chat:</strong>{" "}
+              {activeSystem === "bloodhound" ? (
+                <><code>/r 2d6</code>, <code>/r 1d6</code>, <code>/r 1d3</code>, <code>/r 1d2</code></>
+              ) : (
+                <><code>/r d6</code>, <code>/r d20+5</code>, <code>/r d100</code></>
+              )}
+            </div>
             <div><strong>Atalhos:</strong> <code>M</code> mutar áudio · {activeSystem === "bloodhound" ? <><code>R</code> régua · </> : null}<code>+</code>/<code>-</code> zoom · <code>0</code> resetar câmera · <code>Esc</code> fechar janelas</div>
             <div><strong>Tokens:</strong> Arraste ou use <code>Setas</code> para mover · Duplo-clique abre ficha · Botão direito oculta · <code>Delete</code> remove</div>
             <div><strong>Mapa:</strong> Arraste no fundo para mover a câmera · Roda ou <code>-</code>/<code>+</code> para zoom</div>

@@ -830,6 +830,7 @@ export function MapStage({
                   </button>
                   {confirmTokId === selTok.id ? (
                     <>
+                      <span style={{ fontSize: 11, color: "#fca5a5" }}>Remover?</span>
                       <button
                         type="button"
                         className="btn-danger-solid"
