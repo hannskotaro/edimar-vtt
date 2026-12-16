@@ -2,6 +2,8 @@
 
 Virtual Tabletop (VTT) *self-hosted* em **Python (`FastAPI` + `WebSockets` + `SQLite` + `fastmcp`)** + **React / TypeScript / Vite**, com fichas *data-driven*, Fog of War dinâmica, dados 3D com física, áudio sincronizado e integração nativa com IA via **MCP**.
 
+![Edimar VTT em ação](docs/preview.jpg)
+
 ---
 
 ## Principais Recursos
