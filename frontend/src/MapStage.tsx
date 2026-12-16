@@ -86,7 +86,22 @@ export function MapStage({
   const [pillCollapsed, setPillCollapsed] = useState(() => window.innerWidth < 900);
   const [mapSize, setMapSize] = useState<{ width: number; height: number } | null>(null);
   const [undoNotice, setUndoNotice] = useState(false);
-  const lastTokenMoveRef = useRef<{ sid: string; tid: string; x: number; y: number } | null>(null);
+  const [canUndoMove, setCanUndoMove] = useState(false);
+  const tokenHistoryRef = useRef<Array<{ sid: string; tid: string; x: number; y: number }>>([]);
+
+  const undoLastMove = async () => {
+    const prev = tokenHistoryRef.current.pop();
+    setCanUndoMove(tokenHistoryRef.current.length > 0);
+    if (!prev) return;
+    try {
+      await onMoveToken(prev.sid, prev.tid, prev.x, prev.y);
+      setUndoNotice(true);
+      window.setTimeout(() => setUndoNotice(false), 1800);
+    } catch {
+      tokenHistoryRef.current.push(prev);
+      setCanUndoMove(true);
+    }
+  };
 
   useEffect(() => {
     setMapSize(null);
@@ -195,13 +210,9 @@ export function MapStage({
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement | null)?.isContentEditable) return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && lastTokenMoveRef.current) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && tokenHistoryRef.current.length > 0) {
         e.preventDefault();
-        const prev = lastTokenMoveRef.current;
-        lastTokenMoveRef.current = null;
-        setUndoNotice(true);
-        window.setTimeout(() => setUndoNotice(false), 1800);
-        void onMoveToken(prev.sid, prev.tid, prev.x, prev.y);
+        void undoLastMove();
         return;
       }
       if (e.key === "0") {
@@ -438,7 +449,8 @@ export function MapStage({
         if (pos) {
           const prevTok = scene.tokens.find((t) => t.id === tid);
           if (prevTok && (prevTok.x !== pos.x || prevTok.y !== pos.y)) {
-            lastTokenMoveRef.current = { sid: scene.id, tid, x: prevTok.x, y: prevTok.y };
+            tokenHistoryRef.current = [...tokenHistoryRef.current.slice(-9), { sid: scene.id, tid, x: prevTok.x, y: prevTok.y }];
+            setCanUndoMove(true);
           }
           await onMoveToken(scene.id, tid, pos.x, pos.y);
         }
@@ -595,7 +607,8 @@ export function MapStage({
                   const step = e.shiftKey ? 10 : (scene.grid_size || 50);
                   const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
                   const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
-                  lastTokenMoveRef.current = { sid: scene.id, tid: tok.id, x: tok.x, y: tok.y };
+                  tokenHistoryRef.current = [...tokenHistoryRef.current.slice(-9), { sid: scene.id, tid: tok.id, x: tok.x, y: tok.y }];
+                  setCanUndoMove(true);
                   await onMoveToken(scene.id, tok.id, Math.max(0, pos.x + dx), Math.max(0, pos.y + dy));
                 } else if ((e.key === "Delete" || e.key === "Backspace") && viewAsGm) {
                   e.preventDefault();
@@ -885,6 +898,16 @@ export function MapStage({
             </div>
           );
         })()}
+        {canUndoMove && (
+          <button
+            type="button"
+            style={{ padding: "4px 9px", fontSize: 11 }}
+            title="Desfazer último movimento de token (Ctrl+Z)"
+            onClick={() => void undoLastMove()}
+          >
+            ↺ Desfazer
+          </button>
+        )}
         {undoNotice && (
           <span role="status" style={{ fontSize: 11, color: "var(--accent)", fontWeight: 600 }}>
             Movimento desfeito ✓

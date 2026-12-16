@@ -581,7 +581,7 @@ export default function App() {
             </>
           )}
         </div>
-        <div className="topbar-right" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <div className="topbar-right">
           {activeSystem === "daggerheart" && (
             <>
               <span className="badge" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
