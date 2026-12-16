@@ -85,6 +85,7 @@ export function MapStage({
   const [fogError, setFogError] = useState(false);
   const [pillCollapsed, setPillCollapsed] = useState(() => window.innerWidth < 900);
   const [mapSize, setMapSize] = useState<{ width: number; height: number } | null>(null);
+  const lastTokenMoveRef = useRef<{ sid: string; tid: string; x: number; y: number } | null>(null);
 
   useEffect(() => {
     setMapSize(null);
@@ -193,6 +194,13 @@ export function MapStage({
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement | null)?.isContentEditable) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && lastTokenMoveRef.current) {
+        e.preventDefault();
+        const prev = lastTokenMoveRef.current;
+        lastTokenMoveRef.current = null;
+        void onMoveToken(prev.sid, prev.tid, prev.x, prev.y);
+        return;
+      }
       if (e.key === "0") {
         setZoom(1);
         setPan({ x: 0, y: 0 });
@@ -424,7 +432,13 @@ export function MapStage({
           delete next[tid];
           return next;
         });
-        if (pos) await onMoveToken(scene.id, tid, pos.x, pos.y);
+        if (pos) {
+          const prevTok = scene.tokens.find((t) => t.id === tid);
+          if (prevTok && (prevTok.x !== pos.x || prevTok.y !== pos.y)) {
+            lastTokenMoveRef.current = { sid: scene.id, tid, x: prevTok.x, y: prevTok.y };
+          }
+          await onMoveToken(scene.id, tid, pos.x, pos.y);
+        }
       }}
       onPointerCancel={cancelFogDrag}
       onLostPointerCapture={cancelFogDrag}
@@ -578,6 +592,7 @@ export function MapStage({
                   const step = e.shiftKey ? 10 : (scene.grid_size || 50);
                   const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
                   const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
+                  lastTokenMoveRef.current = { sid: scene.id, tid: tok.id, x: tok.x, y: tok.y };
                   await onMoveToken(scene.id, tok.id, Math.max(0, pos.x + dx), Math.max(0, pos.y + dy));
                 } else if ((e.key === "Delete" || e.key === "Backspace") && viewAsGm) {
                   e.preventDefault();
@@ -814,7 +829,7 @@ export function MapStage({
           return (
             <div className="stage-sel-actions">
               <strong style={{ fontSize: 11.5, color: "var(--accent)" }}>{selEnt?.name ?? "Token"}</strong>
-              <span className="topbar-secondary" style={{ fontSize: 10.5, color: "var(--text-muted)" }}>Setas · Del</span>
+              <span className="desktop-only-hint" style={{ fontSize: 10.5, color: "var(--text-muted)" }}>Setas · Del</span>
               {selEnt && (
                 <button type="button" style={{ padding: "4px 9px", fontSize: 11 }} onClick={() => onOpenEntity(selEnt.id)}>
                   Ficha
