@@ -321,6 +321,12 @@ body {
   align-items: flex-start;
   gap: 6px;
   cursor: default;
+  transition: bottom 0.16s ease;
+}
+
+.fog-controls.fog-lifted {
+  bottom: 68px;
+  max-height: calc(100% - 80px);
 }
 
 .fog-panel {
@@ -1197,6 +1203,11 @@ input:disabled, textarea:disabled {
     right: 16px;
     top: auto;
     bottom: 16px;
+  }
+
+  .sheet-minimized-bar {
+    max-width: calc(100vw - 24px);
+    flex-wrap: wrap;
   }
 
   .toast-error {

@@ -711,6 +711,7 @@ export default function App() {
           entities={state.entities}
           isGm={isGm}
           isBloodhound={activeSystem.startsWith("bloodhound")}
+          sheetMinimized={!!openEntityId && sheetMinimized}
           viewer={currentUser.name}
           playerNames={PRESET_PROFILES.filter((profile) => !profile.isGm).map((profile) => profile.name)}
           onMoveToken={async (sid, tid, x, y) => {

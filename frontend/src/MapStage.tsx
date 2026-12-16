@@ -10,6 +10,7 @@ interface Props {
   entities: Entity[];
   isGm: boolean;
   isBloodhound?: boolean;
+  sheetMinimized?: boolean;
   viewer: string;
   playerNames: string[];
   onMoveToken: (sceneId: string, tokenId: string, x: number, y: number) => Promise<void>;
@@ -54,6 +55,7 @@ export function MapStage({
   entities,
   isGm,
   isBloodhound = false,
+  sheetMinimized = false,
   viewer,
   playerNames,
   onMoveToken,
@@ -916,7 +918,7 @@ export function MapStage({
       </div>
 
       {isGm && (
-        <div className="fog-controls" onPointerDown={(e) => e.stopPropagation()}>
+        <div className={`fog-controls${sheetMinimized ? " fog-lifted" : ""}`} onPointerDown={(e) => e.stopPropagation()}>
           <button
             type="button"
             className={fogOpen ? "primary" : ""}
