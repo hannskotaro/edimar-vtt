@@ -845,7 +845,7 @@ export function MapStage({
           return (
             <div className="stage-sel-actions">
               <strong style={{ fontSize: 11.5, color: "var(--accent)" }}>{selEnt?.name ?? "Token"}</strong>
-              <span className="desktop-only-hint" style={{ fontSize: 10.5, color: "var(--text-muted)" }}>Setas · Ctrl+Z · Del</span>
+              <span className="desktop-only-hint" style={{ fontSize: 11, color: "#cbd5e1" }}>Setas · Ctrl+Z · Del</span>
               {selEnt && (
                 <button type="button" style={{ padding: "4px 9px", fontSize: 11 }} onClick={() => onOpenEntity(selEnt.id)}>
                   Ficha
