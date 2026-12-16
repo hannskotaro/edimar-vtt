@@ -700,8 +700,8 @@ export default function App() {
           >
             ? Guia
           </button>
-          <span className="badge">{currentUser.name}{isGm ? " (GM)" : ""}</span>
-          <button onClick={logoutUser}>Trocar Perfil</button>
+          <span className="badge topbar-secondary">{currentUser.name}{isGm ? " (GM)" : ""}</span>
+          <button className="topbar-secondary" onClick={logoutUser}>Trocar Perfil</button>
         </div>
       </header>
 
@@ -898,7 +898,7 @@ export default function App() {
                       setRollText(e.target.value);
                       setRollError(null);
                     }}
-                    placeholder={activeSystem === "bloodhound" ? "Mensagem ou /r 2d6, 1d6, 1d3" : "Mensagem ou /r d6, d20, d100"}
+                    placeholder={activeSystem.startsWith("bloodhound") ? "Mensagem ou /r 2d6, 1d6, 1d3" : "Mensagem ou /r d6, d20, d100"}
                   />
                   <button className="primary" type="submit">
                     <IconDice />
@@ -907,7 +907,7 @@ export default function App() {
                   <button
                     type="button"
                     aria-label="Ajuda de comandos e atalhos"
-                    title="Comandos /r e atalhos do mapa"
+                    title="Comandos /r e atalhos (Esc fecha)"
                     className={showChatHelp ? "btn-active" : undefined}
                     onClick={() => setShowChatHelp((v) => !v)}
                   >
@@ -918,14 +918,14 @@ export default function App() {
                   <div className="card" style={{ fontSize: 11, color: "var(--text-muted)", display: "flex", flexDirection: "column", gap: 3 }}>
                     <div>
                       <strong>Dados:</strong>{" "}
-                      {activeSystem === "bloodhound" ? (
+                      {activeSystem.startsWith("bloodhound") ? (
                         <><code>/r 2d6</code>, <code>/r 1d6</code>, <code>/r 1d3</code>, <code>/r 1d2</code></>
                       ) : (
                         <><code>/r d6</code>, <code>/r d20+5</code>, <code>/r d100</code></>
                       )}
                     </div>
                     <div><strong>Tokens:</strong> Duplo-clique abre ficha · Botão direito oculta · <code>Setas</code> movem · <code>Delete</code> remove</div>
-                    <div><strong>Atalhos:</strong> <code>M</code> mutar áudio · {activeSystem === "bloodhound" ? <><code>R</code> régua · </> : null}<code>+</code>/<code>-</code> zoom · <code>0</code> resetar câmera · <code>Esc</code> fechar popovers</div>
+                    <div><strong>Atalhos:</strong> <code>M</code> mutar áudio · {activeSystem.startsWith("bloodhound") ? <><code>R</code> régua · </> : null}<code>+</code>/<code>-</code> zoom · <code>0</code> resetar câmera · <code>Esc</code> fechar popovers</div>
                   </div>
                 )}
                 {rollError && <div style={{ color: "#f87171", fontSize: 11.5 }}>{rollError}</div>}
@@ -1364,13 +1364,13 @@ export default function App() {
           <div className="card" style={{ fontSize: 12, display: "flex", flexDirection: "column", gap: 6 }}>
             <div>
               <strong>Dados no Chat:</strong>{" "}
-              {activeSystem === "bloodhound" ? (
+              {activeSystem.startsWith("bloodhound") ? (
                 <><code>/r 2d6</code>, <code>/r 1d6</code>, <code>/r 1d3</code>, <code>/r 1d2</code></>
               ) : (
                 <><code>/r d6</code>, <code>/r d20+5</code>, <code>/r d100</code></>
               )}
             </div>
-            <div><strong>Atalhos:</strong> <code>M</code> mutar áudio · {activeSystem === "bloodhound" ? <><code>R</code> régua · </> : null}<code>+</code>/<code>-</code> zoom · <code>0</code> resetar câmera · <code>Esc</code> fechar janelas</div>
+            <div><strong>Atalhos:</strong> <code>M</code> mutar áudio · {activeSystem.startsWith("bloodhound") ? <><code>R</code> régua · </> : null}<code>+</code>/<code>-</code> zoom · <code>0</code> resetar câmera · <code>Esc</code> fechar janelas</div>
             <div><strong>Tokens:</strong> Arraste ou use <code>Setas</code> para mover · Duplo-clique abre ficha · Botão direito oculta · <code>Delete</code> remove</div>
             <div><strong>Mapa:</strong> Arraste no fundo para mover a câmera · Roda ou <code>-</code>/<code>+</code> para zoom</div>
             <div><strong>Ficha:</strong> Em <strong>Travada</strong>, use <code>-</code>/<code>+</code> para ajuste rápido automático; destrave para editar atributos.</div>

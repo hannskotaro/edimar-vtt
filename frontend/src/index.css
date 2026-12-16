@@ -118,6 +118,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.topbar-popover code,
+.sidebar code {
+  white-space: nowrap;
+}
+
 .topbar-mobile-more {
   display: none;
 }
@@ -1086,7 +1091,12 @@ input:disabled, textarea:disabled {
     overflow: visible;
   }
 
-  .topbar-mobile-more {
+  .topbar-popover code,
+.sidebar code {
+  white-space: nowrap;
+}
+
+.topbar-mobile-more {
     display: inline-flex;
   }
 
@@ -1119,6 +1129,13 @@ input:disabled, textarea:disabled {
 
   .fog-panel {
     max-height: 260px;
+    padding: 8px;
+    gap: 6px;
+    box-shadow: inset 0 -10px 12px -10px rgba(0, 0, 0, 0.55);
+  }
+
+  .fog-form {
+    gap: 5px;
   }
 
   .sheet-modal button,
