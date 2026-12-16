@@ -1112,8 +1112,13 @@ input:disabled, textarea:disabled {
     right: 12px;
     bottom: auto;
     left: auto;
+    max-height: calc(100% - 76px);
     flex-direction: column;
     align-items: flex-end;
+  }
+
+  .fog-panel {
+    max-height: 260px;
   }
 
   .sheet-modal button,

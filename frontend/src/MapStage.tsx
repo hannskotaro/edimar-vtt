@@ -198,6 +198,14 @@ export function MapStage({
         setPan({ x: 0, y: 0 });
         return;
       }
+      if (e.key === "+" || e.key === "=") {
+        setZoom((z) => Math.min(2.5, Number((z + 0.15).toFixed(2))));
+        return;
+      }
+      if (e.key === "-" || e.key === "_") {
+        setZoom((z) => Math.max(0.5, Number((z - 0.15).toFixed(2))));
+        return;
+      }
       if (isBloodhound && (e.key === "r" || e.key === "R")) {
         setRulerMode((v) => {
           const next = !v;
@@ -544,7 +552,7 @@ export function MapStage({
               key={tok.id}
               tabIndex={0}
               role="button"
-              aria-keyshortcuts="Enter Delete"
+              aria-keyshortcuts="Enter Delete ArrowUp ArrowDown ArrowLeft ArrowRight"
               aria-label={`Token ${ent?.name ?? "Desconhecido"}${obscured ? " (oculto)" : ""}`}
               className={`token ${obscured ? "hidden-token" : ""}`}
               style={{
@@ -565,6 +573,12 @@ export function MapStage({
                 } else if (e.key === "Enter" && ent && preview === null) {
                   e.preventDefault();
                   onOpenEntity(ent.id);
+                } else if (canMove && (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+                  e.preventDefault();
+                  const step = e.shiftKey ? 10 : (scene.grid_size || 50);
+                  const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
+                  const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
+                  await onMoveToken(scene.id, tok.id, Math.max(0, pos.x + dx), Math.max(0, pos.y + dy));
                 } else if ((e.key === "Delete" || e.key === "Backspace") && viewAsGm) {
                   e.preventDefault();
                   if (confirmTokId === tok.id) {
