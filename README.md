@@ -97,3 +97,14 @@ ngrok http 5173
 .\backend\.venv\Scripts\python.exe .\backend\test_backend.py
 cd frontend && npm run build
 ```
+
+---
+
+## Aviso de Fan Content & Créditos
+
+O **Edimar VTT** é um projeto aberto e **sem fins lucrativos**, desenvolvido para uso em mesas privadas entre amigos. Todos os direitos sobre marcas, regras, cenários e materiais originais pertencem aos seus respectivos criadores e editoras:
+
+- **Bloodhound: Diário do Sobrevivente** — *Hoshiyomi Studio & KREVO Publishing* ([bloodhound.lat](https://bloodhound.lat/))
+- **Daggerheart** — *Darrington Press* ([daggerheart.com](https://www.daggerheart.com/))
+- **Call of Cthulhu** — *Chaosium Inc.* ([chaosium.com](https://www.chaosium.com/))
+- **Mutants & Masterminds** — *Green Ronin Publishing* ([mutantsandmasterminds.com](https://mutantsandmasterminds.com/))
