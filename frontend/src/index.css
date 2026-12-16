@@ -1108,7 +1108,8 @@ input:disabled, textarea:disabled {
     display: none;
   }
 
-  .topbar-left {
+  .topbar-left,
+  .topbar-right {
     display: contents;
   }
 
@@ -1160,6 +1161,7 @@ input:disabled, textarea:disabled {
   .fog-controls button,
   .fog-panel select,
   .fog-panel input:not([type="checkbox"]),
+  .fog-panel label:has(input[type="checkbox"]),
   .sidebar button,
   .sidebar input,
   .sidebar select {

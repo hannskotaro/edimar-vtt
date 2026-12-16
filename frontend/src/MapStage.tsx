@@ -85,6 +85,7 @@ export function MapStage({
   const [fogError, setFogError] = useState(false);
   const [pillCollapsed, setPillCollapsed] = useState(() => window.innerWidth < 900);
   const [mapSize, setMapSize] = useState<{ width: number; height: number } | null>(null);
+  const [undoNotice, setUndoNotice] = useState(false);
   const lastTokenMoveRef = useRef<{ sid: string; tid: string; x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -198,6 +199,8 @@ export function MapStage({
         e.preventDefault();
         const prev = lastTokenMoveRef.current;
         lastTokenMoveRef.current = null;
+        setUndoNotice(true);
+        window.setTimeout(() => setUndoNotice(false), 1800);
         void onMoveToken(prev.sid, prev.tid, prev.x, prev.y);
         return;
       }
@@ -829,7 +832,7 @@ export function MapStage({
           return (
             <div className="stage-sel-actions">
               <strong style={{ fontSize: 11.5, color: "var(--accent)" }}>{selEnt?.name ?? "Token"}</strong>
-              <span className="desktop-only-hint" style={{ fontSize: 10.5, color: "var(--text-muted)" }}>Setas · Del</span>
+              <span className="desktop-only-hint" style={{ fontSize: 10.5, color: "var(--text-muted)" }}>Setas · Ctrl+Z · Del</span>
               {selEnt && (
                 <button type="button" style={{ padding: "4px 9px", fontSize: 11 }} onClick={() => onOpenEntity(selEnt.id)}>
                   Ficha
@@ -882,6 +885,11 @@ export function MapStage({
             </div>
           );
         })()}
+        {undoNotice && (
+          <span role="status" style={{ fontSize: 11, color: "var(--accent)", fontWeight: 600 }}>
+            Movimento desfeito ✓
+          </span>
+        )}
       </div>
 
       {isGm && (

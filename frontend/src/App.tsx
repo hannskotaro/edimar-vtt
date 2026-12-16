@@ -581,7 +581,7 @@ export default function App() {
             </>
           )}
         </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <div className="topbar-right" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           {activeSystem === "daggerheart" && (
             <>
               <span className="badge" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
@@ -1371,7 +1371,7 @@ export default function App() {
               )}
             </div>
             <div><strong>Atalhos:</strong> <code>M</code> mutar áudio · {activeSystem.startsWith("bloodhound") ? <><code>R</code> régua · </> : null}<code>+</code>/<code>-</code> zoom · <code>0</code> resetar câmera · <code>Esc</code> fechar janelas</div>
-            <div><strong>Tokens:</strong> Arraste ou use <code>Setas</code> para mover · Duplo-clique abre ficha · Botão direito oculta · <code>Delete</code> remove</div>
+            <div><strong>Tokens:</strong> Arraste ou use <code>Setas</code> para mover · <code>Ctrl+Z</code> desfaz · Duplo-clique abre ficha · Botão direito oculta · <code>Delete</code> remove</div>
             <div><strong>Mapa:</strong> Arraste no fundo para mover a câmera · Roda ou <code>-</code>/<code>+</code> para zoom</div>
             <div><strong>Ficha:</strong> Em <strong>Travada</strong>, use <code>-</code>/<code>+</code> para ajuste rápido automático; destrave para editar atributos.</div>
           </div>
