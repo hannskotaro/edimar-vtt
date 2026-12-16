@@ -12,10 +12,10 @@ Virtual Tabletop (VTT) *self-hosted* em **Python (`FastAPI` + `WebSockets` + `SQ
 - **Modos `Mapa` e `Backdrop` (Teatro da Mente):** zoom (`50%–250%`), pan, grid tático ajustado automaticamente às dimensões reais do mapa e *snap* de tokens.
 - **Fog of War Dinâmica:** raycasting com bordas suaves, paredes, janelas e portas interativas no mapa, luzes coloridas, `darkvision`, `tremorsense`, pré-visualização da visão por jogador para o Mestre e **memória de exploração**.
 - **Tokens & Handouts:** avatares personalizados na ficha e no token, ocultar/revelar para o Mestre, compartilhamento de handouts por Drag & Drop e histórico multi-step para desfazer movimentos (`Ctrl+Z` / `↺ Desfazer`).
-- **Régua Bloodhound:** medição em metros (`1,5m = 50px`, atalho `R` ou `Alt + arraste`) com cálculo automático de gasto em `PA` e alerta de `(Sobrepeso)`.
+- **Régua Tática:** medição em metros (`1,5m = 50px`, atalho `R` ou `Alt + arraste`) com cálculo automático de custo de deslocamento e alerta de `(Sobrepeso)` quando aplicável.
 
 ### Fichas, Compêndio & Dados 3D
-- **Fichas Flutuantes:** janelas móveis sem bloqueio do mapa, foto clicável no avatar, modo **Travada** (ajustes rápidos `-`/`+` com auto-save e `Desfazer`) vs **Editável**, e dock responsivo no mobile (`≤ 900px`).
+- **Fichas Flutuantes & Schemas Data-Driven:** janelas móveis sem bloqueio do mapa, foto clicável no avatar, modo **Travada** (ajustes rápidos `-`/`+` com auto-save e `Desfazer`) vs **Editável**, criação guiada por Wizard e dock responsivo no mobile (`≤ 900px`).
 - **Compêndio Híbrido:** itens *built-in* sincronizados do JSON + criação de `+ Homebrew`, com busca, filtro por categoria e Drag & Drop direto para a ficha.
 - **Dados 3D com Física (`@3d-dice/dice-box`):** resultados físicos enviados para validação das regras no backend, com toggle `3D: ON/OFF` individual.
 - **Chat `/r` & Combate:** rolagens públicas ou privadas para o Mestre, destaque de `Crítico!` / `Falha Crítica!`, e rastreador de **Iniciativa** (turnos e rodadas).
@@ -33,22 +33,13 @@ Virtual Tabletop (VTT) *self-hosted* em **Python (`FastAPI` + `WebSockets` + `SQ
 
 ---
 
-## Sistemas Incluídos
-
-- **Bloodhound RPG:** Wizard de criação guiada em 4 passos, Compêndio completo (espécies, classes, armas, armaduras, escudos, kits, runas e bestiário), fórmulas derivadas (`PV`, `SC`/`ST`, `PA`, `AA`, `TR`, `RN`, `Carga`), regra de Atributo Zerado (`1d6`) e gatilho de `+EXP`.
-- **Daggerheart:** rolagem com Dados de Dualidade (`Esperança` / `Medo`), pool de `Medo`, `Countdowns` e fichas de Adversários.
-- **Call of Cthulhu 7e:** suporte a dados de bônus/penalidade e empalamento.
-- **Mutantes & Malfeitores 3E:** graus de sucesso/falha e matriz de resistência/dano.
-
----
-
 ## Atalhos de Teclado
 
 | Atalho | Ação |
 |---|---|
 | `?` | Abrir/fechar o `Guia Rápido do VTT` |
 | `M` | Mutar/desmutar áudio local |
-| `R` | Ativar/desativar a Régua (Bloodhound) |
+| `R` | Ativar/desativar a Régua de distância |
 | `+` / `-` / `0` | Zoom in, zoom out e resetar câmera (`↺ Reset`) |
 | `Setas` (`Shift + Setas`) | Mover token selecionado (`10px` ajuste fino) |
 | `Ctrl+Z` | Desfazer último movimento de token |
