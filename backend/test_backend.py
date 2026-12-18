@@ -151,6 +151,17 @@ with tempfile.TemporaryDirectory() as tmp:
             r_reset = client.post("/api/trackers/combat", json={"action": "reset"}).json()["combat"]
             assert r_reset["active"] is False and r_reset["entries"] == []
 
+            r_many = client.post("/api/trackers/combat", json={
+                "action": "add_many",
+                "entries": [
+                    {"name": "Cão", "init": 2, "entity_id": "npc-cao"},
+                    {"name": "Vesper", "init": 4, "entity_id": "pc-vesper"},
+                    {"name": "Vesper", "init": 4, "entity_id": "pc-vesper"},
+                ],
+            }).json()["combat"]
+            assert [e["name"] for e in r_many["entries"]] == ["Vesper", "Cão"]
+            assert client.post("/api/trackers/combat", json={"action": "reset"}).json()["combat"]["entries"] == []
+
             st = client.get("/api/state").json()
             assert any(l["result"]["mode"] == "chat" and l["result"]["detail"] == "Teste de mesa" for l in st["roll_logs"])
             assert any(c["id"] == "bh-sp-felideo" for c in st["compendium"])

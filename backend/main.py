@@ -174,11 +174,12 @@ class ChatIn(BaseModel):
 
 
 class CombatIn(BaseModel):
-    action: str  # add | remove | next | prev | sort | reset | set_init
+    action: str  # add | add_many | remove | next | prev | sort | reset | set_init
     entry_id: str | None = None
     entity_id: str | None = None
     name: str | None = None
     init: int | None = None
+    entries: list[dict[str, Any]] | None = None
 
 
 class CompendiumIn(BaseModel):
@@ -307,6 +308,26 @@ async def update_combat(body: CombatIn) -> dict[str, Any]:
                 }
             )
             combat["active"] = True
+        elif body.action == "add_many" and body.entries:
+            existing_eids = {e.get("entity_id") for e in entries if e.get("entity_id")}
+            for item in body.entries:
+                name = str(item.get("name", "")).strip()
+                eid = item.get("entity_id")
+                if not name or (eid and eid in existing_eids):
+                    continue
+                if eid:
+                    existing_eids.add(eid)
+                entries.append(
+                    {
+                        "id": f"cmb-{uuid.uuid4().hex[:6]}",
+                        "name": name,
+                        "init": int(item.get("init") or 0),
+                        "entity_id": eid,
+                    }
+                )
+            entries.sort(key=lambda e: e.get("init", 0), reverse=True)
+            combat["turn_index"] = 0
+            combat["active"] = bool(entries)
         elif body.action == "remove" and body.entry_id:
             entries = [e for e in entries if e["id"] != body.entry_id]
             if not entries:

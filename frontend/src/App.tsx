@@ -1548,8 +1548,10 @@ export default function App() {
                         <>
                           <input
                             type="number"
-                            style={{ width: 52, padding: "2px 4px", fontSize: 12 }}
+                            className="num-no-spin"
+                            style={{ width: 42, padding: "2px 4px", fontSize: 12 }}
                             value={ce.init}
+                            title={activeSystem.startsWith("bloodhound") ? "Iniciativa (AGI)" : "Iniciativa"}
                             onChange={(e) =>
                               api("/api/trackers/combat", "POST", {
                                 action: "set_init",
@@ -1582,13 +1584,45 @@ export default function App() {
                     <button className="primary" onClick={() => api("/api/trackers/combat", "POST", { action: "next" })}>Próximo →</button>
                   </div>
                 )}
+                {activeScene && activeScene.tokens.length > 0 && (
+                  <button
+                    type="button"
+                    className={combat.entries.length === 0 ? "primary" : ""}
+                    style={{ width: "100%" }}
+                    title={activeSystem.startsWith("bloodhound") ? "Puxar tokens da cena ordenados por AGI" : "Puxar tokens da cena para a iniciativa"}
+                    onClick={() => {
+                      const batch = activeScene.tokens
+                        .map((tok) => {
+                          const ent = state.entities.find((e) => e.id === tok.entity_id);
+                          if (!ent) return null;
+                          const initVal = ent.system_id.startsWith("bloodhound")
+                            ? (ent.data.attributes?.["AGI"] ?? 0)
+                            : 10;
+                          return { name: ent.name, init: initVal, entity_id: ent.id };
+                        })
+                        .filter(Boolean);
+                      if (batch.length > 0) {
+                        api("/api/trackers/combat", "POST", { action: "add_many", entries: batch });
+                      }
+                    }}
+                  >
+                    {activeSystem.startsWith("bloodhound") ? "+ Tokens da Cena (AGI)" : "+ Tokens da Cena"}
+                  </button>
+                )}
                 <div style={{ display: "flex", gap: 4 }}>
                   <input
                     style={{ flex: 1, minWidth: 0 }}
                     placeholder="Combatente..."
                     list="combat-actors-list"
                     value={combatName}
-                    onChange={(e) => setCombatName(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCombatName(val);
+                      const match = visibleEntities.find((ent) => ent.name === val.trim());
+                      if (match && match.system_id.startsWith("bloodhound")) {
+                        setCombatInit(match.data.attributes?.["AGI"] ?? 0);
+                      }
+                    }}
                   />
                   <datalist id="combat-actors-list">
                     {visibleEntities.map((ent) => (
@@ -1597,10 +1631,11 @@ export default function App() {
                   </datalist>
                   <input
                     type="number"
-                    style={{ width: 54 }}
+                    className="num-no-spin"
+                    style={{ width: 46 }}
                     value={combatInit}
                     onChange={(e) => setCombatInit(Number(e.target.value) || 0)}
-                    title="Iniciativa / PA"
+                    title={activeSystem.startsWith("bloodhound") ? "Iniciativa (AGI)" : "Iniciativa"}
                   />
                   <button
                     className="primary"
