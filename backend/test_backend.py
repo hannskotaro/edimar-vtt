@@ -302,6 +302,21 @@ try:
     res = mcp_server.upsert_compendium_item(name="Adaga Rúnica", summary="1d6", data='{"power": {"rank": 1}}', item_id="hb-test")
     assert res["id"] == "hb-test" and captured["method"] == "POST" and captured["path"] == "/api/compendium"
     assert captured["payload"]["data"] == {"power": {"rank": 1}}
+
+    mcp_server.move_token("sc-1", "tok-1", x=300, y=250, hidden=False)
+    assert captured["method"] == "PATCH" and captured["path"] == "/api/scenes/sc-1/tokens/tok-1"
+    assert captured["payload"] == {"x": 300, "y": 250, "hidden": False}
+
+    mcp_server.remove_token("sc-1", "tok-1")
+    assert captured["method"] == "DELETE" and captured["path"] == "/api/scenes/sc-1/tokens/tok-1"
+
+    mcp_server.send_chat("O Cão avança!", actor="Narrador", visibility="public")
+    assert captured["method"] == "POST" and captured["path"] == "/api/chat"
+    assert captured["payload"]["message"] == "O Cão avança!"
+
+    mcp_server.update_combat("add_many", entries='[{"name": "Vesper", "init": 3, "entity_id": "pc-vesper"}]')
+    assert captured["method"] == "POST" and captured["path"] == "/api/trackers/combat"
+    assert captured["payload"]["entries"] == [{"name": "Vesper", "init": 3, "entity_id": "pc-vesper"}]
 finally:
     mcp_server._api = _orig_mcp_api
 

@@ -111,5 +111,57 @@ def upsert_compendium_item(
     })
 
 
+@mcp.tool()
+def move_token(
+    scene_id: str,
+    token_id: str,
+    x: float | None = None,
+    y: float | None = None,
+    hidden: bool | None = None,
+) -> dict[str, Any]:
+    """Move an existing token on the scene map or toggle its hidden state."""
+    payload: dict[str, Any] = {}
+    if x is not None:
+        payload["x"] = x
+    if y is not None:
+        payload["y"] = y
+    if hidden is not None:
+        payload["hidden"] = hidden
+    return _api("PATCH", f"/api/scenes/{scene_id}/tokens/{token_id}", payload)
+
+
+@mcp.tool()
+def remove_token(scene_id: str, token_id: str) -> dict[str, Any]:
+    """Remove a token from the active or specified scene."""
+    return _api("DELETE", f"/api/scenes/{scene_id}/tokens/{token_id}")
+
+
+@mcp.tool()
+def send_chat(message: str, actor: str = "GM", visibility: str = "public") -> dict[str, Any]:
+    """Send a narrative message or NPC dialogue to the VTT chat (`public` or `gm`)."""
+    return _api("POST", "/api/chat", {"actor": actor, "message": message, "visibility": visibility})
+
+
+@mcp.tool()
+def update_combat(
+    action: str,
+    entry_id: str | None = None,
+    entity_id: str | None = None,
+    name: str | None = None,
+    init: int | None = None,
+    entries: list[dict[str, Any]] | str | None = None,
+) -> dict[str, Any]:
+    """Control the initiative/combat tracker (`add`, `add_many`, `remove`, `next`, `prev`, `sort`, `reset`, `set_init`)."""
+    parsed_entries = json.loads(entries) if isinstance(entries, str) else entries
+    return _api("POST", "/api/trackers/combat", {
+        "action": action,
+        "entry_id": entry_id,
+        "entity_id": entity_id,
+        "name": name,
+        "init": init,
+        "entries": parsed_entries,
+    })
+
+
 if __name__ == "__main__":
     mcp.run()
