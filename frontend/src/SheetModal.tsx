@@ -195,10 +195,41 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
     }));
 
   const setRes = (k: string, val: number) =>
-    setDraft((d) => ({
-      ...d,
-      data: { ...d.data, resources: { ...(d.data.resources ?? {}), [k]: val } },
-    }));
+    setDraft((d) => {
+      const nextRes = { ...(d.data.resources ?? {}), [k]: val };
+      if (d.system_id.startsWith("bloodhound")) {
+        if (k === "st") {
+          nextRes.sc_max = val;
+          if ((nextRes.sc ?? val) > val) nextRes.sc = val;
+        } else if (k === "sc" && nextRes.st !== undefined) {
+          nextRes.sc = Math.min(val, nextRes.st);
+        }
+      }
+      return { ...d, data: { ...d.data, resources: nextRes } };
+    });
+
+  const applyQuickSave = async (nextDraft: Entity, undoLabel: string, savedMsg = "Salvo ✓") => {
+    const prevDraft = draft;
+    setResError(null);
+    setResSavedNote(null);
+    setDraft(nextDraft);
+    if (locked && !saving) {
+      setSaving(true);
+      try {
+        await onSave(nextDraft);
+        lastFailedDraftRef.current = null;
+        setLastResUndo({ prev: prevDraft, label: undoLabel });
+        setResSavedNote(savedMsg);
+        window.setTimeout(() => setResSavedNote(null), 2000);
+      } catch {
+        lastFailedDraftRef.current = nextDraft;
+        setDraft(prevDraft);
+        setResError(`Erro ao salvar ${undoLabel}.`);
+      } finally {
+        setSaving(false);
+      }
+    }
+  };
 
   const toggleFlag = async (opt: string) => {
     if (readOnly) return;
@@ -617,38 +648,35 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
           <div className="res-grid">
             {resDefs.map((r) => {
               const curVal = resources[r.key] ?? 0;
+              const maxVal = resources[r.maxKey] ?? 0;
+              const cap = draft.system_id.startsWith("bloodhound") && r.key === "sc" && resources.st !== undefined
+                ? Math.min(maxVal > 0 ? maxVal : resources.st, resources.st)
+                : maxVal;
               const adjustRes = async (delta: number) => {
-                const prevDraft = draft;
-                const nextVal = Math.max(0, curVal + delta);
-                const nextDraft: Entity = {
-                  ...draft,
-                  data: { ...draft.data, resources: { ...(draft.data.resources ?? {}), [r.key]: nextVal } },
-                };
-                setResError(null);
-                setResSavedNote(null);
-                setDraft(nextDraft);
-                if (locked && !saving) {
-                  setSaving(true);
-                  try {
-                    await onSave(nextDraft);
-                    lastFailedDraftRef.current = null;
-                    setLastResUndo({ prev: prevDraft, label: r.label });
-                    setResSavedNote("Salvo ✓");
-                    window.setTimeout(() => setResSavedNote(null), 2000);
-                  } catch {
-                    lastFailedDraftRef.current = nextDraft;
-                    setDraft(prevDraft);
-                    setResError(`Erro ao salvar ${r.label}.`);
-                  } finally {
-                    setSaving(false);
+                const curRes = draft.data.resources ?? {};
+                let nextVal = Math.max(0, curVal + delta);
+                if (delta > 0 && cap > 0) nextVal = Math.min(cap, nextVal);
+                const nextRes = { ...curRes, [r.key]: nextVal };
+                if (draft.system_id.startsWith("bloodhound")) {
+                  if (r.key === "st") {
+                    nextRes.sc_max = nextVal;
+                    if ((nextRes.sc ?? nextVal) > nextVal) nextRes.sc = nextVal;
+                  } else if (r.key === "sc" && curRes.st !== undefined) {
+                    nextVal = Math.min(nextVal, curRes.st);
+                    nextRes.sc = nextVal;
                   }
                 }
+                const nextDraft: Entity = {
+                  ...draft,
+                  data: { ...draft.data, resources: nextRes },
+                };
+                await applyQuickSave(nextDraft, r.label);
               };
               return (
                 <div key={r.key} className="card" style={{ minWidth: 0, padding: "6px 8px", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 4 }}>
                   <div className="section-label" style={{ marginBottom: 2, fontSize: 10.5, letterSpacing: "0.04em", whiteSpace: "normal", lineHeight: 1.2 }}>{r.label}</div>
                   <div style={{ display: "flex", gap: 3, alignItems: "center" }}>
-                    <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving || readOnly} style={{ padding: "2px 6px" }} title={`Ajuste rápido: reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
+                    <button type="button" aria-label={`Reduzir ${r.label}`} disabled={saving || readOnly || curVal <= 0} style={{ padding: "2px 6px" }} title={`Ajuste rápido: reduzir ${r.label}`} onClick={() => adjustRes(-1)}>-</button>
                     <input
                       type="number"
                       className="num-no-spin"
@@ -666,7 +694,7 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
                         setRes(r.key, next);
                       }}
                     />
-                    <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving || readOnly} style={{ padding: "2px 6px" }} title={`Ajuste rápido: aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
+                    <button type="button" aria-label={`Aumentar ${r.label}`} disabled={saving || readOnly || (cap > 0 && curVal >= cap)} style={{ padding: "2px 6px" }} title={`Ajuste rápido: aumentar ${r.label}`} onClick={() => adjustRes(1)}>+</button>
                     <span style={{ color: "var(--text-muted)" }}>/</span>
                     <input
                       type="number"
@@ -690,6 +718,127 @@ export function SheetModal({ entity, system, isGm, readOnly = false, minimized, 
               );
             })}
           </div>
+          {!readOnly && draft.system_id.startsWith("bloodhound") && (
+            <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+              {[2, 3, 5].map((cost) => (
+                <button
+                  key={cost}
+                  type="button"
+                  disabled={saving || (resources.pa ?? 0) <= 0}
+                  style={{ padding: "3px 8px", fontSize: 11.5 }}
+                  title={`Descontar ${cost} PA`}
+                  onClick={() => {
+                    const curRes = draft.data.resources ?? {};
+                    const nextPa = Math.max(0, (curRes.pa ?? 0) - cost);
+                    void applyQuickSave(
+                      { ...draft, data: { ...draft.data, resources: { ...curRes, pa: nextPa } } },
+                      `-${cost} PA`,
+                      `-${cost} PA ✓`,
+                    );
+                  }}
+                >
+                  -{cost} PA
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={saving}
+                style={{ padding: "3px 9px", fontSize: 11.5 }}
+                title="Restaurar PA para o máximo (virada de turno)"
+                onClick={() => {
+                  const curRes = draft.data.resources ?? {};
+                  const paMax = curRes.pa_max ?? curRes.pa ?? 0;
+                  void applyQuickSave(
+                    { ...draft, data: { ...draft.data, resources: { ...curRes, pa: paMax } } },
+                    "PA",
+                    "PA restaurado ✓",
+                  );
+                }}
+              >
+                ↺ PA ({resources.pa_max ?? 0})
+              </button>
+              {draft.system_id === "bloodhound" && (
+                <>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    style={{ padding: "3px 9px", fontSize: 11.5 }}
+                    title="Descanso: restaura SC até ST atual e PA para o máximo"
+                    onClick={() => {
+                      const curRes = draft.data.resources ?? {};
+                      const stCur = curRes.st ?? curRes.sc_max ?? 0;
+                      const paMax = curRes.pa_max ?? curRes.pa ?? 0;
+                      void applyQuickSave(
+                        {
+                          ...draft,
+                          data: {
+                            ...draft.data,
+                            resources: { ...curRes, sc: stCur, sc_max: stCur, pa: paMax },
+                          },
+                        },
+                        "Descanso",
+                        "Descanso ✓",
+                      );
+                    }}
+                  >
+                    Descanso (SC=ST)
+                  </button>
+                  <div
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 4,
+                      border: "1px solid var(--slate)",
+                      borderRadius: 5,
+                      padding: "1px 6px",
+                      fontSize: 11.5,
+                    }}
+                  >
+                    <span style={{ color: "var(--text-muted)" }}>EXP</span>
+                    <button
+                      type="button"
+                      aria-label="Reduzir EXP"
+                      disabled={saving || (attrs["EXP"] ?? 0) <= 0}
+                      style={{ padding: "1px 6px", fontSize: 11.5 }}
+                      title="Reduzir 1 ponto de EXP"
+                      onClick={() => {
+                        const curAttrs = draft.data.attributes ?? {};
+                        const nextExp = Math.max(0, (curAttrs["EXP"] ?? 0) - 1);
+                        void applyQuickSave(
+                          { ...draft, data: { ...draft.data, attributes: { ...curAttrs, EXP: nextExp } } },
+                          "EXP",
+                          `EXP: ${nextExp} ✓`,
+                        );
+                      }}
+                    >
+                      -
+                    </button>
+                    <strong style={{ fontFamily: "var(--mono)", minWidth: 16, textAlign: "center" }}>
+                      {attrs["EXP"] ?? 0}
+                    </strong>
+                    <button
+                      type="button"
+                      aria-label="Aumentar EXP"
+                      disabled={saving}
+                      style={{ padding: "1px 6px", fontSize: 11.5 }}
+                      title="Adicionar +1 ponto de EXP"
+                      onClick={() => {
+                        const curAttrs = draft.data.attributes ?? {};
+                        const nextExp = (curAttrs["EXP"] ?? 0) + 1;
+                        void applyQuickSave(
+                          { ...draft, data: { ...draft.data, attributes: { ...curAttrs, EXP: nextExp } } },
+                          "EXP",
+                          `+1 EXP (total: ${nextExp}) ✓`,
+                        );
+                      }}
+                    >
+                      +
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
           {locked && !readOnly && (
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 11, color: "var(--text-muted)" }}>
               <span>Modo jogo: botões <code>-</code>/<code>+</code> salvam automaticamente; clique em <strong>Travada</strong> para editar atributos.</span>

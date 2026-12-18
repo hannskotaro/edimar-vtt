@@ -89,6 +89,7 @@ export default function App() {
   const [newTrackUrl, setNewTrackUrl] = useState("");
   const audioRef = useRef<HTMLAudioElement>(null);
   const [highlightedRollId, setHighlightedRollId] = useState<string | null>(null);
+  const [claimedExpLogs, setClaimedExpLogs] = useState<Record<string, boolean>>({});
   const prevRollCountRef = useRef<number | null>(null);
   const chatBodyRef = useRef<HTMLDivElement>(null);
 
@@ -809,8 +810,55 @@ export default function App() {
                             </span>
                           )}
                         </div>
-                        <div style={{ display: "flex", gap: 4 }}>
+                        <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
                           {log.visibility === "gm" && <span className="tag tag-GM">GM</span>}
+                          {!isHidden && log.result.mode === "bloodhound" && log.result.detail?.includes("+EXP") && (() => {
+                            const expEnt =
+                              (log.result.exp_entity_id
+                                ? state.entities.find((e) => e.id === log.result.exp_entity_id)
+                                : undefined) ??
+                              state.entities.find(
+                                (e) => e.system_id === "bloodhound" && e.role === "pc" && e.name === log.actor
+                              );
+                            if (!expEnt) return null;
+                            const canClaim = isGm || !expEnt.data.owner || expEnt.data.owner === currentUser.name;
+                            if (!canClaim) return null;
+                            if (claimedExpLogs[log.id]) {
+                              return <span className="badge" style={{ color: "var(--accent)", borderColor: "var(--accent)" }}>EXP ✓</span>;
+                            }
+                            return (
+                              <button
+                                type="button"
+                                style={{ padding: "1px 7px", fontSize: 10.5 }}
+                                title={`Confirmar +1 EXP para ${expEnt.name}`}
+                                onClick={async () => {
+                                  const nextExp = (expEnt.data.attributes?.["EXP"] ?? 0) + 1;
+                                  const nextData = {
+                                    ...expEnt.data,
+                                    attributes: { ...(expEnt.data.attributes ?? {}), EXP: nextExp },
+                                  };
+                                  setClaimedExpLogs((prev) => ({ ...prev, [log.id]: true }));
+                                  const res = await api("/api/entities", "POST", {
+                                    id: expEnt.id,
+                                    system_id: expEnt.system_id,
+                                    name: expEnt.name,
+                                    role: expEnt.role,
+                                    avatar: expEnt.avatar ?? "",
+                                    data: nextData,
+                                  });
+                                  if (!res) {
+                                    setClaimedExpLogs((prev) => {
+                                      const copy = { ...prev };
+                                      delete copy[log.id];
+                                      return copy;
+                                    });
+                                  }
+                                }}
+                              >
+                                +1 EXP
+                              </button>
+                            );
+                          })()}
                           {!isHidden && log.result.tag && (() => {
                             const tagLabels: Record<string, string> = {
                               Critical: "Crítico!",
@@ -999,6 +1047,41 @@ export default function App() {
                     </div>
                     <span className="badge" style={{ flexShrink: 0 }}>{roleLabel}</span>
                   </div>
+                  {ent.system_id.startsWith("bloodhound") && (() => {
+                    const r = ent.data.resources ?? {};
+                    const a = ent.data.attributes ?? {};
+                    const hp = r.hp ?? 0;
+                    const hpMax = r.hp_max ?? 0;
+                    const sc = r.sc ?? 0;
+                    const scMax = r.sc_max ?? 0;
+                    const hpColor = hpMax > 0 && hp <= 0 ? "#f87171" : hpMax > 0 && hp <= hpMax / 2 ? "#f59e0b" : "var(--text-main)";
+                    const scColor = scMax > 0 && sc <= 0 ? "#f87171" : scMax > 0 && sc <= scMax / 2 ? "#f59e0b" : "var(--text-main)";
+                    return (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 8px", fontSize: 11, fontFamily: "var(--mono)", fontVariantNumeric: "tabular-nums", color: "var(--text-muted)" }}>
+                        <span style={{ color: hpColor }}>PV {hp}/{hpMax}</span>
+                        <span>·</span>
+                        <span style={{ color: scColor }}>SC {sc}/{scMax}</span>
+                        {r.st !== undefined && (
+                          <>
+                            <span>·</span>
+                            <span>ST {r.st}</span>
+                          </>
+                        )}
+                        {r.pa !== undefined && (
+                          <>
+                            <span>·</span>
+                            <span>PA {r.pa}/{r.pa_max ?? r.pa}</span>
+                          </>
+                        )}
+                        {ent.role === "pc" && a["EXP"] !== undefined && (
+                          <>
+                            <span>·</span>
+                            <span style={{ color: "var(--accent)" }}>EXP {a["EXP"]}</span>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })()}
                   <div className="row-between" style={{ gap: 6 }}>
                     <span style={{ fontSize: 11, color: "var(--text-muted)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sysLabel}</span>
                     <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>

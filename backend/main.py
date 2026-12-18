@@ -329,6 +329,28 @@ async def update_combat(body: CombatIn) -> dict[str, Any]:
                 combat["round"] = combat.get("round", 1) + 1
             combat["turn_index"] = nxt
             combat["active"] = True
+            active_entry = entries[nxt]
+            ent_row = None
+            if active_entry.get("entity_id"):
+                ent_row = conn.execute(
+                    "SELECT id, data_json FROM entities WHERE id = ?",
+                    (active_entry["entity_id"],),
+                ).fetchone()
+            elif active_entry.get("name"):
+                ent_row = conn.execute(
+                    "SELECT id, data_json FROM entities WHERE LOWER(name) = LOWER(?)",
+                    (active_entry["name"],),
+                ).fetchone()
+            if ent_row:
+                ent_data = json.loads(ent_row["data_json"])
+                res_map = ent_data.get("resources")
+                if isinstance(res_map, dict) and res_map.get("pa_max") is not None:
+                    res_map["pa"] = res_map["pa_max"]
+                    with conn:
+                        conn.execute(
+                            "UPDATE entities SET data_json = ? WHERE id = ?",
+                            (json.dumps(ent_data), ent_row["id"]),
+                        )
         elif body.action == "prev" and entries:
             prv = combat.get("turn_index", 0) - 1
             if prv < 0:
@@ -816,15 +838,17 @@ async def do_roll(body: RollIn) -> dict[str, Any]:
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
 
+        ent_row = None
+        ent_data: dict[str, Any] | None = None
         if body.entity_id:
-            row = conn.execute(
-                "SELECT name, data_json FROM entities WHERE id = ?", (body.entity_id,)
+            ent_row = conn.execute(
+                "SELECT id, name, system_id, role, data_json FROM entities WHERE id = ?",
+                (body.entity_id,),
             ).fetchone()
-            if row:
-                actor = row["name"]
-                formula = _resolve_placeholders(
-                    formula, json.loads(row["data_json"]), extra_mod
-                )
+            if ent_row:
+                actor = ent_row["name"]
+                ent_data = json.loads(ent_row["data_json"])
+                formula = _resolve_placeholders(formula, ent_data, extra_mod)
         elif extra_mod and not formula.lower().startswith("coc"):
             formula = f"{formula}{extra_mod:+d}"
 
@@ -835,6 +859,14 @@ async def do_roll(body: RollIn) -> dict[str, Any]:
 
         if bonus_detail:
             result["detail"] = f"{result['detail']} · Bônus {bonus_detail}"
+
+        if (
+            ent_row
+            and ent_row["system_id"] == "bloodhound"
+            and ent_row["role"] == "pc"
+            and "· +EXP" in result.get("detail", "")
+        ):
+            result["exp_entity_id"] = ent_row["id"]
 
         log_id = uuid.uuid4().hex[:8]
         vis = "gm" if body.visibility == "gm" else "public"

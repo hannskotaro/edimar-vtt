@@ -193,6 +193,7 @@ export interface RollLog {
     total: number;
     tag?: string | null;
     detail: string;
+    exp_entity_id?: string;
   };
   created_at?: string;
 }

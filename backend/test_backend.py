@@ -118,17 +118,34 @@ with tempfile.TemporaryDirectory() as tmp:
             assert r_bonus_die.json()["result"]["rolls"] == [5, 6]
             assert r_bonus_die.json()["result"]["total"] == 14
             assert "Bônus +1d4[3]" in r_bonus_die.json()["result"]["detail"]
+            assert "+EXP" in r_bonus_die.json()["result"]["detail"]
+            assert r_bonus_die.json()["result"]["exp_entity_id"] == "pc-vesper"
+            vesper_after_roll = next(e for e in client.get("/api/state").json()["entities"] if e["id"] == "pc-vesper")
+            assert vesper_after_roll["data"]["attributes"]["EXP"] == 2
             r_bad = client.post("/api/roll", json={"actor": "Johann (GM)", "formula": "invalido"})
             assert r_bad.status_code == 400 and "Expressão inválida" in r_bad.json()["detail"]
 
+            # Reduce Vesper's PA and verify combat turn 'next' restores PA to pa_max
+            vesper_low_pa = vesper_after_roll["data"]
+            vesper_low_pa["resources"]["pa"] = 2
+            client.post("/api/entities", json={
+                "id": "pc-vesper",
+                "system_id": "bloodhound",
+                "name": vesper_after_roll["name"],
+                "role": "pc",
+                "data": vesper_low_pa,
+            })
+
             client.post("/api/trackers/combat", json={"action": "add", "name": "Cão", "init": 9})
-            client.post("/api/trackers/combat", json={"action": "add", "name": "Vesper", "init": 14})
+            client.post("/api/trackers/combat", json={"action": "add", "name": "Vesper", "init": 14, "entity_id": "pc-vesper"})
             r_sort = client.post("/api/trackers/combat", json={"action": "sort"}).json()["combat"]
             assert [e["name"] for e in r_sort["entries"]] == ["Vesper", "Cão"]
             r_next1 = client.post("/api/trackers/combat", json={"action": "next"}).json()["combat"]
             assert r_next1["turn_index"] == 1 and r_next1["round"] == 1
             r_next2 = client.post("/api/trackers/combat", json={"action": "next"}).json()["combat"]
             assert r_next2["turn_index"] == 0 and r_next2["round"] == 2
+            vesper_after_turn = next(e for e in client.get("/api/state").json()["entities"] if e["id"] == "pc-vesper")
+            assert vesper_after_turn["data"]["resources"]["pa"] == vesper_after_turn["data"]["resources"]["pa_max"]
             r_prev = client.post("/api/trackers/combat", json={"action": "prev"}).json()["combat"]
             assert r_prev["turn_index"] == 1 and r_prev["round"] == 1
             r_reset = client.post("/api/trackers/combat", json={"action": "reset"}).json()["combat"]
