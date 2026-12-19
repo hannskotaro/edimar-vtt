@@ -28,7 +28,10 @@ const calcBloodhoundLoad = (items: PowerItem[], fo: number, vig: number) => {
     if (!p.active) continue;
     const text = `${p.extras ?? ""} ${p.flaws ?? ""} ${p.description ?? ""}`;
     const bonusM = text.match(/\+(\d+)\s*esp(?:aços?)?/i);
-    if (bonusM) bonus += parseInt(bonusM[1], 10);
+    if (bonusM) {
+      bonus += parseInt(bonusM[1], 10);
+      continue;
+    }
     const usedM = text.match(/(?:^|[^+\d])(\d+(?:[.,]\d+)?)\s*esp(?:aços?)?/i);
     if (usedM) used += parseFloat(usedM[1].replace(",", "."));
   }
